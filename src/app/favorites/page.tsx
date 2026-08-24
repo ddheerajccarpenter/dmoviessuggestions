@@ -1,0 +1,119 @@
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+import { getSwipeHistory } from "@/lib/actions";
+import Link from "next/link";
+import Image from "next/image";
+import { posterUrl } from "@/lib/image";
+import { Star, Heart, Compass } from "lucide-react";
+import { Suspense } from "react";
+import { connection } from "next/server";
+
+export default function FavoritesPage() {
+  return (
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold text-default">Favorites</h1>
+        <p className="text-sm text-muted mt-1">
+          Movies and shows you&apos;ve liked
+        </p>
+      </div>
+
+      <Suspense fallback={<FavoritesSkeleton />}>
+        <FavoritesLoader />
+      </Suspense>
+    </div>
+  );
+}
+
+async function FavoritesLoader() {
+  await connection();
+  const { userId } = await auth();
+
+  if (!userId) {
+    redirect("/sign-in");
+  }
+
+  const history = await getSwipeHistory();
+  const favorites = history.filter((s: any) => s.direction === "like");
+
+  if (favorites.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center space-y-5">
+        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-surface">
+          <Heart className="h-6 w-6 text-muted" />
+        </div>
+        <div className="space-y-2 max-w-sm">
+          <h3 className="text-lg font-semibold text-default">No favorites yet</h3>
+          <p className="text-sm text-muted">
+            Start swiping on movies to build your favorites collection. 
+            Every movie you like will appear here.
+          </p>
+        </div>
+        <Link
+          href="/swipe"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-accent-contrast text-sm font-semibold hover:opacity-90 transition-opacity active:scale-95"
+        >
+          <Compass className="h-4 w-4" />
+          Start Swiping
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+      {favorites.map((fav: any) => {
+        const href = fav.media_type === "tv" ? `/series/${fav.media_id}` : `/movies/${fav.media_id}`;
+        const img = posterUrl(fav.poster_path, "md");
+
+        return (
+          <Link key={fav.id} href={href} className="group block focus-ring">
+            <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl ring-1 ring-black/[0.06] dark:ring-white/[0.06] group-hover:ring-accent/40 transition-all duration-300">
+              {img ? (
+                <Image
+                  src={img}
+                  alt={fav.title}
+                  fill
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+              ) : (
+                <div className="w-full h-full bg-subtle grid place-items-center">
+                  <span className="text-xs text-muted">No Image</span>
+                </div>
+              )}
+
+              {/* Liked badge */}
+              <div className="absolute top-2 left-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-red-500/90 text-white backdrop-blur-sm">
+                <Heart className="h-3.5 w-3.5 fill-current" />
+              </div>
+            </div>
+
+            <div className="mt-2.5 space-y-0.5 px-0.5">
+              <h3 className="truncate text-sm font-medium text-default">
+                {fav.title}
+              </h3>
+              <p className="text-xs text-muted capitalize">
+                {fav.media_type === "tv" ? "TV Series" : "Movie"}
+              </p>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+function FavoritesSkeleton() {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+      {Array.from({ length: 10 }).map((_, i) => (
+        <div key={i} className="space-y-2">
+          <div className="skeleton aspect-[2/3] w-full rounded-xl" />
+          <div className="skeleton h-4 w-3/4" />
+          <div className="skeleton h-3 w-1/2" />
+        </div>
+      ))}
+    </div>
+  );
+}

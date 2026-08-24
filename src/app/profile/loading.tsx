@@ -1,0 +1,37 @@
+export default function ProfileLoading() {
+  return (
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+      <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-border">
+        <div className="skeleton w-20 h-20 border border-border rounded-xl" />
+        <div className="text-center sm:text-left space-y-2">
+          <div className="skeleton h-8 w-48 mx-auto sm:mx-0" />
+          <div className="skeleton h-3 w-60 mx-auto sm:mx-0" />
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        <div className="skeleton h-9 w-28 border border-border rounded-xl" />
+        <div className="skeleton h-9 w-28 border border-border rounded-xl" />
+        <div className="skeleton h-9 w-28 border border-border rounded-xl" />
+      </div>
+
+      <div className="p-6 border border-border rounded-xl bg-surface space-y-6">
+        <div className="space-y-2">
+          <div className="skeleton h-5 w-48" />
+          <div className="skeleton h-3 w-72" />
+        </div>
+        <div className="space-y-4 max-w-xl">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="space-y-2">
+              <div className="flex justify-between">
+                <div className="skeleton h-3 w-20" />
+                <div className="skeleton h-3 w-16" />
+              </div>
+              <div className="skeleton h-2 w-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

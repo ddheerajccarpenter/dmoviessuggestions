@@ -1,0 +1,135 @@
+"use client";
+
+import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
+import Link from "next/link";
+import Image from "next/image";
+import { posterUrl } from "@/lib/image";
+import { Star, X, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
+
+export function RecentlyViewedRow() {
+  const { items, removeItem, clear } = useRecentlyViewed();
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+
+  if (!items.length) return null;
+
+  const handleClearAll = () => {
+    if (showClearConfirm) {
+      clear();
+      setShowClearConfirm(false);
+    } else {
+      setShowClearConfirm(true);
+      // Auto-dismiss after 3 seconds
+      setTimeout(() => setShowClearConfirm(false), 3000);
+    }
+  };
+
+  return (
+    <section className="px-4 sm:px-6 fade-in-up">
+      <div className="mx-auto max-w-page">
+        {/* Header with Clear All */}
+        <div className="mb-4 flex items-end justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-default sm:text-xl">
+              Recently Viewed
+            </h2>
+            <p className="text-sm text-muted mt-0.5">
+              Continue where you left off
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleClearAll}
+            className={cn(
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors",
+              showClearConfirm
+                ? "bg-red-500/10 text-red-500 hover:bg-red-500/20"
+                : "text-muted hover:text-default hover:bg-surface-hover"
+            )}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            {showClearConfirm ? "Confirm Clear All" : "Clear All"}
+          </button>
+        </div>
+
+        {/* Scrollable row */}
+        <div className="flex gap-3 overflow-x-auto scrollbar-none pb-2 sm:gap-4">
+          {items.map((item) => {
+            const img = posterUrl(item.posterPath, "md");
+            const href = item.mediaType === "tv" ? `/series/${item.id}` : `/movies/${item.id}`;
+
+            return (
+              <div
+                key={item.id}
+                className="relative flex-shrink-0 w-[120px] sm:w-[145px] group"
+              >
+                {/* Remove button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    removeItem(item.id);
+                  }}
+                  aria-label={`Remove ${item.title} from recently viewed`}
+                  className={cn(
+                    "absolute -top-1.5 -right-1.5 z-20",
+                    "grid h-6 w-6 place-items-center rounded-full",
+                    "bg-black/70 text-white backdrop-blur-sm",
+                    "opacity-0 group-hover:opacity-100 transition-opacity duration-200",
+                    "hover:bg-red-500 focus:opacity-100"
+                  )}
+                >
+                  <X className="h-3 w-3" strokeWidth={2.5} />
+                </button>
+
+                <Link
+                  href={href}
+                  className="block focus-ring"
+                >
+                  <div
+                    className={cn(
+                      "relative aspect-[2/3] w-full overflow-hidden rounded-xl",
+                      "ring-1 ring-black/[0.06] dark:ring-white/[0.06]",
+                      "group-hover:ring-accent/40 transition-all duration-200"
+                    )}
+                  >
+                    {img ? (
+                      <Image
+                        src={img}
+                        alt={item.title}
+                        fill
+                        sizes="150px"
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-subtle flex items-center justify-center text-xs text-muted">
+                        N/A
+                      </div>
+                    )}
+
+                    {/* Rating */}
+                    {item.voteAverage != null && item.voteAverage > 0 && (
+                      <div className="absolute top-2 right-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/70 text-white text-xs font-semibold backdrop-blur-sm">
+                        <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+                        {item.voteAverage.toFixed(1)}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-2 space-y-0.5 px-0.5">
+                    <h3 className="truncate text-sm font-medium text-default leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-muted">{item.year ?? ""}</p>
+                  </div>
+                </Link>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
