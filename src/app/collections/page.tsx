@@ -9,12 +9,12 @@ import { connection } from "next/server";
 export default function CollectionsPage() {
   return (
     <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
-      <div className="space-y-2">
-        <h1 className="font-display text-3xl font-extrabold text-default">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold text-default sm:text-3xl">
           Curated Collections
         </h1>
         <p className="text-sm text-muted">
-          Hand-picked film selections put together by our editors.
+          Hand-picked film and series selections organized by theme.
         </p>
       </div>
 
@@ -44,22 +44,22 @@ async function CollectionsLoader() {
           key={col.slug}
           href={`/collections/${col.slug}`}
           className={cn(
-            "flex flex-col justify-between p-6 rounded-2xl border border-default bg-surface shadow-sm",
-            "transition-all duration-300 hover:-translate-y-1 hover:border-strong hover:bg-surface-hover"
+            "flex flex-col justify-between p-6 rounded-2xl border border-default bg-surface shadow-soft",
+            "transition-all duration-300 hover:-translate-y-1 hover:border-strong hover:shadow-card hover:bg-surface-hover"
           )}
         >
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-              <Compass className="h-5 w-5 text-accent" />
-              <h2 className="text-lg font-bold text-default">{col.name}</h2>
+              <Compass className="h-4 w-4 text-accent" />
+              <h2 className="text-base font-bold text-default">{col.name}</h2>
             </div>
-            <p className="text-xs text-soft font-normal line-clamp-3 leading-relaxed">
+            <p className="text-xs text-soft line-clamp-3 leading-relaxed">
               {col.description || "Browse these handpicked titles selected for this mood."}
             </p>
           </div>
 
-          <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-accent">
-            <span>View collection</span>
+          <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-accent">
+            <span>Explore collection</span>
             <Sparkles className="h-3 w-3 fill-current" />
           </div>
         </Link>

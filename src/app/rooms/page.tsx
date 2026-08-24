@@ -4,6 +4,7 @@ import { getProfile } from "@/lib/actions";
 import { redirect } from "next/navigation";
 import { RoomsPortalClient } from "./rooms-client";
 import { getPastRooms } from "@/lib/rooms-actions";
+import { Users2 } from "lucide-react";
 
 export const unstable_instant = {
   prefetch: "static",
@@ -12,14 +13,15 @@ export const unstable_instant = {
 export default function RoomsPortalPage() {
   return (
     <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
-      <div className="space-y-2">
-        <div className="text-accent text-xs font-bold uppercase tracking-widest">
-          Group Decision Engine
+      <div className="space-y-1">
+        <div className="flex items-center gap-1.5 text-accent text-xs font-semibold">
+          <Users2 className="h-3.5 w-3.5" />
+          <span>Group Decision Engine</span>
         </div>
-        <h1 className="font-display text-4xl font-extrabold text-default tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold text-default tracking-tight">
           Friend Rooms
         </h1>
-        <p className="text-muted text-sm sm:text-base max-w-xl">
+        <p className="text-muted text-sm max-w-xl">
           End the 30-minute scroll. Create a room, invite friends, share preferences, and let DRecom calculate the perfect movie consensus.
         </p>
       </div>

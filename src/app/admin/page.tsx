@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase";
-import { Users, Heart, Bookmark, Search, ShieldAlert, BarChart3 } from "lucide-react";
+import { Users, Heart, Bookmark, Search, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 async function getAdminStats() {
@@ -62,49 +62,49 @@ async function AdminStatsLoader() {
   const stats = await getAdminStats();
 
   const cards = [
-    { label: "Total Members", value: stats.users, icon: Users, color: "text-default bg-subtle border-border" },
-    { label: "Total Swipes Logged", value: stats.swipes, icon: Heart, color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/10" },
-    { label: "Saved Recommendations", value: stats.saves, icon: Bookmark, color: "text-amber-500 bg-amber-500/10 border-amber-500/10" },
+    { label: "Total Members", value: stats.users, icon: Users, color: "text-default bg-subtle" },
+    { label: "Total Swipes Logged", value: stats.swipes, icon: Heart, color: "text-emerald-500 bg-emerald-500/10" },
+    { label: "Saved Recommendations", value: stats.saves, icon: Bookmark, color: "text-amber-500 bg-amber-500/10" },
   ];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
         {cards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className="flex items-center justify-between p-6 rounded-2xl border border-default bg-surface shadow-sm"
+              className="flex items-center justify-between p-5 sm:p-6 rounded-xl border border-default bg-surface shadow-soft"
             >
               <div className="space-y-1">
-                <span className="text-xs font-semibold text-muted">{card.label}</span>
-                <p className="text-3xl font-black text-default tracking-tight">{card.value}</p>
+                <span className="text-xs font-medium text-muted">{card.label}</span>
+                <p className="text-2xl sm:text-3xl font-bold text-default tracking-tight">{card.value}</p>
               </div>
-              <div className={cn("grid h-12 w-12 place-items-center rounded-xl border", card.color)}>
-                <Icon className="h-6 w-6" />
+              <div className={cn("grid h-11 w-11 place-items-center rounded-xl", card.color)}>
+                <Icon className="h-5 w-5" />
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
         {/* Recent Search Queries */}
-        <section className="p-6 rounded-2xl border border-default bg-surface shadow-sm space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
-            <Search className="h-4 w-4" /> Trending Search Intent
+        <section className="p-5 sm:p-6 rounded-xl border border-default bg-surface shadow-soft space-y-4">
+          <h2 className="text-sm font-semibold text-muted flex items-center gap-1.5">
+            <Search className="h-4 w-4" /> Trending Search Queries
           </h2>
           {stats.queries.length > 0 ? (
             <div className="space-y-2">
               {stats.queries.map((q, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-3 p-3.5 rounded-xl bg-subtle border border-default text-xs font-semibold text-soft"
+                  className="flex items-center gap-3 p-3 rounded-lg bg-subtle border border-default text-xs text-soft"
                 >
-                  <span className="text-muted">#{idx + 1}</span>
-                  <span className="text-default italic">"{q}"</span>
+                  <span className="text-muted font-medium">#{idx + 1}</span>
+                  <span className="text-default italic">&ldquo;{q}&rdquo;</span>
                 </div>
               ))}
             </div>
@@ -114,26 +114,26 @@ async function AdminStatsLoader() {
         </section>
 
         {/* System Settings & Actions */}
-        <section className="p-6 rounded-2xl border border-default bg-surface shadow-sm space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
-            <BarChart3 className="h-4 w-4" /> System Health
+        <section className="p-5 sm:p-6 rounded-xl border border-default bg-surface shadow-soft space-y-4">
+          <h2 className="text-sm font-semibold text-muted flex items-center gap-1.5">
+            <BarChart3 className="h-4 w-4" /> System Status
           </h2>
-          <div className="space-y-3.5 text-xs text-soft font-semibold">
-            <div className="flex justify-between items-center py-2.5 border-b border-default">
+          <div className="space-y-3 text-xs text-soft">
+            <div className="flex justify-between items-center py-2 border-b border-default">
               <span>Next.js API Layer</span>
-              <span className="text-emerald-500 flex items-center gap-1">
+              <span className="text-emerald-500 flex items-center gap-1.5 font-medium">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Operational
               </span>
             </div>
-            <div className="flex justify-between items-center py-2.5 border-b border-default">
+            <div className="flex justify-between items-center py-2 border-b border-default">
               <span>Database Server</span>
-              <span className="text-emerald-500 flex items-center gap-1">
+              <span className="text-emerald-500 flex items-center gap-1.5 font-medium">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Operational
               </span>
             </div>
-            <div className="flex justify-between items-center py-2.5">
+            <div className="flex justify-between items-center py-2">
               <span>Gemini AI Engine</span>
-              <span className="text-emerald-500 flex items-center gap-1">
+              <span className="text-emerald-500 flex items-center gap-1.5 font-medium">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Connected
               </span>
             </div>

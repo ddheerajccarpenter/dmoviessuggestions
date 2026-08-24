@@ -358,7 +358,7 @@ export function RoomWorkspaceClient({
                   <form onSubmit={handlePreferenceSubmit} className="space-y-6">
                     {/* Media Type */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-muted">Movie Type</label>
+                      <label className="text-xs font-semibold text-muted">Movie Type</label>
                       <div className="grid grid-cols-3 gap-2">
                         {(["movie", "tv", "both"] as const).map((type) => (
                           <button
@@ -366,9 +366,9 @@ export function RoomWorkspaceClient({
                             type="button"
                             onClick={() => setPrefType(type)}
                             className={cn(
-                              "py-3 rounded-xl border text-xs font-bold transition-all focus-ring capitalize",
+                              "py-2.5 rounded-xl border text-xs font-medium transition-all focus-ring capitalize",
                               prefType === type
-                                ? "bg-accent/10 border-accent text-accent"
+                                ? "bg-accent-soft border-accent text-accent"
                                 : "bg-subtle border-default text-soft hover:bg-surface-hover"
                             )}
                           >
@@ -380,7 +380,7 @@ export function RoomWorkspaceClient({
 
                     {/* Runtime */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-muted">Max Length</label>
+                      <label className="text-xs font-semibold text-muted">Max Length</label>
                       <div className="grid grid-cols-3 gap-2">
                         {(["90", "120", "any"] as const).map((time) => (
                           <button
@@ -388,9 +388,9 @@ export function RoomWorkspaceClient({
                             type="button"
                             onClick={() => setPrefRuntime(time)}
                             className={cn(
-                              "py-3 rounded-xl border text-xs font-bold transition-all focus-ring",
+                              "py-2.5 rounded-xl border text-xs font-medium transition-all focus-ring",
                               prefRuntime === time
-                                ? "bg-accent/10 border-accent text-accent"
+                                ? "bg-accent-soft border-accent text-accent"
                                 : "bg-subtle border-default text-soft hover:bg-surface-hover"
                             )}
                           >
@@ -402,7 +402,7 @@ export function RoomWorkspaceClient({
 
                     {/* Language */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-muted">Language</label>
+                      <label className="text-xs font-semibold text-muted">Language</label>
                       <div className="grid grid-cols-4 gap-2">
                         {[
                           { code: "any", name: "Any" },
@@ -415,9 +415,9 @@ export function RoomWorkspaceClient({
                             type="button"
                             onClick={() => setPrefLanguage(lang.code)}
                             className={cn(
-                              "py-3 rounded-xl border text-xs font-bold transition-all focus-ring",
+                              "py-2.5 rounded-xl border text-xs font-medium transition-all focus-ring",
                               prefLanguage === lang.code
-                                ? "bg-accent/10 border-accent text-accent"
+                                ? "bg-accent-soft border-accent text-accent"
                                 : "bg-subtle border-default text-soft hover:bg-surface-hover"
                             )}
                           >
@@ -429,7 +429,7 @@ export function RoomWorkspaceClient({
 
                     {/* Moods */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-muted">Select Moods</label>
+                      <label className="text-xs font-semibold text-muted">Select Moods</label>
                       <div className="flex flex-wrap gap-2">
                         {MOOD_OPTIONS.map((mood) => {
                           const selected = prefMoods.includes(mood);
@@ -439,9 +439,9 @@ export function RoomWorkspaceClient({
                               type="button"
                               onClick={() => toggleMood(mood)}
                               className={cn(
-                                "px-3.5 py-2 rounded-full border text-xs font-semibold transition-all focus-ring",
+                                "px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all focus-ring",
                                 selected
-                                  ? "bg-accent text-accent-contrast border-accent"
+                                  ? "bg-accent text-accent-contrast border-accent shadow-soft"
                                   : "bg-subtle border-default text-soft hover:bg-surface-hover"
                               )}
                             >
@@ -454,7 +454,7 @@ export function RoomWorkspaceClient({
 
                     {/* Genres */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-muted">Favorite Genres</label>
+                      <label className="text-xs font-semibold text-muted">Favorite Genres</label>
                       <div className="flex flex-wrap gap-2">
                         {GENRE_OPTIONS.map((genre) => {
                           const selected = prefGenres.includes(genre.id);
@@ -464,9 +464,9 @@ export function RoomWorkspaceClient({
                               type="button"
                               onClick={() => toggleGenre(genre.id)}
                               className={cn(
-                                "px-3.5 py-2 rounded-full border text-xs font-semibold transition-all focus-ring",
+                                "px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all focus-ring",
                                 selected
-                                  ? "bg-accent text-accent-contrast border-accent"
+                                  ? "bg-accent text-accent-contrast border-accent shadow-soft"
                                   : "bg-subtle border-default text-soft hover:bg-surface-hover"
                               )}
                             >
@@ -480,9 +480,9 @@ export function RoomWorkspaceClient({
                     <button
                       type="submit"
                       disabled={submittingPrefs}
-                      className="w-full bg-accent hover:brightness-110 text-accent-contrast disabled:opacity-50 transition-all py-3.5 rounded-xl text-sm font-bold shadow-sm"
+                      className="w-full bg-accent hover:opacity-90 text-accent-contrast disabled:opacity-50 transition-all py-3 rounded-xl text-sm font-semibold shadow-soft"
                     >
-                      {submittingPrefs ? "Saving Tastes..." : "Submit Preferences"}
+                      {submittingPrefs ? "Saving..." : "Submit Preferences"}
                     </button>
                   </form>
                 </div>
@@ -494,9 +494,9 @@ export function RoomWorkspaceClient({
           {room.status === "voting" && (
             <div className="space-y-6">
               {/* Header inside Voting */}
-              <div className="flex items-center justify-between bg-surface border border-default p-4 rounded-xl shadow-sm">
+              <div className="flex items-center justify-between bg-surface border border-default p-4 rounded-xl shadow-soft">
                 <div className="space-y-0.5">
-                  <h3 className="text-sm font-bold text-default">Swipe Picker Active</h3>
+                  <h3 className="text-sm font-semibold text-default">Swipe Picker Active</h3>
                   <p className="text-xs text-muted">Swipe movie cards to quickly build consensus scores.</p>
                 </div>
                 <button
@@ -504,9 +504,9 @@ export function RoomWorkspaceClient({
                     setSwiperIndex(0);
                     setShowSwiper(true);
                   }}
-                  className="px-4 py-2 bg-accent hover:brightness-110 text-accent-contrast rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
+                  className="px-3.5 py-2 bg-accent hover:opacity-90 text-accent-contrast rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-soft transition-all"
                 >
-                  <Sparkles className="h-4 w-4" />
+                  <Sparkles className="h-3.5 w-3.5" />
                   Swipe Cards Mode
                 </button>
               </div>
@@ -521,7 +521,7 @@ export function RoomWorkspaceClient({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-muted px-1">
+                  <h2 className="text-sm font-semibold text-muted px-1">
                     Group Compatibility Picks
                   </h2>
 
@@ -537,10 +537,10 @@ export function RoomWorkspaceClient({
                       return (
                         <div
                           key={item.id}
-                          className="bg-surface border border-default hover:border-strong transition-all duration-300 rounded-2xl p-5 flex flex-col md:flex-row gap-5 shadow-sm relative overflow-hidden"
+                          className="bg-surface border border-default hover:border-strong transition-all duration-300 rounded-2xl p-5 flex flex-col md:flex-row gap-5 shadow-soft relative overflow-hidden"
                         >
                           {/* Match Score Badge */}
-                          <div className="absolute top-4 right-4 flex items-center gap-1 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/15 text-accent text-xs font-bold">
+                          <div className="absolute top-4 right-4 flex items-center gap-1 px-3 py-1 rounded-full bg-accent-soft border border-accent/20 text-accent text-xs font-semibold">
                             <Sparkles className="h-3.5 w-3.5" />
                             <span>{item.matchScore}% Match</span>
                           </div>
@@ -548,7 +548,7 @@ export function RoomWorkspaceClient({
                           {/* Movie Poster */}
                           <Link
                             href={item.mediaType === "tv" ? `/series/${item.id}` : `/movies/${item.id}`}
-                            className="relative w-full md:w-32 aspect-[2/3] rounded-xl overflow-hidden shadow-sm flex-shrink-0"
+                            className="relative w-full md:w-32 aspect-[2/3] rounded-xl overflow-hidden shadow-soft flex-shrink-0"
                           >
                             {item.posterPath ? (
                               <Image
@@ -566,7 +566,7 @@ export function RoomWorkspaceClient({
 
                           {/* Details */}
                           <div className="flex-1 space-y-3 min-w-0">
-                            <div className="space-y-1">
+                            <div className="space-y-0.5">
                               <h3 className="text-base font-bold text-default truncate pr-28">
                                 {item.title}
                               </h3>
@@ -576,7 +576,7 @@ export function RoomWorkspaceClient({
                             </div>
 
                             {/* Why recommended */}
-                            <ul className="text-xs space-y-1 text-soft font-medium">
+                            <ul className="text-xs space-y-1 text-soft font-normal">
                               {item.reasons.map((reason, i) => (
                                 <li key={i} className="flex items-center gap-1.5">
                                   <span className="h-1.5 w-1.5 rounded-full bg-accent flex-shrink-0" />
@@ -591,9 +591,9 @@ export function RoomWorkspaceClient({
                                 <button
                                   onClick={() => handleListVote(item.id, "watch")}
                                   className={cn(
-                                    "px-3 py-1.5 rounded-lg border text-xs font-bold transition-all focus-ring",
+                                    "px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all focus-ring",
                                     myVote === "watch"
-                                      ? "bg-subtle border-border text-default"
+                                      ? "bg-accent text-accent-contrast border-accent shadow-soft"
                                       : "bg-subtle border-default text-soft hover:bg-surface-hover"
                                   )}
                                 >
@@ -602,9 +602,9 @@ export function RoomWorkspaceClient({
                                 <button
                                   onClick={() => handleListVote(item.id, "maybe")}
                                   className={cn(
-                                    "px-3 py-1.5 rounded-lg border text-xs font-bold transition-all focus-ring",
+                                    "px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all focus-ring",
                                     myVote === "maybe"
-                                      ? "bg-amber-500/10 border-amber-500 text-amber-500"
+                                      ? "bg-amber-500/20 text-amber-500 border-amber-500/30"
                                       : "bg-subtle border-default text-soft hover:bg-surface-hover"
                                   )}
                                 >
@@ -613,13 +613,13 @@ export function RoomWorkspaceClient({
                                 <button
                                   onClick={() => handleListVote(item.id, "skip")}
                                   className={cn(
-                                    "px-3 py-1.5 rounded-lg border text-xs font-bold transition-all focus-ring",
+                                    "px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all focus-ring",
                                     myVote === "skip"
-                                      ? "bg-subtle border-border text-default"
+                                      ? "bg-red-500/20 text-red-500 border-red-500/30"
                                       : "bg-subtle border-default text-soft hover:bg-surface-hover"
                                   )}
                                 >
-                                  Skip ({skipCount})
+                                  Pass ({skipCount})
                                 </button>
                               </div>
 
@@ -645,20 +645,17 @@ export function RoomWorkspaceClient({
 
           {/* Finished State — Winner spotlight */}
           {room.status === "finished" && (
-            <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-default shadow-sm text-center space-y-6 relative overflow-hidden max-w-2xl mx-auto">
-              {/* Confetti floating elements simulation */}
-              <div className="absolute inset-0 pointer-events-none opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-accent/20 via-transparent to-transparent" />
-
-              <div className="flex items-center justify-center gap-2 text-accent text-xs font-bold uppercase tracking-widest">
+            <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-default shadow-soft text-center space-y-6 relative overflow-hidden max-w-2xl mx-auto">
+              <div className="flex items-center justify-center gap-1.5 text-accent text-xs font-semibold">
                 <Trophy className="h-4 w-4 text-amber-400" />
-                <span>Tonight's Selection</span>
+                <span>Tonight&apos;s Selection</span>
               </div>
 
-              <h2 className="font-display text-3xl font-extrabold text-default tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-default tracking-tight">
                 {room.winner_title}
               </h2>
 
-              <div className="relative w-48 sm:w-60 aspect-[2/3] rounded-2xl overflow-hidden mx-auto shadow-sm ring-1 ring-white/10">
+              <div className="relative w-48 sm:w-60 aspect-[2/3] rounded-2xl overflow-hidden mx-auto shadow-elevated ring-1 ring-black/5 dark:ring-white/10">
                 {room.winner_poster_path ? (
                   <Image
                     src={`https://image.tmdb.org/t/p/w342${room.winner_poster_path}`}
@@ -668,7 +665,7 @@ export function RoomWorkspaceClient({
                     className="object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full bg-subtle flex items-center justify-center text-faint">
+                  <div className="w-full h-full bg-subtle flex items-center justify-center text-muted text-xs">
                     No Poster
                   </div>
                 )}
@@ -676,14 +673,14 @@ export function RoomWorkspaceClient({
 
               {/* Watch Providers (US flatrate platforms) */}
               {winnerProviders.length > 0 && (
-                <div className="space-y-3 max-w-sm mx-auto">
-                  <p className="text-xs font-semibold text-soft">Stream it tonight on:</p>
+                <div className="space-y-2 max-w-sm mx-auto">
+                  <p className="text-xs font-medium text-soft">Stream it tonight on:</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {winnerProviders.map((p) => (
                       <div
                         key={p.provider_name}
                         title={p.provider_name}
-                        className="relative w-8 h-8 rounded-lg overflow-hidden border border-default shadow-sm"
+                        className="relative w-8 h-8 rounded-lg overflow-hidden border border-default shadow-soft"
                       >
                         <Image
                           src={`https://image.tmdb.org/t/p/original${p.logo_path}`}
@@ -704,7 +701,7 @@ export function RoomWorkspaceClient({
                     href={`https://www.youtube.com/watch?v=${winnerTrailer}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-accent-contrast hover:brightness-90 text-white text-xs font-bold shadow-sm transition-all"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-accent-contrast hover:opacity-90 text-xs font-semibold shadow-soft transition-all"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
                     Watch Trailer on YouTube
@@ -712,18 +709,18 @@ export function RoomWorkspaceClient({
                 </div>
               )}
 
-              <div className="pt-4 flex justify-center gap-3">
+              <div className="pt-2 flex justify-center gap-3">
                 {isHost && (
                   <button
                     onClick={handleReset}
-                    className="px-4 py-2 border border-default hover:bg-surface-hover rounded-xl text-xs font-semibold text-soft transition-all"
+                    className="px-4 py-2 border border-default hover:bg-surface-hover rounded-xl text-xs font-medium text-soft transition-all"
                   >
                     Reset Room Session
                   </button>
                 )}
                 <Link
                   href="/rooms"
-                  className="px-4 py-2 bg-subtle hover:bg-surface-hover rounded-xl text-xs font-semibold text-soft transition-all border border-default"
+                  className="px-4 py-2 bg-subtle hover:bg-surface-hover rounded-xl text-xs font-medium text-soft transition-all border border-default"
                 >
                   Back to Portal
                 </Link>
@@ -736,7 +733,7 @@ export function RoomWorkspaceClient({
         <div className="lg:col-span-4 space-y-4">
           <div className="flex items-center gap-2 px-1">
             <Users2 className="h-4 w-4 text-muted" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
+            <h2 className="text-xs font-semibold text-muted">
               Lobby Members ({members.length}/10)
             </h2>
           </div>
