@@ -19,10 +19,10 @@ export function TopNav() {
     <header
       className={cn(
         "sticky top-0 z-50 w-full",
-        "border-b border-default bg-app/80 backdrop-blur-xl",
+        "border-b border-default bg-app/95 backdrop-blur-md",
       )}
     >
-      <div className="mx-auto flex h-14 max-w-page items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-page items-center gap-6 px-4 sm:px-6 lg:px-8 xl:px-12">
         <Link
           href="/"
           className="focus-ring shrink-0"
@@ -32,13 +32,13 @@ export function TopNav() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-1 ml-2" aria-label="Main">
+        <nav className="hidden lg:flex items-center gap-1 ml-4" aria-label="Main">
           {NAV_LINKS.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
               className={cn(
-                "px-3 py-1.5 text-sm font-medium text-muted rounded-lg",
+                "px-3.5 py-1.5 text-sm font-medium text-muted rounded-lg",
                 "transition-colors duration-150",
                 "hover:text-default hover:bg-surface-hover",
               )}

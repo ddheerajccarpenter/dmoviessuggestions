@@ -41,22 +41,22 @@ export function MovieRow({
       onMouseLeave={() => setHovered(false)}
     >
       {/* Header */}
-      <div className="mb-4 flex items-end justify-between px-4 sm:px-6 mx-auto max-w-page">
+      <div className="mb-3.5 flex items-end justify-between px-4 sm:px-6 lg:px-8 xl:px-12 mx-auto max-w-page">
         <div>
-          <h2 className="text-lg font-semibold text-default sm:text-xl">
+          <h2 className="text-xl font-bold text-default tracking-tight sm:text-2xl">
             {title}
           </h2>
           {subtitle && (
-            <p className="text-sm text-muted mt-0.5">{subtitle}</p>
+            <p className="text-xs sm:text-sm text-muted mt-0.5">{subtitle}</p>
           )}
         </div>
-        <span className="text-xs text-faint hidden sm:inline">
+        <span className="text-xs text-faint hidden sm:inline font-medium">
           {items.length} titles
         </span>
       </div>
 
-      {/* Scroller */}
-      <div className="relative">
+      {/* Scroller Container */}
+      <div className="relative mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
         <ScrollButton
           dir="left"
           visible={hovered}
@@ -66,16 +66,16 @@ export function MovieRow({
         <div
           ref={scrollerRef}
           className={cn(
-            "scroll-rail scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto",
-            "px-4 pb-2 sm:gap-4 sm:px-6"
+            "scroll-rail scrollbar-none flex snap-x snap-mandatory gap-3.5 sm:gap-4 overflow-x-auto",
+            "pb-4 pt-1"
           )}
         >
           {items.map((item, i) => (
             <div
               key={item.id}
-              className="w-[140px] flex-shrink-0 snap-start sm:w-[165px] lg:w-[180px]"
+              className="w-[145px] flex-shrink-0 snap-start sm:w-[175px] md:w-[195px] lg:w-[215px]"
             >
-              <MovieCard item={item} priority={i < 4} />
+              <MovieCard item={item} priority={i < 5} />
             </div>
           ))}
         </div>
@@ -106,19 +106,19 @@ function ScrollButton({
       onClick={onClick}
       aria-label={`Scroll ${dir}`}
       className={cn(
-        "focus-ring absolute top-1/2 z-10 hidden -translate-y-1/2",
-        "grid h-10 w-10 place-items-center gpu-layer",
-        "rounded-full bg-elevated/95 backdrop-blur-md text-default shadow-card border border-default",
+        "focus-ring absolute top-[42%] z-20 hidden -translate-y-1/2",
+        "grid h-11 w-11 place-items-center gpu-layer",
+        "rounded-full bg-elevated/95 backdrop-blur-md text-default shadow-elevated border border-default",
         "transition-all duration-200",
-        dir === "left" ? "left-2" : "right-2",
+        dir === "left" ? "left-2 sm:left-4" : "right-2 sm:right-4",
         "lg:grid",
         visible
           ? "opacity-100 scale-100"
           : "opacity-0 scale-90 pointer-events-none",
-        "hover:bg-surface-hover active:scale-95"
+        "hover:bg-surface-hover hover:scale-105 active:scale-95"
       )}
     >
-      <Icon className="h-5 w-5" strokeWidth={2} />
+      <Icon className="h-5 w-5" strokeWidth={2.5} />
     </button>
   );
 }

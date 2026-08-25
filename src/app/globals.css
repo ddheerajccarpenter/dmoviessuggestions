@@ -20,7 +20,7 @@
   --color-ink-950: #f5f3f0;
   --color-ink-1000: #ffffff;
 
-  --breakpoint-page: 1280px;
+  --breakpoint-page: 1536px;
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
   --radius-card: 12px;

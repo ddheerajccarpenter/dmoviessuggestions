@@ -8,11 +8,7 @@ import type {
 } from "@/types/movie";
 
 const REVALIDATE_SECONDS = 60 * 60 * 6; // 6 hours
-const FETCH_TIMEOUT_MS = 4000; // 4 second network timeout to prevent lag
-
-// In-memory cache to make repeated requests instantaneous (0ms)
-const memoryCache = new Map<string, { data: any; expiry: number }>();
-const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+const FETCH_TIMEOUT_MS = 6000; // 6 second network timeout
 
 export const TMDB_GENRES: Record<number, string> = {
   28: "Action",
@@ -99,12 +95,6 @@ async function tmdbFetch<T>(
     url.searchParams.set(k, String(v));
   }
 
-  const cacheKey = url.toString();
-  const cached = memoryCache.get(cacheKey);
-  if (cached && cached.expiry > Date.now()) {
-    return cached.data as T;
-  }
-
   const useBearer = tmdbToken.includes(".");
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -130,15 +120,11 @@ async function tmdbFetch<T>(
       console.warn(`[tmdb] ${res.status} on ${path}`);
       return null;
     }
-    const data = (await res.json()) as T;
-    memoryCache.set(cacheKey, { data, expiry: Date.now() + CACHE_TTL_MS });
-    return data;
+    return (await res.json()) as T;
   } catch (err: any) {
     if (err.name !== "AbortError") {
       console.warn(`[tmdb] fetch failed for ${path}:`, err?.message || err);
     }
-    // Return cached stale data if available as fallback
-    if (cached) return cached.data as T;
     return null;
   }
 }
@@ -187,7 +173,7 @@ export async function getHiddenGems(): Promise<MediaItem[]> {
       sort_by: "vote_average.desc",
       "vote_count.gte": 200,
       "vote_average.gte": 7.5,
-      "with_watch_providers": 8, // Netflix etc — broadens reach
+      "with_watch_providers": 8,
       page: 1,
     }
   );

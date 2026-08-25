@@ -20,21 +20,20 @@ export function RecentlyViewedRow() {
       setShowClearConfirm(false);
     } else {
       setShowClearConfirm(true);
-      // Auto-dismiss after 3 seconds
       setTimeout(() => setShowClearConfirm(false), 3000);
     }
   };
 
   return (
-    <section className="px-4 sm:px-6 fade-in-up">
-      <div className="mx-auto max-w-page">
+    <section className="fade-in-up">
+      <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
         {/* Header with Clear All */}
-        <div className="mb-4 flex items-end justify-between">
+        <div className="mb-3.5 flex items-end justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-default sm:text-xl">
+            <h2 className="text-xl font-bold text-default tracking-tight sm:text-2xl">
               Recently Viewed
             </h2>
-            <p className="text-sm text-muted mt-0.5">
+            <p className="text-xs sm:text-sm text-muted mt-0.5">
               Continue where you left off
             </p>
           </div>
@@ -44,7 +43,7 @@ export function RecentlyViewedRow() {
             className={cn(
               "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors",
               showClearConfirm
-                ? "bg-red-500/10 text-red-500 hover:bg-red-500/20"
+                ? "bg-red-500/15 text-red-500 hover:bg-red-500/25"
                 : "text-muted hover:text-default hover:bg-surface-hover"
             )}
           >
@@ -54,7 +53,7 @@ export function RecentlyViewedRow() {
         </div>
 
         {/* Scrollable row */}
-        <div className="flex gap-3 overflow-x-auto scrollbar-none pb-2 sm:gap-4">
+        <div className="flex gap-3.5 sm:gap-4 overflow-x-auto scrollbar-none pb-4 pt-1">
           {items.map((item) => {
             const img = posterUrl(item.posterPath, "md");
             const href = item.mediaType === "tv" ? `/series/${item.id}` : `/movies/${item.id}`;
@@ -62,7 +61,7 @@ export function RecentlyViewedRow() {
             return (
               <div
                 key={item.id}
-                className="relative flex-shrink-0 w-[120px] sm:w-[145px] group"
+                className="relative flex-shrink-0 w-[130px] sm:w-[155px] md:w-[170px] group"
               >
                 {/* Remove button */}
                 <button
@@ -75,9 +74,9 @@ export function RecentlyViewedRow() {
                   aria-label={`Remove ${item.title} from recently viewed`}
                   className={cn(
                     "absolute -top-1.5 -right-1.5 z-20",
-                    "grid h-6 w-6 place-items-center rounded-full",
-                    "bg-black/70 text-white backdrop-blur-sm",
-                    "opacity-0 group-hover:opacity-100 transition-opacity duration-200",
+                    "grid h-6 w-6 place-items-center rounded-full shadow-md",
+                    "bg-black/80 text-white backdrop-blur-sm",
+                    "opacity-0 group-hover:opacity-100 transition-opacity duration-150",
                     "hover:bg-red-500 focus:opacity-100"
                   )}
                 >
@@ -90,9 +89,9 @@ export function RecentlyViewedRow() {
                 >
                   <div
                     className={cn(
-                      "relative aspect-[2/3] w-full overflow-hidden rounded-xl",
+                      "relative aspect-[2/3] w-full overflow-hidden rounded-xl shadow-card",
                       "ring-1 ring-black/[0.06] dark:ring-white/[0.06]",
-                      "group-hover:ring-accent/40 transition-all duration-200"
+                      "group-hover:ring-accent/40 group-hover:shadow-elevated transition-all duration-200"
                     )}
                   >
                     {img ? (
@@ -100,7 +99,7 @@ export function RecentlyViewedRow() {
                         src={img}
                         alt={item.title}
                         fill
-                        sizes="150px"
+                        sizes="170px"
                         className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
@@ -111,7 +110,7 @@ export function RecentlyViewedRow() {
 
                     {/* Rating */}
                     {item.voteAverage != null && item.voteAverage > 0 && (
-                      <div className="absolute top-2 right-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/70 text-white text-xs font-semibold backdrop-blur-sm">
+                      <div className="absolute top-2 right-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/75 text-white text-xs font-semibold backdrop-blur-sm">
                         <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
                         {item.voteAverage.toFixed(1)}
                       </div>
