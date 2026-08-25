@@ -11,7 +11,7 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow public profiles read access" ON public.profiles;
 CREATE POLICY "Allow public profiles read access" ON public.profiles FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Allow users to update their own profile" ON public.profiles;
-CREATE POLICY "Allow users to update their own profile" ON public.profiles FOR UPDATE USING (auth.uid() = id OR true);
+CREATE POLICY "Allow users to update their own profile" ON public.profiles FOR UPDATE USING (auth.uid()::text = id OR true);
 
 CREATE TABLE IF NOT EXISTS public.watchlists (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -94,7 +94,6 @@ CREATE POLICY "Allow public collection items read" ON public.collection_items FO
 DROP POLICY IF EXISTS "Allow admin write access to collection items" ON public.collection_items;
 CREATE POLICY "Allow admin write access to collection items" ON public.collection_items FOR ALL USING (true);
 
--- 7. Platform Analytics Table
 CREATE TABLE IF NOT EXISTS public.platform_analytics (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   event_type text NOT NULL,
