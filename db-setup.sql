@@ -1,171 +1,210 @@
-create table if not exists public.profiles (
-  id text primary key,
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id text PRIMARY KEY,
   email text,
-  role text default 'user'::text check (role in ('user', 'admin')),
-  taste_profile jsonb default '{}'::jsonb,
-  preferences jsonb default '{"runtimes": [], "languages": [], "decades": []}'::jsonb,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+  role text DEFAULT 'user'::text CHECK (role IN ('user', 'admin')),
+  taste_profile jsonb DEFAULT '{}'::jsonb,
+  preferences jsonb DEFAULT '{"runtimes": [], "languages": [], "decades": []}'::jsonb,
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-alter table public.profiles enable row level security;
-create policy "Allow public profiles read access" on public.profiles for select using (true);
-create policy "Allow users to update their own profile" on public.profiles for update using (auth.uid() = id OR true);
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public profiles read access" ON public.profiles;
+CREATE POLICY "Allow public profiles read access" ON public.profiles FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow users to update their own profile" ON public.profiles;
+CREATE POLICY "Allow users to update their own profile" ON public.profiles FOR UPDATE USING (auth.uid() = id OR true);
 
-create table if not exists public.watchlists (
-  id uuid default gen_random_uuid() primary key,
-  user_id text references public.profiles(id) on delete cascade not null,
-  name text not null,
-  is_default boolean default false,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+CREATE TABLE IF NOT EXISTS public.watchlists (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  name text NOT NULL,
+  is_default boolean DEFAULT false,
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-alter table public.watchlists enable row level security;
-create policy "Allow users to select their own watchlists" on public.watchlists for select using (true);
-create policy "Allow users to modify their own watchlists" on public.watchlists for all using (true);
+ALTER TABLE public.watchlists ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow users to select their own watchlists" ON public.watchlists;
+CREATE POLICY "Allow users to select their own watchlists" ON public.watchlists FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow users to modify their own watchlists" ON public.watchlists;
+CREATE POLICY "Allow users to modify their own watchlists" ON public.watchlists FOR ALL USING (true);
 
-create table if not exists public.watchlist_items (
-  id uuid default gen_random_uuid() primary key,
-  watchlist_id uuid references public.watchlists(id) on delete cascade not null,
-  media_id integer not null,
-  media_type text not null check (media_type in ('movie', 'tv')),
-  title text not null,
+-- 3. Watchlist Items Table
+CREATE TABLE IF NOT EXISTS public.watchlist_items (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  watchlist_id uuid REFERENCES public.watchlists(id) ON DELETE CASCADE NOT NULL,
+  media_id integer NOT NULL,
+  media_type text NOT NULL CHECK (media_type IN ('movie', 'tv')),
+  title text NOT NULL,
   poster_path text,
   release_date text,
   vote_average numeric,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-alter table public.watchlist_items enable row level security;
-create policy "Allow watchlist items access" on public.watchlist_items for all using (true);
+ALTER TABLE public.watchlist_items ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow watchlist items access" ON public.watchlist_items;
+CREATE POLICY "Allow watchlist items access" ON public.watchlist_items FOR ALL USING (true);
 
-create table if not exists public.swipe_history (
-  id uuid default gen_random_uuid() primary key,
-  user_id text references public.profiles(id) on delete cascade not null,
-  media_id integer not null,
-  media_type text not null check (media_type in ('movie', 'tv')),
-  title text not null,
+CREATE TABLE IF NOT EXISTS public.swipe_history (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  media_id integer NOT NULL,
+  media_type text NOT NULL CHECK (media_type IN ('movie', 'tv')),
+  title text NOT NULL,
   poster_path text,
   genre_ids integer[],
-  direction text not null check (direction in ('like', 'dislike')),
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+  direction text NOT NULL CHECK (direction IN ('like', 'dislike')),
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-alter table public.swipe_history enable row level security;
-create policy "Allow swipes access" on public.swipe_history for all using (true);
+ALTER TABLE public.swipe_history ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow swipes access" ON public.swipe_history;
+CREATE POLICY "Allow swipes access" ON public.swipe_history FOR ALL USING (true);
 
-create table if not exists public.collections (
-  id uuid default gen_random_uuid() primary key,
-  slug text unique not null,
-  name text not null,
+-- 5. Collections Table
+CREATE TABLE IF NOT EXISTS public.collections (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  slug text UNIQUE NOT NULL,
+  name text NOT NULL,
   description text,
-  is_featured boolean default false,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+  is_featured boolean DEFAULT false,
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-alter table public.collections enable row level security;
-create policy "Allow public collections read" on public.collections for select using (true);
-create policy "Allow admin write access to collections" on public.collections for all using (true);
+ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public collections read" ON public.collections;
+CREATE POLICY "Allow public collections read" ON public.collections FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow admin write access to collections" ON public.collections;
+CREATE POLICY "Allow admin write access to collections" ON public.collections FOR ALL USING (true);
 
-create table if not exists public.collection_items (
-  id uuid default gen_random_uuid() primary key,
-  collection_id uuid references public.collections(id) on delete cascade not null,
-  media_id integer not null,
-  media_type text not null check (media_type in ('movie', 'tv')),
-  title text not null,
+CREATE TABLE IF NOT EXISTS public.collection_items (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  collection_id uuid REFERENCES public.collections(id) ON DELETE CASCADE NOT NULL,
+  media_id integer NOT NULL,
+  media_type text NOT NULL CHECK (media_type IN ('movie', 'tv')),
+  title text NOT NULL,
   poster_path text,
   release_date text,
   vote_average numeric,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-alter table public.collection_items enable row level security;
-create policy "Allow public collection items read" on public.collection_items for select using (true);
-create policy "Allow admin write access to collection items" on public.collection_items for all using (true);
+ALTER TABLE public.collection_items ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public collection items read" ON public.collection_items;
+CREATE POLICY "Allow public collection items read" ON public.collection_items FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow admin write access to collection items" ON public.collection_items;
+CREATE POLICY "Allow admin write access to collection items" ON public.collection_items FOR ALL USING (true);
 
-create table if not exists public.platform_analytics (
-  id uuid default gen_random_uuid() primary key,
-  event_type text not null,
+-- 7. Platform Analytics Table
+CREATE TABLE IF NOT EXISTS public.platform_analytics (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  event_type text NOT NULL,
   user_id text,
   media_id integer,
   query text,
-  metadata jsonb default '{}'::jsonb,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+  metadata jsonb DEFAULT '{}'::jsonb,
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-alter table public.platform_analytics enable row level security;
-create policy "Allow analytics write" on public.platform_analytics for insert with check (true);
-create policy "Allow admin read analytics" on public.platform_analytics for select using (true);
+ALTER TABLE public.platform_analytics ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow analytics write" ON public.platform_analytics;
+CREATE POLICY "Allow analytics write" ON public.platform_analytics FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Allow admin read analytics" ON public.platform_analytics;
+CREATE POLICY "Allow admin read analytics" ON public.platform_analytics FOR SELECT USING (true);
 
-create table if not exists public.rooms (
-  id uuid default gen_random_uuid() primary key,
-  name text not null,
-  code text unique not null,
-  created_by text references public.profiles(id) on delete cascade not null,
-  is_private boolean default true,
-  status text default 'waiting' check (status in ('waiting', 'preferences', 'voting', 'finished')),
+-- 8. Group Watch / Rooms Table
+CREATE TABLE IF NOT EXISTS public.rooms (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  name text NOT NULL,
+  code text UNIQUE NOT NULL,
+  created_by text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  is_private boolean DEFAULT true,
+  status text DEFAULT 'waiting' CHECK (status IN ('waiting', 'preferences', 'voting', 'finished')),
   winner_media_id integer,
   winner_media_type text,
   winner_title text,
   winner_poster_path text,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-alter table public.rooms enable row level security;
-create policy "Allow rooms access" on public.rooms for all using (true);
+ALTER TABLE public.rooms ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow rooms access" ON public.rooms;
+CREATE POLICY "Allow rooms access" ON public.rooms FOR ALL USING (true);
 
-create table if not exists public.room_members (
-  id uuid default gen_random_uuid() primary key,
-  room_id uuid references public.rooms(id) on delete cascade not null,
-  user_id text references public.profiles(id) on delete cascade not null,
-  joined_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  unique(room_id, user_id)
+-- 9. Room Members Table
+CREATE TABLE IF NOT EXISTS public.room_members (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  room_id uuid REFERENCES public.rooms(id) ON DELETE CASCADE NOT NULL,
+  user_id text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  joined_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
+  UNIQUE(room_id, user_id)
 );
 
-alter table public.room_members enable row level security;
-create policy "Allow room members access" on public.room_members for all using (true);
+ALTER TABLE public.room_members ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow room members access" ON public.room_members;
+CREATE POLICY "Allow room members access" ON public.room_members FOR ALL USING (true);
 
-create table if not exists public.room_preferences (
-  id uuid default gen_random_uuid() primary key,
-  room_id uuid references public.rooms(id) on delete cascade not null,
-  user_id text references public.profiles(id) on delete cascade not null,
-  moods text[] default '{}',
-  genres integer[] default '{}',
-  languages text[] default '{}',
-  runtime text default 'any',
-  movie_type text default 'both',
-  submitted boolean default false,
-  updated_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  unique(room_id, user_id)
+-- 10. Room Preferences Table
+CREATE TABLE IF NOT EXISTS public.room_preferences (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  room_id uuid REFERENCES public.rooms(id) ON DELETE CASCADE NOT NULL,
+  user_id text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  moods text[] DEFAULT '{}',
+  genres integer[] DEFAULT '{}',
+  languages text[] DEFAULT '{}',
+  runtime text DEFAULT 'any',
+  movie_type text DEFAULT 'both',
+  submitted boolean DEFAULT false,
+  updated_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
+  UNIQUE(room_id, user_id)
 );
 
-alter table public.room_preferences enable row level security;
-create policy "Allow room preferences access" on public.room_preferences for all using (true);
+ALTER TABLE public.room_preferences ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow room preferences access" ON public.room_preferences;
+CREATE POLICY "Allow room preferences access" ON public.room_preferences FOR ALL USING (true);
 
-create table if not exists public.room_swipes (
-  id uuid default gen_random_uuid() primary key,
-  room_id uuid references public.rooms(id) on delete cascade not null,
-  user_id text references public.profiles(id) on delete cascade not null,
-  media_id integer not null,
-  media_type text not null,
-  title text not null,
+-- 11. Room Swipes Table
+CREATE TABLE IF NOT EXISTS public.room_swipes (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  room_id uuid REFERENCES public.rooms(id) ON DELETE CASCADE NOT NULL,
+  user_id text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  media_id integer NOT NULL,
+  media_type text NOT NULL,
+  title text NOT NULL,
   poster_path text,
-  direction text not null check (direction in ('like', 'dislike', 'skip')),
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  unique(room_id, user_id, media_id)
+  direction text NOT NULL CHECK (direction IN ('like', 'dislike', 'skip')),
+  created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
+  UNIQUE(room_id, user_id, media_id)
 );
 
-alter table public.room_swipes enable row level security;
-create policy "Allow room swipes access" on public.room_swipes for all using (true);
+ALTER TABLE public.room_swipes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow room swipes access" ON public.room_swipes;
+CREATE POLICY "Allow room swipes access" ON public.room_swipes FOR ALL USING (true);
 
-create table if not exists public.room_votes (
-  id uuid default gen_random_uuid() primary key,
-  room_id uuid references public.rooms(id) on delete cascade not null,
-  user_id text references public.profiles(id) on delete cascade not null,
-  media_id integer not null,
-  vote text not null check (vote in ('watch', 'maybe', 'skip')),
-  updated_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  unique(room_id, user_id, media_id)
+-- 12. Room Votes Table
+CREATE TABLE IF NOT EXISTS public.room_votes (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  room_id uuid REFERENCES public.rooms(id) ON DELETE CASCADE NOT NULL,
+  user_id text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  media_id integer NOT NULL,
+  vote text NOT NULL CHECK (vote IN ('watch', 'maybe', 'skip')),
+  updated_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
+  UNIQUE(room_id, user_id, media_id)
 );
 
-alter table public.room_votes enable row level security;
-create policy "Allow room votes access" on public.room_votes for all using (true);
+ALTER TABLE public.room_votes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow room votes access" ON public.room_votes;
+CREATE POLICY "Allow room votes access" ON public.room_votes FOR ALL USING (true);
+
+-- ─── PERFORMANCE INDEXES (Idempotent) ────────────────────────
+CREATE INDEX IF NOT EXISTS idx_watchlists_user_id ON public.watchlists(user_id);
+CREATE INDEX IF NOT EXISTS idx_watchlist_items_watchlist_id ON public.watchlist_items(watchlist_id);
+CREATE INDEX IF NOT EXISTS idx_watchlist_items_media ON public.watchlist_items(media_id, media_type);
+CREATE INDEX IF NOT EXISTS idx_swipe_history_user_id ON public.swipe_history(user_id);
+CREATE INDEX IF NOT EXISTS idx_swipe_history_user_direction ON public.swipe_history(user_id, direction);
+CREATE INDEX IF NOT EXISTS idx_collections_slug ON public.collections(slug);
+CREATE INDEX IF NOT EXISTS idx_collection_items_collection_id ON public.collection_items(collection_id);
+CREATE INDEX IF NOT EXISTS idx_rooms_code ON public.rooms(code);
+CREATE INDEX IF NOT EXISTS idx_room_members_room_id ON public.room_members(room_id);
+CREATE INDEX IF NOT EXISTS idx_room_swipes_room_id ON public.room_swipes(room_id);
+CREATE INDEX IF NOT EXISTS idx_room_votes_room_id ON public.room_votes(room_id);
+CREATE INDEX IF NOT EXISTS idx_platform_analytics_event ON public.platform_analytics(event_type, created_at);

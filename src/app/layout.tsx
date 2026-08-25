@@ -12,9 +12,9 @@ const inter = Inter({
   display: "swap",
 });
 
-const APP_NAME = "DRecom";
+const APP_NAME = "DMovies Suggestions";
 const APP_DESCRIPTION =
-  "Find something worth watching in under 60 seconds. DRecom is a movie and series discovery platform built to end decision fatigue.";
+  "Find something worth watching in under 60 seconds. DMovies Suggestions is a movie and series discovery platform built to end decision fatigue.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://drecom.app"),

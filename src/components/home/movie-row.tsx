@@ -36,7 +36,7 @@ export function MovieRow({
 
   return (
     <section
-      className="group/row relative"
+      className="group/row relative row-contain"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -66,7 +66,7 @@ export function MovieRow({
         <div
           ref={scrollerRef}
           className={cn(
-            "scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto",
+            "scroll-rail scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto",
             "px-4 pb-2 sm:gap-4 sm:px-6"
           )}
         >
@@ -75,7 +75,7 @@ export function MovieRow({
               key={item.id}
               className="w-[140px] flex-shrink-0 snap-start sm:w-[165px] lg:w-[180px]"
             >
-              <MovieCard item={item} priority={i < 5} />
+              <MovieCard item={item} priority={i < 4} />
             </div>
           ))}
         </div>
@@ -107,15 +107,15 @@ function ScrollButton({
       aria-label={`Scroll ${dir}`}
       className={cn(
         "focus-ring absolute top-1/2 z-10 hidden -translate-y-1/2",
-        "grid h-10 w-10 place-items-center",
-        "rounded-full bg-elevated/90 backdrop-blur-sm text-default shadow-card border border-default",
+        "grid h-10 w-10 place-items-center gpu-layer",
+        "rounded-full bg-elevated/95 backdrop-blur-md text-default shadow-card border border-default",
         "transition-all duration-200",
         dir === "left" ? "left-2" : "right-2",
         "lg:grid",
         visible
           ? "opacity-100 scale-100"
           : "opacity-0 scale-90 pointer-events-none",
-        "hover:bg-surface-hover"
+        "hover:bg-surface-hover active:scale-95"
       )}
     >
       <Icon className="h-5 w-5" strokeWidth={2} />

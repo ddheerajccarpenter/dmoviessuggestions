@@ -7,7 +7,42 @@ import type {
   PagedResponse,
 } from "@/types/movie";
 
-const REVALIDATE_SECONDS = 60 * 60 * 6;
+const REVALIDATE_SECONDS = 60 * 60 * 6; // 6 hours
+const FETCH_TIMEOUT_MS = 4000; // 4 second network timeout to prevent lag
+
+// In-memory cache to make repeated requests instantaneous (0ms)
+const memoryCache = new Map<string, { data: any; expiry: number }>();
+const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+
+export const TMDB_GENRES: Record<number, string> = {
+  28: "Action",
+  12: "Adventure",
+  16: "Animation",
+  35: "Comedy",
+  80: "Crime",
+  99: "Documentary",
+  18: "Drama",
+  10751: "Family",
+  14: "Fantasy",
+  36: "History",
+  27: "Horror",
+  10402: "Music",
+  9648: "Mystery",
+  10749: "Romance",
+  878: "Sci-Fi",
+  10770: "TV Movie",
+  53: "Thriller",
+  10752: "War",
+  37: "Western",
+  10759: "Action & Adventure",
+  10762: "Kids",
+  10763: "News",
+  10764: "Reality",
+  10765: "Sci-Fi & Fantasy",
+  10766: "Soap",
+  10767: "Talk",
+  10768: "War & Politics",
+};
 
 interface TmdbRawItem {
   id: number;
@@ -23,6 +58,7 @@ interface TmdbRawItem {
   vote_average?: number;
   vote_count?: number;
   genre_ids?: number[];
+  genres?: { id: number; name: string }[];
   media_type?: MediaType;
   runtime?: number;
   popularity?: number;
@@ -63,6 +99,12 @@ async function tmdbFetch<T>(
     url.searchParams.set(k, String(v));
   }
 
+  const cacheKey = url.toString();
+  const cached = memoryCache.get(cacheKey);
+  if (cached && cached.expiry > Date.now()) {
+    return cached.data as T;
+  }
+
   const useBearer = tmdbToken.includes(".");
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -74,17 +116,29 @@ async function tmdbFetch<T>(
   }
 
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
     const res = await fetch(url.toString(), {
       headers,
+      signal: controller.signal,
       next: { revalidate: REVALIDATE_SECONDS },
     });
+    clearTimeout(timer);
+
     if (!res.ok) {
       console.warn(`[tmdb] ${res.status} on ${path}`);
       return null;
     }
-    return (await res.json()) as T;
-  } catch (err) {
-    console.warn(`[tmdb] fetch failed for ${path}:`, err);
+    const data = (await res.json()) as T;
+    memoryCache.set(cacheKey, { data, expiry: Date.now() + CACHE_TTL_MS });
+    return data;
+  } catch (err: any) {
+    if (err.name !== "AbortError") {
+      console.warn(`[tmdb] fetch failed for ${path}:`, err?.message || err);
+    }
+    // Return cached stale data if available as fallback
+    if (cached) return cached.data as T;
     return null;
   }
 }
@@ -126,7 +180,6 @@ export async function getNowPlaying(page = 1): Promise<MediaItem[]> {
 }
 
 export async function getHiddenGems(): Promise<MediaItem[]> {
-
   const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
     `/discover/movie`,
     {
@@ -139,7 +192,6 @@ export async function getHiddenGems(): Promise<MediaItem[]> {
     }
   );
   const items = data?.results?.map((r) => normalize(r, "movie")) ?? [];
-
   return items.sort((a, b) => (a.popularity ?? 0) - (b.popularity ?? 0));
 }
 

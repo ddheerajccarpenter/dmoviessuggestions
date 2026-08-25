@@ -26,7 +26,7 @@ export function TopNav() {
         <Link
           href="/"
           className="focus-ring shrink-0"
-          aria-label="DRecom home"
+          aria-label="DMovies Suggestions home"
         >
           <Logo />
         </Link>
