@@ -71,14 +71,14 @@ export function RecentlyViewedRow() {
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    removeItem(item.id);
+                    removeItem(item.id, item.mediaType);
                   }}
                   aria-label={`Remove ${item.title} from recently viewed`}
                   className={cn(
                     "absolute -top-1.5 -right-1.5 z-20",
                     "grid h-6 w-6 place-items-center rounded-full shadow-md",
                     "bg-black/80 text-white backdrop-blur-sm",
-                    "opacity-0 group-hover:opacity-100 transition-opacity duration-150",
+                    "opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-150",
                     "hover:bg-red-500 focus:opacity-100"
                   )}
                 >

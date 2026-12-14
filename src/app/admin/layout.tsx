@@ -13,7 +13,7 @@ export default function AdminLayout({
   return (
     <Suspense fallback={<AdminLayoutSkeleton />}>
       <AdminGuard>
-        <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+        <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
           {/* Header Info */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-default">
             <div className="space-y-1">
@@ -50,7 +50,7 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
 
 function AdminLayoutSkeleton() {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8 animate-pulse">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8 animate-pulse">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-default">
         <div className="space-y-2">
           <div className="h-4 w-32 bg-surface rounded" />

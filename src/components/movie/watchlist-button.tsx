@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useAuth } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
+import { useSafeAuth } from "@/lib/auth-client";
+import { usePathname, useRouter } from "next/navigation";
 import { Bookmark, Plus, Loader2 } from "lucide-react";
 import {
   getWatchlistsContainingItem,
@@ -40,7 +40,8 @@ export function WatchlistButton({
   voteAverage,
   className,
 }: WatchlistButtonProps) {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn } = useSafeAuth();
+  const pathname = usePathname();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -119,7 +120,11 @@ export function WatchlistButton({
       <GlassButton
         type="button"
         material="clear"
-        onClick={() => router.push("/sign-in")}
+        onClick={() =>
+          router.push(
+            pathname ? `/sign-in?redirectTo=${encodeURIComponent(pathname)}` : "/sign-in"
+          )
+        }
         icon={<Bookmark className="h-4 w-4" />}
         iconPosition="start"
         className={className}

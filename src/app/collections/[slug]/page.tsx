@@ -41,7 +41,7 @@ async function CollectionLoader({ slug }: { slug: string }) {
   );
 
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8 fade-in-up">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8 fade-in-up">
       <GlassCard material="clear" className="p-6 sm:p-8 rounded-3xl space-y-3">
         <div className="flex items-center gap-2 text-accent text-xs font-semibold">
           <Compass className="h-3.5 w-3.5" />
@@ -78,7 +78,7 @@ async function CollectionLoader({ slug }: { slug: string }) {
 
 function CollectionDetailSkeleton() {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8 animate-pulse">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8 animate-pulse">
       <div className="space-y-3 pb-6 border-b border-default">
         <div className="skeleton h-3.5 w-28 rounded" />
         <div className="skeleton h-8 w-64 rounded" />

@@ -41,13 +41,13 @@
   --border:         rgba(0, 0, 0, 0.08);
   --border-strong:  rgba(0, 0, 0, 0.18);
   --text:           #1a1816;
-  --text-soft:      rgba(26, 24, 22, 0.78);
-  --text-muted:     rgba(26, 24, 22, 0.50);
-  --text-faint:     rgba(26, 24, 22, 0.28);
-  --accent:         #c9a96e;
-  --accent-hover:   #b8963d;
+  --text-soft:      rgba(26, 24, 22, 0.80);
+  --text-muted:     rgba(26, 24, 22, 0.62);
+  --text-faint:     rgba(26, 24, 22, 0.36);
+  --accent:         #9a6e1c;
+  --accent-hover:   #825b14;
   --accent-contrast:#ffffff;
-  --accent-soft:    rgba(201, 169, 110, 0.12);
+  --accent-soft:    rgba(154, 110, 28, 0.12);
   --shadow-color:   0 0 0;
   --success:        #2d8a4e;
   --error:          #c53030;
@@ -64,9 +64,9 @@
   --border:         rgba(255, 255, 255, 0.08);
   --border-strong:  rgba(255, 255, 255, 0.16);
   --text:           #f0eee9;
-  --text-soft:      rgba(240, 238, 233, 0.78);
-  --text-muted:     rgba(240, 238, 233, 0.50);
-  --text-faint:     rgba(240, 238, 233, 0.25);
+  --text-soft:      rgba(240, 238, 233, 0.82);
+  --text-muted:     rgba(240, 238, 233, 0.62);
+  --text-faint:     rgba(240, 238, 233, 0.34);
   --accent:         #d4b97a;
   --accent-hover:   #e0c88e;
   --accent-contrast:#0d0b09;
@@ -248,11 +248,4 @@
 /* ─── VIEW TRANSITION ────────────────────────────── */
 ::view-transition-new(root) {
   animation: none;
-}
-
-/* ─── CLERK OVERRIDES ────────────────────────────── */
-.cl-footerItem,
-.cl-logoImage,
-.cl-logoBox {
-  display: none !important;
 }

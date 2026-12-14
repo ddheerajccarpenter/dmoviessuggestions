@@ -76,7 +76,7 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
         />
 
         <GlassActionButton
-          type="submit"
+          type="button"
           size="lg"
           material="tinted"
           className="bg-accent text-accent-contrast shrink-0"

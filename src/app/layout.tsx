@@ -17,7 +17,7 @@ const APP_DESCRIPTION =
   "Find something worth watching in under 60 seconds. DMovies Suggestions is a movie and series discovery platform built to end decision fatigue.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://drecom.app"),
+  metadataBase: new URL("https://moviessuggestions.dheerajcarpenter21.workers.dev"),
   title: {
     default: `${APP_NAME} — Find something worth watching`,
     template: `%s · ${APP_NAME}`,
@@ -69,8 +69,8 @@ export default function RootLayout({
         <Providers>
           <div className="flex min-h-dvh flex-col">
             <TopNav />
-            <main className="flex-1 pb-20 lg:pb-8">{children}</main>
-            <Suspense fallback={<nav className="fixed inset-x-0 bottom-0 z-50 lg:hidden border-t border-default bg-app h-16 pb-[env(safe-area-inset-bottom)]" />}>
+            <main className="flex-1 pb-24 sm:pb-28">{children}</main>
+            <Suspense fallback={<nav className="fixed inset-x-0 bottom-3 z-50 mx-auto h-16 max-w-md rounded-full bg-surface/80 backdrop-blur-xl border border-default" />}>
               <BottomNav />
             </Suspense>
           </div>

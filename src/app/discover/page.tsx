@@ -65,7 +65,7 @@ const LANGUAGES = [
 
 export default function DiscoverPage() {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-12">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-12">
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold text-default sm:text-3xl">
@@ -200,7 +200,7 @@ export default function DiscoverPage() {
         <h2 className="text-lg font-semibold text-default">
           Language & Region
         </h2>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {LANGUAGES.map((lang) => (
             <Link
               key={lang.name}

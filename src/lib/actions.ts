@@ -2,10 +2,11 @@
 
 import { cache } from "react";
 import { after } from "next/server";
-import { auth, currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "./supabase";
+import { createSupabaseServerClient } from "./supabase/server";
 import { getOrCreateProfile } from "./profile-sync";
+import { hasSupabaseConfigured } from "./env";
 import { generateWatchTonightBatchReasoning } from "./gemini";
 import {
   discoverMedia,
@@ -73,14 +74,32 @@ function scheduleAnalytics(
   }
 }
 
-const getProfileCached = cache(async () => {
-  const { userId } = await auth();
-  if (!userId) return null;
+const getAuthUserCached = cache(async () => {
+  if (!hasSupabaseConfigured()) return null;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return null;
+    return data.user;
+  } catch {
+    return null;
+  }
+});
 
-  return await getOrCreateProfile(userId, async () => {
-    const user = await currentUser();
-    return user?.emailAddresses[0]?.emailAddress;
-  });
+export async function getServerAuthUser() {
+  return await getAuthUserCached();
+}
+
+async function safeAuthUserId(): Promise<string | null> {
+  const user = await getAuthUserCached();
+  return user?.id ?? null;
+}
+
+const getProfileCached = cache(async () => {
+  const user = await getAuthUserCached();
+  if (!user) return null;
+
+  return await getOrCreateProfile(user.id, user.email);
 });
 
 export async function getProfile() {
@@ -88,7 +107,7 @@ export async function getProfile() {
 }
 
 export async function getWatchlists() {
-  const { userId } = await auth();
+  const userId = await safeAuthUserId();
   if (!userId) return [];
 
   const { data, error } = await supabaseAdmin
@@ -106,7 +125,7 @@ export async function getWatchlists() {
 }
 
 export async function createWatchlist(name: string) {
-  const { userId } = await auth();
+  const userId = await safeAuthUserId();
   if (!userId) throw new Error("Unauthorized");
 
   const trimmed = name.trim();
@@ -144,7 +163,7 @@ export async function toggleWatchlistItem(
     voteAverage: number | null;
   }
 ) {
-  const { userId } = await auth();
+  const userId = await safeAuthUserId();
   if (!userId) throw new Error("Unauthorized");
 
   const { data: ownedWatchlist, error: ownerErr } = await supabaseAdmin
@@ -214,7 +233,7 @@ export async function getWatchlistsContainingItem(
   mediaId: number,
   mediaType: "movie" | "tv"
 ) {
-  const { userId } = await auth();
+  const userId = await safeAuthUserId();
   if (!userId) return [];
 
   const { data, error } = await supabaseAdmin
@@ -246,7 +265,7 @@ export async function saveSwipe(
   genreIds: number[],
   direction: "like" | "dislike"
 ) {
-  const { userId } = await auth();
+  const userId = await safeAuthUserId();
   if (!userId) throw new Error("Unauthorized");
 
   await getProfileCached();
@@ -323,7 +342,7 @@ export async function saveSwipe(
 }
 
 export async function getSwipeHistory() {
-  const { userId } = await auth();
+  const userId = await safeAuthUserId();
   if (!userId) return [];
 
   const { data, error } = await supabaseAdmin
@@ -345,7 +364,7 @@ export async function updatePreferences(preferences: {
   languages: string[];
   decades: string[];
 }) {
-  const { userId } = await auth();
+  const userId = await safeAuthUserId();
   if (!userId) throw new Error("Unauthorized");
 
   const { error } = await supabaseAdmin
@@ -368,7 +387,7 @@ export async function logPlatformEvent(
   query?: string,
   metadata: Record<string, unknown> = {}
 ) {
-  const { userId } = await auth().catch(() => ({ userId: null }));
+  const userId = await safeAuthUserId().catch(() => null);
   scheduleAnalytics(eventType, userId, mediaId, query, metadata);
 }
 
@@ -459,7 +478,7 @@ export async function getWatchTonightRecommendations(answers: {
       .sort((a, b) => b.matchScore - a.matchScore);
 
     if (recommendations.length > 0) {
-      const { userId } = await auth().catch(() => ({ userId: null }));
+      const userId = await safeAuthUserId().catch(() => null);
       scheduleAnalytics("recommend", userId, recommendations[0].id, undefined, {
         title: recommendations[0].title,
         answers,
@@ -474,7 +493,7 @@ export async function getWatchTonightRecommendations(answers: {
 }
 
 export async function getSwipeCandidates(excludeKeys: string[] = []) {
-  const { userId } = await auth();
+  const userId = await safeAuthUserId();
   if (!userId) return [];
 
   const [{ data: swiped, error }, trending, popular1, topRated] =
@@ -511,7 +530,7 @@ export async function getSwipeCandidates(excludeKeys: string[] = []) {
 }
 
 export async function deleteWatchlist(watchlistId: string) {
-  const { userId } = await auth();
+  const userId = await safeAuthUserId();
   if (!userId) throw new Error("Unauthorized");
 
   const { error } = await supabaseAdmin

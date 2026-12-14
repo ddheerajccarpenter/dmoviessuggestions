@@ -1,5 +1,7 @@
+import { readRuntimeEnv } from "./cf-env";
+
 function readEnv(key: string, fallback = ""): string {
-  return process.env[key] ?? fallback;
+  return readRuntimeEnv(key, fallback);
 }
 
 export const env = {
@@ -19,18 +21,16 @@ export const env = {
       return readEnv("NEXT_PUBLIC_SUPABASE_URL");
     },
     get anonKey() {
-      return readEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+      return (
+        readEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY") ||
+        readEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
+      );
     },
     get serviceRoleKey() {
-      return readEnv("SUPABASE_SERVICE_ROLE_KEY");
-    },
-  },
-  clerk: {
-    get publishableKey() {
-      return readEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY");
-    },
-    get secretKey() {
-      return readEnv("CLERK_SECRET_KEY");
+      return (
+        readEnv("SUPABASE_SERVICE_ROLE_KEY") ||
+        readEnv("SUPABASE_SECRET_KEY")
+      );
     },
   },
   gemini: {
@@ -44,8 +44,14 @@ export const env = {
     },
   },
   admin: {
-    get clerkIds() {
-      return readEnv("ADMIN_CLERK_IDS")
+    get emails() {
+      return readEnv("ADMIN_EMAILS")
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+    },
+    get userIds() {
+      return readEnv("ADMIN_USER_IDS")
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
@@ -69,8 +75,8 @@ export function hasSupabaseAdminConfigured(): boolean {
   return Boolean(env.supabase.url && env.supabase.serviceRoleKey);
 }
 
-export function hasClerkConfigured(): boolean {
-  return Boolean(env.clerk.publishableKey);
+export function hasSupabaseAuthConfigured(): boolean {
+  return hasSupabaseConfigured();
 }
 
 export function hasGeminiConfigured(): boolean {

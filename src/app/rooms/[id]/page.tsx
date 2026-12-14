@@ -22,7 +22,7 @@ async function RoomLoader({ id }: { id: string }) {
   await connection();
   const profile = await getProfile();
   if (!profile) {
-    redirect(`/sign-in?redirect_url=/rooms/${id}`);
+    redirect(`/sign-in?redirectTo=${encodeURIComponent(`/rooms/${id}`)}`);
   }
 
   const initialDetails = await getRoomDetails(id);
@@ -46,7 +46,7 @@ async function RoomLoader({ id }: { id: string }) {
 
 function RoomWorkspaceSkeleton() {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-default">
         <div className="space-y-2">
           <div className="skeleton h-3 w-40" />

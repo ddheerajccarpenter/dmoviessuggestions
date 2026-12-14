@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useClerk, useUser } from "@clerk/nextjs";
+import { useAuthActions, useSafeUser } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -32,8 +32,8 @@ import {
 import { toast } from "@/components/liquid-glass/glass-toast";
 
 export default function SettingsPage() {
-  const { user, isSignedIn, isLoaded } = useUser();
-  const { signOut } = useClerk();
+  const { user, isSignedIn, isLoaded } = useSafeUser();
+  const { signOut } = useAuthActions();
   const { theme, setTheme } = useTheme();
   const router = useRouter();
   const [confirmClear] = useState(() => createConfirm());
@@ -64,6 +64,7 @@ export default function SettingsPage() {
 
     await signOut();
     router.push("/");
+    router.refresh();
   };
 
   const handleClearHistory = async () => {
@@ -114,6 +115,7 @@ export default function SettingsPage() {
                 <img
                   src={user.imageUrl}
                   alt=""
+                  referrerPolicy="no-referrer"
                   className="h-12 w-12 rounded-full object-cover"
                 />
               ) : (
@@ -125,9 +127,7 @@ export default function SettingsPage() {
                 <p className="font-medium text-default truncate">
                   {user?.fullName || "User"}
                 </p>
-                <p className="text-sm text-muted truncate">
-                  {user?.emailAddresses[0]?.emailAddress}
-                </p>
+                <p className="text-sm text-muted truncate">{user?.email}</p>
               </div>
             </div>
 

@@ -23,7 +23,9 @@ export function getRecentlyViewed(): RecentItem[] {
 
 /** Push a new item to the front of the recently-viewed list. */
 export function pushRecentlyViewed(item: Omit<RecentItem, "viewedAt">): void {
-  const existing = getRecentlyViewed().filter((r) => r.id !== item.id);
+  const existing = getRecentlyViewed().filter(
+    (r) => !(r.id === item.id && (r.mediaType || "movie") === item.mediaType)
+  );
   const updated: RecentItem[] = [
     { ...item, viewedAt: Date.now() },
     ...existing,
@@ -31,9 +33,14 @@ export function pushRecentlyViewed(item: Omit<RecentItem, "viewedAt">): void {
   CacheStorage.set(CACHE_KEYS.VIEWED, updated, TTL_MS);
 }
 
-/** Remove a single item from recently-viewed by ID. */
-export function removeRecentlyViewedItem(id: number): void {
-  const existing = getRecentlyViewed().filter((r) => r.id !== id);
+/** Remove a single item from recently-viewed by ID & mediaType. */
+export function removeRecentlyViewedItem(
+  id: number,
+  mediaType?: "movie" | "tv"
+): void {
+  const existing = getRecentlyViewed().filter((r) =>
+    mediaType ? !(r.id === id && (r.mediaType || "movie") === mediaType) : r.id !== id
+  );
   if (existing.length > 0) {
     CacheStorage.set(CACHE_KEYS.VIEWED, existing, TTL_MS);
   } else {
@@ -60,8 +67,8 @@ export function useRecentlyViewed() {
     setItems(getRecentlyViewed());
   }, []);
 
-  const removeItem = useCallback((id: number) => {
-    removeRecentlyViewedItem(id);
+  const removeItem = useCallback((id: number, mediaType?: "movie" | "tv") => {
+    removeRecentlyViewedItem(id, mediaType);
     setItems(getRecentlyViewed());
   }, []);
 

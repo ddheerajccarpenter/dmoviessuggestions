@@ -12,7 +12,7 @@ export default function RoomsPortalPage({
   searchParams: Promise<{ code?: string }>;
 }) {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
       <div className="space-y-1">
         <div className="flex items-center gap-1.5 text-accent text-xs font-semibold">
           <Users2 className="h-3.5 w-3.5" />
@@ -47,7 +47,7 @@ async function RoomsPortalLoader({
     const target = inviteCode
       ? `/rooms?code=${encodeURIComponent(inviteCode)}`
       : "/rooms";
-    redirect(`/sign-in?redirect_url=${encodeURIComponent(target)}`);
+    redirect(`/sign-in?redirectTo=${encodeURIComponent(target)}`);
   }
 
   const pastRooms = await getPastRooms();

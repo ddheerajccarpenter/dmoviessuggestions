@@ -70,7 +70,7 @@ interface SearchPageProps {
 
 export default function SearchPage({ searchParams }: SearchPageProps) {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
       <div className="space-y-4">
         <h1 className="text-2xl font-bold text-default sm:text-3xl">Search</h1>
         <Suspense

@@ -1,6 +1,5 @@
-import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import { getSwipeHistory } from "@/lib/actions";
+import { getProfile, getSwipeHistory } from "@/lib/actions";
 import Link from "next/link";
 import Image from "next/image";
 import { posterUrl } from "@/lib/image";
@@ -11,7 +10,7 @@ import { GlassButton, GlassCard } from "@/components/liquid-glass";
 
 export default function FavoritesPage() {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-default">Favorites</h1>
         <p className="text-sm text-muted mt-1">
@@ -28,9 +27,9 @@ export default function FavoritesPage() {
 
 async function FavoritesLoader() {
   await connection();
-  const { userId } = await auth();
+  const profile = await getProfile();
 
-  if (!userId) {
+  if (!profile) {
     redirect("/sign-in");
   }
 

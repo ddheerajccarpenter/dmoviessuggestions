@@ -259,7 +259,7 @@ export function CollectionsManager({
                   className="w-full rounded-2xl px-3.5 py-2.5 text-xs bg-subtle border border-default text-default focus:outline-none focus:border-accent h-16 resize-none"
                 />
                 <GlassActionButton
-                  type="submit"
+                  type="button"
                   size="sm"
                   material="tinted"
                   className="w-full bg-accent text-accent-contrast justify-center"

@@ -5,8 +5,7 @@
 [![React](https://img.shields.io/badge/React-19-blue?style=flat-square&logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E?style=flat-square&logo=supabase)](https://supabase.com/)
-[![Clerk](https://img.shields.io/badge/Clerk-Auth-6C47FF?style=flat-square&logo=clerk)](https://clerk.com/)
+[![Supabase Auth & DB](https://img.shields.io/badge/Supabase-Auth_%26_DB-3ECF8E?style=flat-square&logo=supabase)](https://supabase.com/)
 [![Google Gemini](https://img.shields.io/badge/Google-Gemini_AI-4285F4?style=flat-square&logo=google)](https://aistudio.google.com/)
 
 > **Find something worth watching in under 60 seconds.**
@@ -32,11 +31,11 @@
 
 ## 🛠️ Tech Stack
 
-- **Framework**: Next.js 16 (App Router, Server Actions, Partial Prerendering, Turbopack)
-- **UI & Styling**: React 19, Tailwind CSS v4, Radix UI primitives, Lucide Icons, Framer Motion
-- **Authentication**: Clerk Authentication (Middleware-protected routes)
+- **Framework**: [vinext](https://github.com/cloudflare/vinext) (Next.js App Router on Vite) + Cloudflare Workers (`@cloudflare/vite-plugin`, `cf` CLI)
+- **UI & Styling**: React 19, Tailwind CSS v4, **Liquid Glass UI** (`@ui-sdk/react`, WebGL2 glass surfaces), Lucide Icons, Framer Motion
+- **Authentication**: Supabase Auth (Google Sign-In via `@supabase/ssr` PKCE cookies + `src/proxy.ts`)
 - **Database & Storage**: Supabase (PostgreSQL with Row Level Security)
-- **AI & Recommendations**: Google Gemini Generative AI SDK
+- **AI & Recommendations**: Google Gemini Generative AI SDK (`gemini-2.5-flash`)
 - **Data Source**: TMDB (The Movie Database) API v3/v4
 
 ---
@@ -47,8 +46,7 @@
 - [Node.js](https://nodejs.org/) v20+
 - [npm](https://npmjs.com/) or [pnpm](https://pnpm.io/)
 - TMDB API key ([themoviedb.org](https://www.themoviedb.org/settings/api))
-- Supabase project ([supabase.com](https://supabase.com))
-- Clerk account ([clerk.com](https://clerk.com))
+- Supabase project ([supabase.com](https://supabase.com)) with Google Auth enabled
 - Google AI Studio key ([aistudio.google.com](https://aistudio.google.com))
 
 ### 1. Clone the repository
@@ -90,13 +88,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase Project URL | **Yes** |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase Anonymous Public Key | **Yes** |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase Service Role Secret Key (Server-side) | **Yes** |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk Publishable API Key | **Yes** |
-| `CLERK_SECRET_KEY` | Clerk Secret Key | **Yes** |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Clerk sign-in path (`/sign-in`) | **Yes** |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Clerk sign-up path (`/sign-up`) | **Yes** |
-| `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`| Redirect after sign-in (`/`) | **Yes** |
-| `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL`| Redirect after sign-up (`/`) | **Yes** |
 | `GEMINI_API_KEY` | Google Gemini API Key for AI Search | **Yes** |
+| `ADMIN_EMAILS` | Comma-separated Google emails granted admin role | Optional |
+| `ADMIN_USER_IDS` | Comma-separated Supabase user UUIDs granted admin role | Optional |
 | `RESEND_API_KEY` | Resend API Key for email notifications | Optional |
 | `ADMIN_CLERK_IDS` | Comma-separated Clerk User IDs for admin access | Optional |
 

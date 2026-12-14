@@ -1,8 +1,8 @@
 "use client";
 
-import { useClerk, useUser } from "@clerk/nextjs";
+import { useAuthActions, useSafeUser } from "@/lib/auth-client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   User,
   Settings,
@@ -24,9 +24,15 @@ import {
 } from "@/components/liquid-glass/glass-dropdown-menu";
 
 export function UserMenu() {
-  const { isSignedIn, user } = useUser();
-  const { signOut } = useClerk();
+  const { isSignedIn, user } = useSafeUser();
+  const { signOut } = useAuthActions();
+  const pathname = usePathname();
   const router = useRouter();
+
+  const signInHref =
+    pathname && pathname !== "/sign-in" && pathname !== "/sign-up"
+      ? `/sign-in?redirectTo=${encodeURIComponent(pathname)}`
+      : "/sign-in";
 
   if (!isSignedIn) {
     return (
@@ -37,7 +43,7 @@ export function UserMenu() {
         icon={<User className="h-4 w-4" />}
         iconPosition="start"
       >
-        <Link href="/sign-in">Sign In</Link>
+        <Link href={signInHref}>Sign In</Link>
       </GlassButton>
     );
   }
@@ -61,6 +67,7 @@ export function UserMenu() {
 
     await signOut();
     router.push("/");
+    router.refresh();
   };
 
   const menuItems = [
@@ -82,6 +89,7 @@ export function UserMenu() {
           <img
             src={user.imageUrl}
             alt=""
+            referrerPolicy="no-referrer"
             className="h-6 w-6 rounded-full object-cover"
           />
         ) : (
@@ -97,9 +105,7 @@ export function UserMenu() {
           <p className="text-sm font-semibold truncate">
             {user?.fullName || "User"}
           </p>
-          <p className="text-xs opacity-65 truncate">
-            {user?.emailAddresses[0]?.emailAddress}
-          </p>
+          <p className="text-xs opacity-65 truncate">{user?.email}</p>
         </div>
 
         {menuItems.map(({ href, label, icon: Icon }) => (

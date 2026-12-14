@@ -15,6 +15,14 @@ export interface Profile {
   created_at: string;
 }
 
+function isConfiguredAdmin(userId: string, email?: string): boolean {
+  if (env.admin.userIds.includes(userId)) return true;
+  if (email && env.admin.emails.includes(email.trim().toLowerCase())) {
+    return true;
+  }
+  return false;
+}
+
 export async function getOrCreateProfile(
   userId: string,
   emailOrLoader?: string | (() => Promise<string | undefined>)
@@ -27,7 +35,18 @@ export async function getOrCreateProfile(
       .single();
 
     if (profile) {
-      return profile as Profile;
+      const existing = profile as Profile;
+      const shouldBeAdmin = isConfiguredAdmin(userId, existing.email);
+      if (shouldBeAdmin && existing.role !== "admin") {
+        const { data: promoted } = await supabaseAdmin
+          .from("profiles")
+          .update({ role: "admin" })
+          .eq("id", userId)
+          .select("*")
+          .single();
+        if (promoted) return promoted as Profile;
+      }
+      return existing;
     }
 
     if (error && error.code !== "PGRST116") {
@@ -40,7 +59,7 @@ export async function getOrCreateProfile(
         ? await emailOrLoader()
         : emailOrLoader;
 
-    const isAdmin = env.admin.clerkIds.includes(userId);
+    const isAdmin = isConfiguredAdmin(userId, email);
     const newProfile = {
       id: userId,
       email: email || "",

@@ -1,6 +1,9 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import { getProfile, getSwipeHistory } from "@/lib/actions";
+import {
+  getProfile,
+  getServerAuthUser,
+  getSwipeHistory,
+} from "@/lib/actions";
 import { ProfileClient } from "./profile-client";
 import Link from "next/link";
 import { Settings } from "lucide-react";
@@ -29,38 +32,52 @@ async function ProfileLoader({
   searchParams: Promise<{ tab?: string }>;
 }) {
   await connection();
-  const { userId } = await auth();
-  if (!userId) {
+  const profile = await getProfile();
+  if (!profile) {
     redirect("/sign-in");
   }
 
-  const [params, user, profile, history] = await Promise.all([
+  const [params, user, history] = await Promise.all([
     searchParams,
-    currentUser(),
-    getProfile(),
+    getServerAuthUser(),
     getSwipeHistory(),
   ]);
 
   const initialTab: ProfileTab =
     params.tab === "pref" || params.tab === "history" ? params.tab : "taste";
 
+  const meta = (user?.user_metadata || {}) as Record<string, unknown>;
+  const fullName =
+    typeof meta.full_name === "string"
+      ? meta.full_name
+      : typeof meta.name === "string"
+        ? meta.name
+        : null;
+  const avatarUrl =
+    typeof meta.avatar_url === "string"
+      ? meta.avatar_url
+      : typeof meta.picture === "string"
+        ? meta.picture
+        : null;
+
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
       {/* Profile header */}
       <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-default">
-        {user?.imageUrl && (
+        {avatarUrl && (
           <img
-            src={user.imageUrl}
-            alt={user.fullName || "User Avatar"}
+            src={avatarUrl}
+            alt={fullName || "User Avatar"}
+            referrerPolicy="no-referrer"
             className="w-18 h-18 rounded-full border border-default shadow-soft object-cover"
           />
         )}
         <div className="text-center sm:text-left space-y-1 flex-1">
           <h1 className="text-2xl font-bold text-default">
-            {user?.fullName || "Your Profile"}
+            {fullName || "Your Profile"}
           </h1>
           <p className="text-sm text-muted">
-            {user?.emailAddresses[0]?.emailAddress || "Member"}
+            {user?.email || profile.email || "Member"}
           </p>
         </div>
 

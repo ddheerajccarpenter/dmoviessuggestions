@@ -1,0 +1,96 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Play, Share2 } from "lucide-react";
+import { GlassButton } from "@/components/liquid-glass";
+import { toast } from "@/components/liquid-glass/glass-toast";
+
+export function DetailBackButton() {
+  const router = useRouter();
+
+  const handleBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/");
+    }
+  };
+
+  return (
+    <GlassButton
+      type="button"
+      size="sm"
+      material="clear"
+      onClick={handleBack}
+      icon={<ArrowLeft className="h-3.5 w-3.5" />}
+      iconPosition="start"
+      className="bg-black/45 text-white border-white/15 hover:bg-black/60 backdrop-blur-md"
+    >
+      Back
+    </GlassButton>
+  );
+}
+
+export function DetailActionButtons({
+  hasTrailer,
+  title,
+}: {
+  hasTrailer: boolean;
+  title: string;
+}) {
+  const handleJumpTrailer = () => {
+    const el = document.getElementById("trailer-section");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
+  const handleShare = async () => {
+    if (typeof window === "undefined") return;
+    const url = window.location.href;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+    } catch {
+      // User dismissed or share unavailable; fall back to clipboard copy
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied to clipboard");
+    } catch {
+      toast.error("Could not copy link");
+    }
+  };
+
+  return (
+    <>
+      {hasTrailer && (
+        <GlassButton
+          type="button"
+          material="tinted"
+          onClick={handleJumpTrailer}
+          icon={<Play className="h-4 w-4 fill-current" />}
+          iconPosition="start"
+          className="bg-white text-neutral-950 font-semibold shadow-sm"
+        >
+          Watch Trailer
+        </GlassButton>
+      )}
+      <GlassButton
+        type="button"
+        material="clear"
+        onClick={handleShare}
+        aria-label={`Share ${title}`}
+        icon={<Share2 className="h-4 w-4" />}
+        iconPosition="start"
+        className="bg-white/12 text-white border-white/20 hover:bg-white/20"
+      >
+        Share
+      </GlassButton>
+    </>
+  );
+}

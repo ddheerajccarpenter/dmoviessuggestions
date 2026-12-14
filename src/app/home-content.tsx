@@ -7,6 +7,7 @@ import {
   getTopRatedMovies,
   getNowPlaying,
   getHiddenGems,
+  isTmdbOfflineMode,
   TMDB_GENRES,
 } from "@/lib/tmdb";
 import type { HeroSlide, MediaItem } from "@/types/movie";
@@ -68,10 +69,21 @@ async function HiddenGemsSection() {
 export async function HomeContent() {
   const trending = await getTrending("week");
   const heroSlides = buildHeroFast(trending);
+  const offline = isTmdbOfflineMode();
 
   return (
     <div className="flex flex-col gap-10 pb-8 sm:gap-12">
       <Hero slides={heroSlides} />
+
+      {offline && (
+        <div className="mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8 xl:px-12 -mt-4">
+          <div className="rounded-2xl border border-default bg-surface/80 backdrop-blur-md px-4 py-2.5 text-xs text-muted flex items-center justify-between gap-3">
+            <span>
+              TMDB API is unreachable from this local network — displaying curated offline preview catalog (live TMDB loads automatically on Cloudflare Workers).
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Recently Viewed — reads from browser localStorage */}
       <RecentlyViewedRow />

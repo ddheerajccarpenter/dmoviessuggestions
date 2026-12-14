@@ -152,7 +152,7 @@ export function RoomsPortalClient({
             )}
 
             <GlassActionButton
-              type="submit"
+              type="button"
               size="lg"
               material="tinted"
               className="w-full bg-accent text-accent-contrast justify-center"
@@ -224,7 +224,7 @@ export function RoomsPortalClient({
             )}
 
             <GlassActionButton
-              type="submit"
+              type="button"
               size="lg"
               material="tinted"
               className="w-full bg-accent text-accent-contrast justify-center"

@@ -133,7 +133,17 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
         </GlassDialogContent>
       </GlassDialog>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
+        <div>
+          <h1 className="text-2xl font-bold text-default sm:text-3xl">
+            Watchlists
+          </h1>
+          <p className="text-sm text-muted mt-1">
+            Organize saved movies and series into custom playlists.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Sidebar */}
         <div className="space-y-6 lg:col-span-1">
           <GlassCard material="clear" className="rounded-2xl p-4 space-y-4">
@@ -166,7 +176,10 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                void handleCreateList();
+                void handleCreateList().catch((err) => {
+                  console.error(err);
+                  toast.error("Failed to create list");
+                });
               }}
               className="space-y-2.5"
             >
@@ -183,7 +196,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                   className="flex-1 w-auto"
                 />
                 <GlassActionButton
-                  type="submit"
+                  type="button"
                   size="sm"
                   material="tinted"
                   className="bg-accent text-accent-contrast shrink-0"
@@ -330,6 +343,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
               No watchlist selected.
             </GlassCard>
           )}
+        </div>
         </div>
       </div>
     </>

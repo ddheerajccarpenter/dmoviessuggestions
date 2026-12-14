@@ -1,157 +1,85 @@
-# Deployment Guide for DRecom
+# Deployment & Local Development Guide (Supabase + Cloudflare Workers `cf` CLI)
 
-This document provides a step-by-step guide to push the **DRecom** repository to GitHub and deploy the application to production.
+This project runs on **vinext** (Next.js App Router on Vite) with **Supabase** (PostgreSQL + Google OAuth via `@supabase/ssr`) and deploys to **Cloudflare Workers** via the **`cf` CLI**.
 
 ---
 
-## 1. Pushing Code to GitHub
+## 1. Local Development
 
-### Step 1: Initialize and Commit Locally
-Ensure all files are saved and `.env` is ignored:
+### Prerequisites
+- Node.js **22.18+** (or v24/v26)
+- Dependencies installed: `npm install`
+
+### Environment Setup
+Ensure `.env` (gitignored) contains your keys:
+- `TMDB_READ_ACCESS_TOKEN` (and/or `TMDB_API_KEY`)
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `GEMINI_API_KEY`
+- `ADMIN_EMAILS` (optional, comma-separated Google emails for admin access)
+- `ADMIN_USER_IDS` (optional, comma-separated Supabase user UUIDs for admin access)
+- `RESEND_API_KEY` (optional)
+
+Start local development (automatically syncs `.env` → `.dev.vars` for the local `workerd` runtime):
 
 ```bash
-# Verify git status (confirm .env and .env.local are NOT staged)
-git status
-
-# Stage all files
-git add .
-
-# Commit changes
-git commit -m "feat: complete DRecom movie & series platform ready for deployment"
+npm run dev
 ```
 
-### Step 2: Create a New GitHub Repository
-1. Go to [github.com/new](https://github.com/new).
-2. Repository Name: `dmoviessuggestions`.
-3. Set Visibility: **Public** or **Private**.
-4. Leave "Initialize this repository with a README" **unchecked** (we already have one).
-5. Click **Create repository**.
-
-### Step 3: Link and Push to GitHub
-Run the following commands in your terminal:
+Or run with the Cloudflare CLI local Worker simulator:
 
 ```bash
-# Set default branch name
-git branch -M main
-
-# Add your GitHub remote (replace with your repo URL)
-git remote add origin https://github.com/YOUR_USERNAME/dmoviessuggestions.git
-
-# Push code to GitHub
-git push -u origin main
+npm run dev:cf
 ```
 
 ---
 
-## 2. Cloud Services & API Keys Setup
+## 2. First-Time Supabase Setup (Database Schema + Google Sign-In)
 
-Before deploying, configure your required backend services:
+Supabase hosts your **PostgreSQL database** and **Google OAuth authentication** (the Next.js/`vinext` app itself deploys to Cloudflare Workers).
 
-### A. Supabase (Database & Persistence)
-1. Log in or create a project at [supabase.com](https://supabase.com).
-2. Go to **SQL Editor** -> **New query**.
-3. Copy the entire contents of [`db-setup.sql`](./db-setup.sql) and paste it into the editor.
-4. Click **Run** to provision tables (`profiles`, `watchlists`, `watchlist_items`, `swipe_history`, `collections`, `room_preferences`, `platform_analytics`, etc.) and Row Level Security policies.
-5. In **Project Settings** -> **API**, copy:
-   - **Project URL** (`NEXT_PUBLIC_SUPABASE_URL`)
-   - **anon public key** (`NEXT_PUBLIC_SUPABASE_ANON_KEY`)
-   - **service_role secret key** (`SUPABASE_SERVICE_ROLE_KEY`)
-
-### B. Clerk (Authentication)
-1. Go to [dashboard.clerk.com](https://dashboard.clerk.com) and create an application.
-2. Under **Configure** -> **API Keys**, copy:
-   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (`pk_...`)
-   - `CLERK_SECRET_KEY` (`sk_...`)
-3. Under **Paths** (or URL routing), ensure paths match:
-   - Sign-in URL: `/sign-in`
-   - Sign-up URL: `/sign-up`
-   - After sign-in URL: `/`
-   - After sign-up URL: `/`
-
-### C. TMDB (The Movie Database)
-1. Sign in at [themoviedb.org](https://www.themoviedb.org).
-2. Go to **Settings** -> **API** -> Create / view your API credentials.
-3. Copy:
-   - `TMDB_READ_ACCESS_TOKEN` (v4 Read Access Bearer Token - recommended)
-   - Or `TMDB_API_KEY` (v3 API key)
-
-### D. Google Gemini (AI Search & Recommendations)
-1. Go to [Google AI Studio](https://aistudio.google.com/app/apikey).
-2. Create an API Key and copy `GEMINI_API_KEY`.
-
----
-
-## 3. Deploying to Vercel (Recommended)
-
-Vercel is the optimal hosting platform for Next.js 16 App Router (with Server Actions, Partial Prerendering, and Middleware).
-
-### Option A: Import via Vercel Dashboard (Fastest)
-
-1. Go to [vercel.com/new](https://vercel.com/new) and log in with your GitHub account.
-2. Select **Import Git Repository** and choose your `dmoviessuggestions` repository.
-3. Framework Preset: **Next.js** (automatically detected).
-4. Expand the **Environment Variables** section and add:
-
-| Key | Example / Format | Required |
-| :--- | :--- | :---: |
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://your-project.supabase.co` | Yes |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `eyJhbGciOi...` | Yes |
-| `SUPABASE_SERVICE_ROLE_KEY` | `eyJhbGciOi...` | Yes |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | `pk_live_...` or `pk_test_...` | Yes |
-| `CLERK_SECRET_KEY` | `sk_live_...` or `sk_test_...` | Yes |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | `/sign-in` | Yes |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `/sign-up` | Yes |
-| `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`| `/` | Yes |
-| `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL`| `/` | Yes |
-| `TMDB_READ_ACCESS_TOKEN` | `eyJhbGciOi...` | Yes |
-| `TMDB_API_KEY` | `af86870e...` | Optional (if access token provided) |
-| `GEMINI_API_KEY` | `AQ...` | Yes |
-| `RESEND_API_KEY` | `re_...` | Optional |
-| `ADMIN_CLERK_IDS` | `user_...` | Optional (for admin dashboard access) |
-
-5. Click **Deploy**. Vercel will automatically build and assign a production URL (e.g. `https://dmoviessuggestions.vercel.app`).
-6. Every time you push to `main` / `master`, Vercel will automatically trigger a new zero-downtime production deployment.
-
-### Option B: Deploy via Vercel CLI
-
+### A. Push Database Schema to Your New Supabase Project
+Option 1 — **Supabase CLI** (recommended):
 ```bash
-# Install Vercel CLI
-npm i -g vercel
+# 1. Authenticate Supabase CLI
+supabase login
 
-# Link and deploy
-vercel
+# 2. Initialize local supabase/ config if not already present, then link to your project
+supabase init
+supabase link --project-ref <YOUR_SUPABASE_PROJECT_REF>
 
-# Deploy to production
-vercel --prod
+# 3. Apply the full idempotent schema & RLS policies to your remote database
+supabase db query --remote -f db-setup.sql
 ```
+Option 2 — **Supabase Dashboard**: Open **SQL Editor** in your Supabase project and run [`db-setup.sql`](./db-setup.sql).
+
+### B. Enable Google Sign-In in Supabase Auth
+1. In **Google Cloud Console -> APIs & Services / Google Auth Platform -> Clients**, create a **Web application** OAuth Client ID:
+   - **Authorized JavaScript origins**: `http://localhost:3000` and your deployed Worker URL (`https://moviessuggestions.dheerajcarpenter21.workers.dev`).
+   - **Authorized redirect URIs**: copy your Supabase callback URL (`https://<YOUR_PROJECT_REF>.supabase.co/auth/v1/callback`) from **Supabase Dashboard -> Authentication -> Providers -> Google**.
+2. In **Supabase Dashboard -> Authentication -> Providers -> Google**, enable Google and paste your Google **Client ID** and **Client Secret**.
+3. In **Supabase Dashboard -> Authentication -> URL Configuration**:
+   - Set **Site URL** to your production URL (or `http://localhost:3000` while testing locally).
+   - Add both `http://localhost:3000/auth/callback` and `https://moviessuggestions.dheerajcarpenter21.workers.dev/auth/callback` to **Redirect URLs**.
 
 ---
 
-## 4. Post-Deployment Configuration
+## 3. First-Time Deploy to Cloudflare Workers (`cf` CLI)
 
-### Update Clerk Allowed Redirect Origins
-1. In your **Clerk Dashboard** -> **Configure** -> **Domains / API Keys**.
-2. Add your production domain (e.g., `https://your-domain.vercel.app`).
+All Worker configuration lives in [`cloudflare.config.ts`](./cloudflare.config.ts) and [`vite.config.ts`](./vite.config.ts).
 
-### Verify Production Features
-- [ ] Visit home page `/` and ensure movie carousels load from TMDB.
-- [ ] Test Clerk sign-in at `/sign-in`.
-- [ ] Test watchlist additions and swipe mode `/swipe`.
-- [ ] Test "What should I watch tonight?" flow at `/watch-tonight`.
-- [ ] Test AI search at `/search`.
-- [ ] Verify dark / light theme toggle persistence.
-
----
-
-## 5. Alternative Hosting (Docker / Node Server)
-
-If you prefer self-hosting on a VPS or cloud container (e.g. Railway, Render, Fly.io, AWS EC2):
-
-### Running with Node.js:
 ```bash
-# Build the application
+# 1. Log in to Cloudflare
+npx cf auth login
+
+# 2. Sync .env -> .dev.vars and build the Worker bundle
+cp -f .env .dev.vars
 npm run build
 
-# Start production server on port 3000
-npm run start
+# 3. First deploy (creates the "moviessuggestions" Worker and uploads secrets from .dev.vars)
+npx cf deploy --secrets-file .dev.vars
+
+# 4. Subsequent code deploys
+npm run deploy
 ```

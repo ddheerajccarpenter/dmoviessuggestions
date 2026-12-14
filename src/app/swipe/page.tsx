@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useAuth } from "@clerk/nextjs";
+import { useSafeAuth } from "@/lib/auth-client";
 import {
   motion,
   useMotionValue,
@@ -27,7 +27,7 @@ function mediaKey(item: { id: number; mediaType?: string }) {
 }
 
 export default function SwipePage() {
-  const { isSignedIn, isLoaded, userId } = useAuth();
+  const { isSignedIn, isLoaded, userId } = useSafeAuth();
   const { getCachedDeck, saveDeck } = useSwipeCache();
   const [deck, setDeck] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -164,7 +164,7 @@ export default function SwipePage() {
             className="bg-accent text-accent-contrast"
             icon={<ArrowRight className="h-4 w-4" />}
           >
-            <Link href="/sign-in">Sign In to Continue</Link>
+            <Link href="/sign-in?redirectTo=%2Fswipe">Sign In to Continue</Link>
           </GlassButton>
         </GlassCard>
       </div>
@@ -174,9 +174,9 @@ export default function SwipePage() {
   const activeCard = deck[0];
 
   return (
-    <div className="relative mx-auto max-w-md px-4 py-6 sm:py-8 flex flex-col min-h-[80vh] justify-between">
+    <div className="relative mx-auto max-w-md px-4 py-4 sm:py-6 flex flex-col min-h-[calc(100dvh-11rem)] justify-between">
       {/* Top Session Stat */}
-      <div className="flex items-center justify-between text-xs text-muted mb-4 px-1">
+      <div className="flex items-center justify-between text-xs text-muted mb-3 px-1">
         <span className="font-semibold uppercase tracking-wider text-[11px]">
           Swipe Discovery
         </span>
@@ -184,7 +184,7 @@ export default function SwipePage() {
       </div>
 
       {/* Card Stack container */}
-      <div className="relative flex-1 flex items-center justify-center min-h-[460px] sm:min-h-[500px]">
+      <div className="relative flex-1 flex items-center justify-center min-h-[410px] sm:min-h-[500px]">
         <AnimatePresence>
           {activeCard ? (
             <SwipeCard
@@ -287,7 +287,7 @@ function SwipeCard({
       onDragEnd={handleDragEnd}
       whileDrag={{ scale: 1.03, cursor: "grabbing" }}
       className={cn(
-        "absolute w-full max-w-[340px] sm:max-w-[360px] h-[480px] sm:h-[520px] overflow-hidden rounded-3xl cursor-grab",
+        "absolute w-full max-w-[330px] sm:max-w-[360px] h-[410px] sm:h-[500px] overflow-hidden rounded-3xl cursor-grab",
         "border border-default bg-surface shadow-elevated select-none"
       )}
       exit={{ scale: 0.85, opacity: 0, transition: { duration: 0.2 } }}

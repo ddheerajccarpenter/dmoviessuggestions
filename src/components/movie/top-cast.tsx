@@ -1,46 +1,68 @@
 import Image from "next/image";
+import { Users } from "lucide-react";
+
+interface CastMember {
+  id: number;
+  name: string;
+  character: string;
+  profile_path: string | null;
+}
 
 interface TopCastProps {
-  credits: any[];
+  credits: CastMember[];
 }
 
 export function TopCast({ credits }: TopCastProps) {
   if (!credits || credits.length === 0) return null;
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-default">
-        Top Cast
-      </h2>
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Users className="h-4 w-4 text-accent" />
+          <h2 className="text-lg sm:text-xl font-bold text-default tracking-tight">
+            Top Cast
+          </h2>
+        </div>
+        <span className="text-xs text-muted">{credits.length} billed</span>
+      </div>
+
+      <div className="flex gap-3.5 overflow-x-auto scrollbar-none scroll-rail pb-2 pt-0.5">
         {credits.map((actor) => (
           <div
             key={actor.id}
-            className="flex flex-col items-center text-center group"
+            className="w-28 sm:w-32 flex-shrink-0 group space-y-2"
           >
-            <div className="relative w-16 h-16 overflow-hidden mb-2 rounded-full bg-subtle ring-1 ring-black/[0.06] dark:ring-white/[0.06] group-hover:ring-accent transition-all">
+            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-subtle ring-1 ring-black/[0.06] dark:ring-white/[0.1] group-hover:ring-accent/50 transition-all shadow-card">
               {actor.profile_path ? (
                 <Image
                   src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`}
                   alt={actor.name}
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 640px) 112px, 128px"
+                  className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted text-xs">
-                  N/A
+                <div className="w-full h-full grid place-items-center text-muted text-xs font-medium">
+                  {actor.name
+                    .split(" ")
+                    .map((n) => n[0])
+                    .slice(0, 2)
+                    .join("")}
                 </div>
               )}
             </div>
-            <span className="text-xs font-medium text-default truncate w-full">
-              {actor.name}
-            </span>
-            <span className="text-[11px] text-muted truncate w-full">
-              {actor.character}
-            </span>
+            <div className="px-0.5 space-y-0.5">
+              <p className="text-xs font-semibold text-default truncate leading-snug">
+                {actor.name}
+              </p>
+              <p className="text-[11px] text-muted truncate leading-snug">
+                {actor.character || "Cast"}
+              </p>
+            </div>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

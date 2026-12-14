@@ -1,3 +1,14 @@
+-- ============================================================
+-- DMovies Suggestions — Full Idempotent Schema + RLS Policies
+-- ============================================================
+-- Safe for fresh Supabase projects and repeated runs.
+-- Run in Supabase Dashboard -> SQL Editor, or via:
+--   supabase db query --remote -f db-setup.sql
+-- ============================================================
+
+-- ─── 1. TABLES (Dependency Order) ────────────────────────────
+
+-- 1. Profiles
 CREATE TABLE IF NOT EXISTS public.profiles (
   id text PRIMARY KEY,
   email text,
@@ -7,12 +18,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow public profiles read access" ON public.profiles;
-CREATE POLICY "Allow public profiles read access" ON public.profiles FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Allow users to update their own profile" ON public.profiles;
-CREATE POLICY "Allow users to update their own profile" ON public.profiles FOR UPDATE USING (auth.uid()::text = id OR true);
-
+-- 2. Watchlists
 CREATE TABLE IF NOT EXISTS public.watchlists (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
@@ -21,13 +27,7 @@ CREATE TABLE IF NOT EXISTS public.watchlists (
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-ALTER TABLE public.watchlists ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow users to select their own watchlists" ON public.watchlists;
-CREATE POLICY "Allow users to select their own watchlists" ON public.watchlists FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Allow users to modify their own watchlists" ON public.watchlists;
-CREATE POLICY "Allow users to modify their own watchlists" ON public.watchlists FOR ALL USING (true);
-
--- 3. Watchlist Items Table
+-- 3. Watchlist Items
 CREATE TABLE IF NOT EXISTS public.watchlist_items (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   watchlist_id uuid REFERENCES public.watchlists(id) ON DELETE CASCADE NOT NULL,
@@ -40,10 +40,7 @@ CREATE TABLE IF NOT EXISTS public.watchlist_items (
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-ALTER TABLE public.watchlist_items ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow watchlist items access" ON public.watchlist_items;
-CREATE POLICY "Allow watchlist items access" ON public.watchlist_items FOR ALL USING (true);
-
+-- 4. Swipe History
 CREATE TABLE IF NOT EXISTS public.swipe_history (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
@@ -56,11 +53,7 @@ CREATE TABLE IF NOT EXISTS public.swipe_history (
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-ALTER TABLE public.swipe_history ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow swipes access" ON public.swipe_history;
-CREATE POLICY "Allow swipes access" ON public.swipe_history FOR ALL USING (true);
-
--- 5. Collections Table
+-- 5. Curated Collections
 CREATE TABLE IF NOT EXISTS public.collections (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   slug text UNIQUE NOT NULL,
@@ -70,12 +63,7 @@ CREATE TABLE IF NOT EXISTS public.collections (
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow public collections read" ON public.collections;
-CREATE POLICY "Allow public collections read" ON public.collections FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Allow admin write access to collections" ON public.collections;
-CREATE POLICY "Allow admin write access to collections" ON public.collections FOR ALL USING (true);
-
+-- 6. Collection Items
 CREATE TABLE IF NOT EXISTS public.collection_items (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   collection_id uuid REFERENCES public.collections(id) ON DELETE CASCADE NOT NULL,
@@ -88,12 +76,7 @@ CREATE TABLE IF NOT EXISTS public.collection_items (
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-ALTER TABLE public.collection_items ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow public collection items read" ON public.collection_items;
-CREATE POLICY "Allow public collection items read" ON public.collection_items FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Allow admin write access to collection items" ON public.collection_items;
-CREATE POLICY "Allow admin write access to collection items" ON public.collection_items FOR ALL USING (true);
-
+-- 7. Platform Analytics (written server-side via service_role)
 CREATE TABLE IF NOT EXISTS public.platform_analytics (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   event_type text NOT NULL,
@@ -104,13 +87,7 @@ CREATE TABLE IF NOT EXISTS public.platform_analytics (
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-ALTER TABLE public.platform_analytics ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow analytics write" ON public.platform_analytics;
-CREATE POLICY "Allow analytics write" ON public.platform_analytics FOR INSERT WITH CHECK (true);
-DROP POLICY IF EXISTS "Allow admin read analytics" ON public.platform_analytics;
-CREATE POLICY "Allow admin read analytics" ON public.platform_analytics FOR SELECT USING (true);
-
--- 8. Group Watch / Rooms Table
+-- 8. Group Watch / Rooms
 CREATE TABLE IF NOT EXISTS public.rooms (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   name text NOT NULL,
@@ -125,11 +102,7 @@ CREATE TABLE IF NOT EXISTS public.rooms (
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-ALTER TABLE public.rooms ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow rooms access" ON public.rooms;
-CREATE POLICY "Allow rooms access" ON public.rooms FOR ALL USING (true);
-
--- 9. Room Members Table
+-- 9. Room Members
 CREATE TABLE IF NOT EXISTS public.room_members (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   room_id uuid REFERENCES public.rooms(id) ON DELETE CASCADE NOT NULL,
@@ -138,11 +111,7 @@ CREATE TABLE IF NOT EXISTS public.room_members (
   UNIQUE(room_id, user_id)
 );
 
-ALTER TABLE public.room_members ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow room members access" ON public.room_members;
-CREATE POLICY "Allow room members access" ON public.room_members FOR ALL USING (true);
-
--- 10. Room Preferences Table
+-- 10. Room Preferences
 CREATE TABLE IF NOT EXISTS public.room_preferences (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   room_id uuid REFERENCES public.rooms(id) ON DELETE CASCADE NOT NULL,
@@ -157,11 +126,7 @@ CREATE TABLE IF NOT EXISTS public.room_preferences (
   UNIQUE(room_id, user_id)
 );
 
-ALTER TABLE public.room_preferences ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow room preferences access" ON public.room_preferences;
-CREATE POLICY "Allow room preferences access" ON public.room_preferences FOR ALL USING (true);
-
--- 11. Room Swipes Table
+-- 11. Room Swipes
 CREATE TABLE IF NOT EXISTS public.room_swipes (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   room_id uuid REFERENCES public.rooms(id) ON DELETE CASCADE NOT NULL,
@@ -175,11 +140,7 @@ CREATE TABLE IF NOT EXISTS public.room_swipes (
   UNIQUE(room_id, user_id, media_id, media_type)
 );
 
-ALTER TABLE public.room_swipes ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow room swipes access" ON public.room_swipes;
-CREATE POLICY "Allow room swipes access" ON public.room_swipes FOR ALL USING (true);
-
--- 12. Room Votes Table
+-- 12. Room Votes
 CREATE TABLE IF NOT EXISTS public.room_votes (
   id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   room_id uuid REFERENCES public.rooms(id) ON DELETE CASCADE NOT NULL,
@@ -191,11 +152,187 @@ CREATE TABLE IF NOT EXISTS public.room_votes (
   UNIQUE(room_id, user_id, media_id, media_type)
 );
 
+-- ─── 2. ROW LEVEL SECURITY & POLICIES ────────────────────────
+-- Created after all tables exist so cross-table policy subqueries succeed.
+
+-- Profiles RLS
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public profiles read access" ON public.profiles;
+DROP POLICY IF EXISTS "Allow users to update their own profile" ON public.profiles;
+DROP POLICY IF EXISTS "profiles_select_own" ON public.profiles;
+DROP POLICY IF EXISTS "profiles_insert_own" ON public.profiles;
+DROP POLICY IF EXISTS "profiles_update_own" ON public.profiles;
+
+CREATE POLICY "profiles_select_own" ON public.profiles
+  FOR SELECT TO authenticated
+  USING ((select auth.uid())::text = id);
+
+CREATE POLICY "profiles_insert_own" ON public.profiles
+  FOR INSERT TO authenticated
+  WITH CHECK ((select auth.uid())::text = id);
+
+CREATE POLICY "profiles_update_own" ON public.profiles
+  FOR UPDATE TO authenticated
+  USING ((select auth.uid())::text = id)
+  WITH CHECK ((select auth.uid())::text = id);
+
+-- Watchlists RLS
+ALTER TABLE public.watchlists ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow users to select their own watchlists" ON public.watchlists;
+DROP POLICY IF EXISTS "Allow users to modify their own watchlists" ON public.watchlists;
+DROP POLICY IF EXISTS "watchlists_select" ON public.watchlists;
+DROP POLICY IF EXISTS "watchlists_insert" ON public.watchlists;
+DROP POLICY IF EXISTS "watchlists_update" ON public.watchlists;
+DROP POLICY IF EXISTS "watchlists_delete" ON public.watchlists;
+DROP POLICY IF EXISTS "watchlists_own_select" ON public.watchlists;
+DROP POLICY IF EXISTS "watchlists_own_insert" ON public.watchlists;
+DROP POLICY IF EXISTS "watchlists_own_update" ON public.watchlists;
+DROP POLICY IF EXISTS "watchlists_own_delete" ON public.watchlists;
+
+CREATE POLICY "watchlists_own_select" ON public.watchlists
+  FOR SELECT TO authenticated
+  USING ((select auth.uid())::text = user_id);
+
+CREATE POLICY "watchlists_own_insert" ON public.watchlists
+  FOR INSERT TO authenticated
+  WITH CHECK ((select auth.uid())::text = user_id);
+
+CREATE POLICY "watchlists_own_update" ON public.watchlists
+  FOR UPDATE TO authenticated
+  USING ((select auth.uid())::text = user_id)
+  WITH CHECK ((select auth.uid())::text = user_id);
+
+CREATE POLICY "watchlists_own_delete" ON public.watchlists
+  FOR DELETE TO authenticated
+  USING ((select auth.uid())::text = user_id);
+
+-- Watchlist Items RLS
+ALTER TABLE public.watchlist_items ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow watchlist items access" ON public.watchlist_items;
+DROP POLICY IF EXISTS "watchlist_items_all" ON public.watchlist_items;
+DROP POLICY IF EXISTS "watchlist_items_own" ON public.watchlist_items;
+
+CREATE POLICY "watchlist_items_own" ON public.watchlist_items
+  FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.watchlists w
+      WHERE w.id = public.watchlist_items.watchlist_id
+        AND w.user_id = (select auth.uid())::text
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.watchlists w
+      WHERE w.id = public.watchlist_items.watchlist_id
+        AND w.user_id = (select auth.uid())::text
+    )
+  );
+
+-- Swipe History RLS
+ALTER TABLE public.swipe_history ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow swipes access" ON public.swipe_history;
+DROP POLICY IF EXISTS "swipe_history_all" ON public.swipe_history;
+DROP POLICY IF EXISTS "swipe_history_own" ON public.swipe_history;
+
+CREATE POLICY "swipe_history_own" ON public.swipe_history
+  FOR ALL TO authenticated
+  USING ((select auth.uid())::text = user_id)
+  WITH CHECK ((select auth.uid())::text = user_id);
+
+-- Collections RLS (public read; writes via service_role in admin actions)
+ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public collections read" ON public.collections;
+DROP POLICY IF EXISTS "Allow admin write access to collections" ON public.collections;
+DROP POLICY IF EXISTS "collections_read" ON public.collections;
+DROP POLICY IF EXISTS "collections_write" ON public.collections;
+DROP POLICY IF EXISTS "collections_update" ON public.collections;
+DROP POLICY IF EXISTS "collections_delete" ON public.collections;
+
+CREATE POLICY "collections_read" ON public.collections
+  FOR SELECT TO anon, authenticated
+  USING (true);
+
+-- Collection Items RLS (public read; writes via service_role in admin actions)
+ALTER TABLE public.collection_items ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public collection items read" ON public.collection_items;
+DROP POLICY IF EXISTS "Allow admin write access to collection items" ON public.collection_items;
+DROP POLICY IF EXISTS "collection_items_read" ON public.collection_items;
+DROP POLICY IF EXISTS "collection_items_write" ON public.collection_items;
+
+CREATE POLICY "collection_items_read" ON public.collection_items
+  FOR SELECT TO anon, authenticated
+  USING (true);
+
+-- Platform Analytics RLS (server-side service_role only)
+ALTER TABLE public.platform_analytics ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow analytics write" ON public.platform_analytics;
+DROP POLICY IF EXISTS "Allow admin read analytics" ON public.platform_analytics;
+DROP POLICY IF EXISTS "analytics_insert" ON public.platform_analytics;
+DROP POLICY IF EXISTS "analytics_select" ON public.platform_analytics;
+
+-- Rooms RLS
+ALTER TABLE public.rooms ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow rooms access" ON public.rooms;
+DROP POLICY IF EXISTS "rooms_select" ON public.rooms;
+DROP POLICY IF EXISTS "rooms_modify" ON public.rooms;
+DROP POLICY IF EXISTS "rooms_member_select" ON public.rooms;
+
+CREATE POLICY "rooms_member_select" ON public.rooms
+  FOR SELECT TO authenticated
+  USING (
+    created_by = (select auth.uid())::text
+    OR EXISTS (
+      SELECT 1 FROM public.room_members rm
+      WHERE rm.room_id = public.rooms.id
+        AND rm.user_id = (select auth.uid())::text
+    )
+  );
+
+-- Room Members RLS
+ALTER TABLE public.room_members ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow room members access" ON public.room_members;
+DROP POLICY IF EXISTS "room_members_all" ON public.room_members;
+DROP POLICY IF EXISTS "room_members_select_own" ON public.room_members;
+
+CREATE POLICY "room_members_select_own" ON public.room_members
+  FOR SELECT TO authenticated
+  USING (user_id = (select auth.uid())::text);
+
+-- Room Preferences RLS
+ALTER TABLE public.room_preferences ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow room preferences access" ON public.room_preferences;
+DROP POLICY IF EXISTS "room_preferences_all" ON public.room_preferences;
+DROP POLICY IF EXISTS "room_preferences_own" ON public.room_preferences;
+
+CREATE POLICY "room_preferences_own" ON public.room_preferences
+  FOR ALL TO authenticated
+  USING ((select auth.uid())::text = user_id)
+  WITH CHECK ((select auth.uid())::text = user_id);
+
+-- Room Swipes RLS
+ALTER TABLE public.room_swipes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow room swipes access" ON public.room_swipes;
+DROP POLICY IF EXISTS "room_swipes_all" ON public.room_swipes;
+DROP POLICY IF EXISTS "room_swipes_own" ON public.room_swipes;
+
+CREATE POLICY "room_swipes_own" ON public.room_swipes
+  FOR ALL TO authenticated
+  USING ((select auth.uid())::text = user_id)
+  WITH CHECK ((select auth.uid())::text = user_id);
+
+-- Room Votes RLS
 ALTER TABLE public.room_votes ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow room votes access" ON public.room_votes;
-CREATE POLICY "Allow room votes access" ON public.room_votes FOR ALL USING (true);
+DROP POLICY IF EXISTS "room_votes_all" ON public.room_votes;
+DROP POLICY IF EXISTS "room_votes_own" ON public.room_votes;
 
--- ─── PERFORMANCE INDEXES (Idempotent) ────────────────────────
+CREATE POLICY "room_votes_own" ON public.room_votes
+  FOR ALL TO authenticated
+  USING ((select auth.uid())::text = user_id)
+  WITH CHECK ((select auth.uid())::text = user_id);
+
+-- ─── 3. PERFORMANCE INDEXES ──────────────────────────────────
 CREATE INDEX IF NOT EXISTS idx_watchlists_user_id ON public.watchlists(user_id);
 CREATE INDEX IF NOT EXISTS idx_watchlist_items_watchlist_id ON public.watchlist_items(watchlist_id);
 CREATE INDEX IF NOT EXISTS idx_watchlist_items_media ON public.watchlist_items(media_id, media_type);

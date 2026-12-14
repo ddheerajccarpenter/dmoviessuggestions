@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import {
   hasGeminiConfigured,
   hasSupabaseAdminConfigured,
+  hasSupabaseAuthConfigured,
   hasTmdbConfigured,
 } from "@/lib/env";
 import { Users, Heart, Bookmark, Search, BarChart3 } from "lucide-react";
@@ -86,6 +87,7 @@ async function AdminStatsLoader() {
   const stats = await getAdminStats();
   const tmdbOk = hasTmdbConfigured();
   const geminiOk = hasGeminiConfigured();
+  const authOk = hasSupabaseAuthConfigured();
 
   const cards = [
     {
@@ -120,6 +122,12 @@ async function AdminStatsLoader() {
       ok: stats.dbHealthy,
       okText: "Connected",
       badText: "Disconnected",
+    },
+    {
+      label: "Supabase Google Auth",
+      ok: authOk,
+      okText: "Configured",
+      badText: "Missing Keys",
     },
     {
       label: "TMDB Catalog API",

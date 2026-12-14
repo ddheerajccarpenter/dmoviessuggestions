@@ -78,12 +78,18 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
           );
         })}
 
-        {/* Gradient Scrims */}
+        {/* Cinematic Dark Scrims (guarantees crisp white typography in both Light & Dark themes) */}
         <div
           className="absolute inset-0 z-[2] pointer-events-none"
           style={{
             background:
-              "linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 85%, transparent) 22%, color-mix(in srgb, var(--bg) 40%, transparent) 55%, transparent 100%), linear-gradient(to right, color-mix(in srgb, var(--bg) 95%, transparent) 0%, color-mix(in srgb, var(--bg) 60%, transparent) 38%, transparent 75%)",
+              "linear-gradient(to top, rgba(13,11,9,0.94) 0%, rgba(13,11,9,0.72) 28%, rgba(13,11,9,0.32) 60%, rgba(13,11,9,0.12) 100%), linear-gradient(to right, rgba(13,11,9,0.92) 0%, rgba(13,11,9,0.58) 42%, transparent 78%)",
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-8 z-[2] pointer-events-none"
+          style={{
+            background: "linear-gradient(to top, var(--bg) 0%, transparent 100%)",
           }}
         />
 
@@ -154,6 +160,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                     posterPath={current.posterPath}
                     releaseDate={current.releaseDate || null}
                     voteAverage={current.voteAverage || null}
+                    className="bg-white/14 text-white border-white/25 hover:bg-white/22"
                   />
                 </div>
               </div>
@@ -161,9 +168,9 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
           </div>
         </div>
 
-        {/* Slide Indicators */}
+        {/* Slide Indicators — top-right on phone so buttons never collide */}
         {slides.length > 1 && (
-          <div className="absolute right-4 bottom-8 z-[3] sm:right-8 sm:bottom-12">
+          <div className="absolute right-4 top-4 sm:top-auto sm:right-8 sm:bottom-12 z-[3]">
             <GlassButtonGroup
               size="sm"
               material="clear"

@@ -1,5 +1,4 @@
-import { getWatchlists } from "@/lib/actions";
-import { auth } from "@clerk/nextjs/server";
+import { getProfile, getWatchlists } from "@/lib/actions";
 import { redirect } from "next/navigation";
 import { WatchlistManager } from "./watchlist-manager";
 
@@ -18,8 +17,8 @@ export default function WatchlistPage() {
 
 async function WatchlistLoader() {
   await connection();
-  const { userId } = await auth();
-  if (!userId) {
+  const profile = await getProfile();
+  if (!profile) {
     redirect("/sign-in");
   }
 

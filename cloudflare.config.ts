@@ -6,7 +6,7 @@ const cache = await createWorkersCacheConfig();
 export default defineConfig({
   worker: defineWorker({
     ...cache,
-    name: "dmoviessuggestions",
+    name: "moviessuggestions",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-14",
     assets: {
@@ -17,6 +17,15 @@ export default defineConfig({
     env: {
       ...cache.env,
       ASSETS: bindings.assets(),
+      TMDB_API_KEY: bindings.secret(),
+      TMDB_READ_ACCESS_TOKEN: bindings.secret(),
+      NEXT_PUBLIC_SUPABASE_URL: bindings.secret(),
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: bindings.secret(),
+      SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),
+      GEMINI_API_KEY: bindings.secret(),
+      RESEND_API_KEY: bindings.secret(),
+      ADMIN_EMAILS: bindings.text(""),
+      ADMIN_USER_IDS: bindings.text(""),
     },
   }),
 });

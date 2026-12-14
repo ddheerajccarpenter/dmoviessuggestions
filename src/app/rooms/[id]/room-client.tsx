@@ -405,7 +405,7 @@ export function RoomWorkspaceClient({
         </GlassDialogContent>
       </GlassDialog>
 
-      <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8 fade-in-up">
+      <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8 fade-in-up">
         {/* Header Info */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-default">
           <div className="space-y-1.5">
@@ -723,7 +723,7 @@ export function RoomWorkspaceClient({
                       </div>
 
                       <GlassActionButton
-                        type="submit"
+                        type="button"
                         size="lg"
                         material="tinted"
                         className="w-full bg-accent text-accent-contrast justify-center"
@@ -813,9 +813,9 @@ export function RoomWorkspaceClient({
                           <GlassCard
                             key={`${item.mediaType}-${item.id}`}
                             material="clear"
-                            className="rounded-3xl p-5 flex flex-col md:flex-row gap-5 relative overflow-hidden"
+                            className="rounded-3xl p-4 sm:p-5 flex flex-row gap-4 sm:gap-5 relative overflow-hidden items-start"
                           >
-                            <div className="absolute top-4 right-4">
+                            <div className="hidden sm:block absolute top-4 right-4">
                               <GlassBadge className="bg-amber-500 text-black text-xs font-bold px-3 py-1 rounded-full">
                                 {`${item.matchScore}% Match`}
                               </GlassBadge>
@@ -827,7 +827,7 @@ export function RoomWorkspaceClient({
                                   ? `/series/${item.id}`
                                   : `/movies/${item.id}`
                               }
-                              className="relative w-full md:w-32 aspect-[2/3] rounded-xl overflow-hidden shadow-soft flex-shrink-0"
+                              className="relative w-20 sm:w-28 md:w-32 aspect-[2/3] rounded-xl overflow-hidden shadow-soft flex-shrink-0"
                             >
                               {item.posterPath ? (
                                 <Image
@@ -844,10 +844,15 @@ export function RoomWorkspaceClient({
                             </Link>
 
                             <div className="flex-1 space-y-3 min-w-0">
-                              <div className="space-y-0.5">
-                                <h3 className="text-base font-bold text-default truncate pr-28">
-                                  {item.title}
-                                </h3>
+                              <div className="space-y-1">
+                                <div className="flex items-start justify-between gap-2">
+                                  <h3 className="text-base font-bold text-default truncate sm:pr-28">
+                                    {item.title}
+                                  </h3>
+                                  <GlassBadge className="sm:hidden bg-amber-500 text-black text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
+                                    {`${item.matchScore}%`}
+                                  </GlassBadge>
+                                </div>
                                 <p className="text-xs text-muted">
                                   {item.year ? `${item.year} · ` : ""}
                                   {item.mediaType === "tv"

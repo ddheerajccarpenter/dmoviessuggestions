@@ -1,27 +1,14 @@
-import { SignUp } from "@clerk/nextjs";
-import { Suspense } from "react";
 import { GlassCard } from "@/components/liquid-glass";
+import { SupabaseGoogleAuthCard } from "@/components/auth/supabase-auth-forms";
 
 export default function SignUpPage() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
       <GlassCard
         material="clear"
-        className="w-full max-w-md p-6 rounded-3xl flex flex-col items-center"
+        className="w-full max-w-md p-6 sm:p-8 rounded-3xl flex flex-col items-center"
       >
-        <Suspense
-          fallback={
-            <div className="h-[450px] w-full max-w-[400px] bg-surface rounded-2xl border border-default animate-pulse" />
-          }
-        >
-          <SignUp
-            appearance={{
-              elements: {
-                rootBox: "mx-auto shadow-none",
-              },
-            }}
-          />
-        </Suspense>
+        <SupabaseGoogleAuthCard mode="sign-up" />
       </GlassCard>
     </div>
   );
