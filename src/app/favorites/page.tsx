@@ -3,10 +3,11 @@ import { getProfile, getSwipeHistory } from "@/lib/actions";
 import Link from "next/link";
 import Image from "next/image";
 import { posterUrl } from "@/lib/image";
-import { Heart, Compass } from "lucide-react";
+import { faCompass, faHeart } from "@fortawesome/free-solid-svg-icons";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 export default function FavoritesPage() {
   return (
@@ -49,7 +50,7 @@ async function FavoritesLoader() {
         className="flex flex-col items-center justify-center py-16 px-6 rounded-3xl text-center space-y-5 max-w-md mx-auto"
       >
         <div className="grid h-14 w-14 place-items-center rounded-2xl bg-subtle">
-          <Heart className="h-6 w-6 text-muted" />
+          <FaIcon icon={faHeart} className="h-5 w-5 text-muted" />
         </div>
         <div className="space-y-2">
           <h3 className="text-lg font-semibold text-default">
@@ -64,7 +65,7 @@ async function FavoritesLoader() {
           asChild
           material="tinted"
           className="bg-accent text-accent-contrast"
-          icon={<Compass className="h-4 w-4" />}
+          icon={<FaIcon icon={faCompass} className="h-3.5 w-3.5" />}
           iconPosition="start"
         >
           <Link href="/swipe">Start Swiping</Link>
@@ -104,7 +105,7 @@ async function FavoritesLoader() {
               )}
 
               <div className="absolute top-2 left-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-red-500/90 text-white backdrop-blur-sm">
-                <Heart className="h-3.5 w-3.5 fill-current" />
+                <FaIcon icon={faHeart} className="h-3 w-3" />
               </div>
             </div>
 

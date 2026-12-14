@@ -14,19 +14,19 @@ import {
   getMediaVideos,
 } from "@/lib/rooms-actions";
 import {
-  Users2,
-  Sparkles,
-  Shield,
-  Copy,
-  Check,
-  Play,
-  Trophy,
-  ArrowLeft,
-  X,
-  Heart,
-  User,
-  Crown,
-} from "lucide-react";
+  faArrowLeft,
+  faCheck,
+  faCopy,
+  faCrown,
+  faHeart,
+  faPlay,
+  faShieldHalved,
+  faTrophy,
+  faUser,
+  faUsers,
+  faWandMagicSparkles,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -47,6 +47,7 @@ import {
   createConfirm,
 } from "@/components/liquid-glass/glass-dialog";
 import { toast } from "@/components/liquid-glass/glass-toast";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 import type { MediaItem } from "@/types/movie";
 
@@ -363,7 +364,7 @@ export function RoomWorkspaceClient({
                       className="h-12 w-12 px-0 rounded-full text-red-500"
                       aria-label="Dislike"
                     >
-                      <X className="h-5 w-5" />
+                      <FaIcon icon={faXmark} className="h-4 w-4" />
                     </GlassButton>
                     <GlassButton
                       size="sm"
@@ -378,7 +379,7 @@ export function RoomWorkspaceClient({
                       className="h-12 w-12 px-0 rounded-full bg-accent text-accent-contrast"
                       aria-label="Like"
                     >
-                      <Heart className="h-5 w-5 fill-current" />
+                      <FaIcon icon={faHeart} className="h-4 w-4" />
                     </GlassButton>
                   </div>
                 </div>
@@ -386,7 +387,7 @@ export function RoomWorkspaceClient({
             })()
           ) : (
             <div className="w-full py-8 text-center space-y-4">
-              <Sparkles className="h-10 w-10 text-accent mx-auto animate-pulse" />
+              <FaIcon icon={faWandMagicSparkles} className="h-9 w-9 text-accent mx-auto animate-pulse" />
               <div>
                 <p className="text-sm font-bold text-default">
                   End of Card Deck!
@@ -414,7 +415,7 @@ export function RoomWorkspaceClient({
                 href="/rooms"
                 className="text-soft hover:text-default transition-colors"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <FaIcon icon={faArrowLeft} className="h-3.5 w-3.5" />
               </Link>
               <GlassBadge className="bg-amber-500 text-black text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">
                 {room.status}
@@ -432,11 +433,7 @@ export function RoomWorkspaceClient({
               material="clear"
               onClick={copyCode}
               icon={
-                copiedCode ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )
+                <FaIcon icon={copiedCode ? faCheck : faCopy} className="h-3.5 w-3.5" />
               }
               iconPosition="start"
             >
@@ -447,11 +444,7 @@ export function RoomWorkspaceClient({
               material="clear"
               onClick={copyLink}
               icon={
-                copiedLink ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )
+                <FaIcon icon={copiedLink ? faCheck : faCopy} className="h-3.5 w-3.5" />
               }
               iconPosition="start"
             >
@@ -472,7 +465,7 @@ export function RoomWorkspaceClient({
                 material="clear"
                 className="p-8 rounded-3xl text-center space-y-6 max-w-xl mx-auto"
               >
-                <Users2 className="h-14 w-14 text-accent mx-auto animate-pulse" />
+                <FaIcon icon={faUsers} className="h-12 w-12 text-accent mx-auto animate-pulse" />
                 <div className="space-y-2">
                   <h2 className="text-xl font-bold text-default">
                     Waiting for Members
@@ -496,7 +489,7 @@ export function RoomWorkspaceClient({
                     className="px-2.5"
                     aria-label="Copy room code"
                   >
-                    <Copy className="h-4 w-4" />
+                    <FaIcon icon={faCopy} className="h-3.5 w-3.5" />
                   </GlassButton>
                 </div>
 
@@ -528,7 +521,9 @@ export function RoomWorkspaceClient({
                     material="clear"
                     className="p-8 rounded-3xl text-center space-y-6 max-w-xl mx-auto"
                   >
-                    <Check className="h-14 w-14 text-default mx-auto bg-subtle p-3 rounded-full border border-default" />
+                    <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-subtle border border-default text-default">
+                      <FaIcon icon={faCheck} className="h-6 w-6" />
+                    </div>
                     <div className="space-y-2">
                       <h2 className="text-xl font-bold text-default">
                         Preferences Submitted
@@ -564,7 +559,7 @@ export function RoomWorkspaceClient({
                 ) : (
                   <GlassCard material="clear" className="p-6 sm:p-8 rounded-3xl">
                     <div className="flex items-center gap-2 mb-6">
-                      <Sparkles className="h-5 w-5 text-accent" />
+                      <FaIcon icon={faWandMagicSparkles} className="h-4 w-4 text-accent" />
                       <h2 className="text-lg font-bold text-default">
                         What are you in the mood for?
                       </h2>
@@ -761,7 +756,7 @@ export function RoomWorkspaceClient({
                     size="sm"
                     material="tinted"
                     className="bg-accent text-accent-contrast"
-                    icon={<Sparkles className="h-3.5 w-3.5" />}
+                    icon={<FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5" />}
                     iconPosition="start"
                     onClick={() => {
                       setSwiperIndex(0);
@@ -928,7 +923,7 @@ export function RoomWorkspaceClient({
                                     size="sm"
                                     material="tinted"
                                     className="sm:ml-auto bg-accent text-accent-contrast"
-                                    icon={<Crown className="h-3.5 w-3.5" />}
+                                    icon={<FaIcon icon={faCrown} className="h-3.5 w-3.5" />}
                                     pendingLabel="Picking"
                                     successLabel="Picked"
                                     onAction={() => handleSelectWinner(item)}
@@ -957,7 +952,7 @@ export function RoomWorkspaceClient({
                 className="p-6 sm:p-8 rounded-3xl text-center space-y-6 relative overflow-hidden max-w-2xl mx-auto"
               >
                 <div className="flex items-center justify-center gap-1.5 text-accent text-xs font-semibold">
-                  <Trophy className="h-4 w-4 text-amber-400" />
+                  <FaIcon icon={faTrophy} className="h-4 w-4 text-amber-400" />
                   <span>Tonight&apos;s Selection</span>
                 </div>
 
@@ -1005,13 +1000,27 @@ export function RoomWorkspaceClient({
                   </div>
                 )}
 
-                {winnerTrailer && (
-                  <div className="max-w-sm mx-auto">
+                <div className="flex flex-wrap justify-center gap-3">
+                  {room.winner_media_id && (
+                    <GlassButton asChild size="sm" material="clear">
+                      <Link
+                        href={
+                          room.winner_media_type === "tv"
+                            ? `/series/${room.winner_media_id}`
+                            : `/movies/${room.winner_media_id}`
+                        }
+                      >
+                        View Title Details
+                      </Link>
+                    </GlassButton>
+                  )}
+                  {winnerTrailer && (
                     <GlassButton
                       asChild
+                      size="sm"
                       material="tinted"
                       className="bg-accent text-accent-contrast"
-                      icon={<Play className="h-3.5 w-3.5 fill-current" />}
+                      icon={<FaIcon icon={faPlay} className="h-3 w-3" />}
                       iconPosition="start"
                     >
                       <a
@@ -1019,11 +1028,11 @@ export function RoomWorkspaceClient({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Watch Trailer on YouTube
+                        Watch Trailer
                       </a>
                     </GlassButton>
-                  </div>
-                )}
+                  )}
+                </div>
 
                 <div className="pt-2 flex flex-wrap justify-center gap-3">
                   {isHost && (
@@ -1049,7 +1058,7 @@ export function RoomWorkspaceClient({
           {/* Sidebar Members Panel */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-2 px-1">
-              <Users2 className="h-4 w-4 text-muted" />
+              <FaIcon icon={faUsers} className="h-3.5 w-3.5 text-muted" />
               <h2 className="text-xs font-semibold text-muted">
                 Lobby Members ({members.length}/10)
               </h2>
@@ -1071,7 +1080,7 @@ export function RoomWorkspaceClient({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="h-8 w-8 rounded-full bg-accent/10 border border-accent/15 flex items-center justify-center text-accent text-xs font-bold flex-shrink-0">
                         {profile?.email?.charAt(0).toUpperCase() || (
-                          <User className="h-4 w-4" />
+                          <FaIcon icon={faUser} className="h-3.5 w-3.5" />
                         )}
                       </div>
                       <div className="min-w-0">
@@ -1079,8 +1088,8 @@ export function RoomWorkspaceClient({
                           {profile?.email?.split("@")[0] || "Guest User"}
                         </span>
                         {isMemberHost && (
-                          <span className="text-[9px] font-bold text-accent uppercase flex items-center gap-0.5">
-                            <Shield className="h-2 w-2" /> Host
+                          <span className="text-[9px] font-bold text-accent uppercase flex items-center gap-1">
+                            <FaIcon icon={faShieldHalved} className="h-2.5 w-2.5" /> Host
                           </span>
                         )}
                       </div>

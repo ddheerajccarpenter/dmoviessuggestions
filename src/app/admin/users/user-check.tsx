@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { changeUserRole } from "@/lib/actions";
-import { Loader2 } from "lucide-react";
+import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { toast } from "@/components/liquid-glass/glass-toast";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 export function UserCheck({
   userId,
@@ -47,7 +48,7 @@ export function UserCheck({
           { value: "admin", label: "Admin" },
         ]}
       />
-      {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />}
+      {isPending && <FaIcon icon={faSpinner} spin className="h-3.5 w-3.5 text-accent" />}
     </div>
   );
 }

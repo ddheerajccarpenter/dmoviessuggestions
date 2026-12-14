@@ -7,8 +7,15 @@ import {
   hasSupabaseAuthConfigured,
   hasTmdbConfigured,
 } from "@/lib/env";
-import { Users, Heart, Bookmark, Search, BarChart3 } from "lucide-react";
+import {
+  faBookmark,
+  faChartColumn,
+  faHeart,
+  faMagnifyingGlass,
+  faUsers,
+} from "@fortawesome/free-solid-svg-icons";
 import { GlassCard } from "@/components/liquid-glass";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 
 async function getAdminStats() {
@@ -93,19 +100,19 @@ async function AdminStatsLoader() {
     {
       label: "Total Members",
       value: stats.users,
-      icon: Users,
+      icon: faUsers,
       color: "text-default bg-subtle",
     },
     {
       label: "Total Swipes Logged",
       value: stats.swipes,
-      icon: Heart,
+      icon: faHeart,
       color: "text-emerald-500 bg-emerald-500/10",
     },
     {
       label: "Saved Recommendations",
       value: stats.saves,
-      icon: Bookmark,
+      icon: faBookmark,
       color: "text-amber-500 bg-amber-500/10",
     },
   ];
@@ -147,40 +154,37 @@ async function AdminStatsLoader() {
     <div className="space-y-8">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-        {cards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <GlassCard
-              key={card.label}
-              material="clear"
-              className="flex items-center justify-between p-5 sm:p-6 rounded-3xl"
+        {cards.map((card) => (
+          <GlassCard
+            key={card.label}
+            material="clear"
+            className="flex items-center justify-between p-5 sm:p-6 rounded-3xl"
+          >
+            <div className="space-y-1">
+              <span className="text-xs font-medium text-muted">
+                {card.label}
+              </span>
+              <p className="text-2xl sm:text-3xl font-bold text-default tracking-tight">
+                {card.value}
+              </p>
+            </div>
+            <div
+              className={cn(
+                "grid h-11 w-11 place-items-center rounded-2xl",
+                card.color
+              )}
             >
-              <div className="space-y-1">
-                <span className="text-xs font-medium text-muted">
-                  {card.label}
-                </span>
-                <p className="text-2xl sm:text-3xl font-bold text-default tracking-tight">
-                  {card.value}
-                </p>
-              </div>
-              <div
-                className={cn(
-                  "grid h-11 w-11 place-items-center rounded-2xl",
-                  card.color
-                )}
-              >
-                <Icon className="h-5 w-5" />
-              </div>
-            </GlassCard>
-          );
-        })}
+              <FaIcon icon={card.icon} className="h-4 w-4" />
+            </div>
+          </GlassCard>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
         {/* Recent Search Queries */}
         <GlassCard material="clear" className="p-5 sm:p-6 rounded-3xl space-y-4">
           <h2 className="text-sm font-semibold text-muted flex items-center gap-1.5">
-            <Search className="h-4 w-4" /> Trending Search Queries
+            <FaIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5" /> Trending Search Queries
           </h2>
           {stats.queries.length > 0 ? (
             <div className="space-y-2">
@@ -204,7 +208,7 @@ async function AdminStatsLoader() {
         {/* System Status */}
         <GlassCard material="clear" className="p-5 sm:p-6 rounded-3xl space-y-4">
           <h2 className="text-sm font-semibold text-muted flex items-center gap-1.5">
-            <BarChart3 className="h-4 w-4" /> System Status
+            <FaIcon icon={faChartColumn} className="h-3.5 w-3.5" /> System Status
           </h2>
           <div className="space-y-3 text-xs text-soft">
             {statusItems.map((item, idx) => (

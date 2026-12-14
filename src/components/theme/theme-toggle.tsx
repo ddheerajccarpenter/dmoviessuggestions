@@ -1,8 +1,9 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { faMoon, faSun } from "@fortawesome/free-solid-svg-icons";
 import { useTheme } from "./theme-provider";
 import { GlassButton } from "@/components/liquid-glass";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle({ className }: { className?: string }) {
@@ -69,24 +70,26 @@ export function ThemeToggle({ className }: { className?: string }) {
       className={cn("relative h-9 w-9 px-0 rounded-full", className)}
     >
       <span className="relative grid h-4 w-4 place-items-center">
-        <Sun
+        <span
           className={cn(
-            "absolute h-4 w-4 transition-all duration-300",
+            "absolute grid place-items-center transition-all duration-300",
             isDark
               ? "rotate-90 scale-0 opacity-0"
               : "rotate-0 scale-100 opacity-100"
           )}
-          strokeWidth={2.25}
-        />
-        <Moon
+        >
+          <FaIcon icon={faSun} className="h-3.5 w-3.5" />
+        </span>
+        <span
           className={cn(
-            "absolute h-4 w-4 transition-all duration-300",
+            "absolute grid place-items-center transition-all duration-300",
             isDark
               ? "rotate-0 scale-100 opacity-100"
               : "-rotate-90 scale-0 opacity-0"
           )}
-          strokeWidth={2.25}
-        />
+        >
+          <FaIcon icon={faMoon} className="h-3.5 w-3.5" />
+        </span>
       </span>
     </GlassButton>
   );

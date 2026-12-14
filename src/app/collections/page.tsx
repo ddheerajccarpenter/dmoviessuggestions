@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getCollections } from "@/lib/actions";
-import { Sparkles, Compass } from "lucide-react";
+import { faCompass, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { GlassCard } from "@/components/liquid-glass";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 export default function CollectionsPage() {
   return (
@@ -50,7 +51,7 @@ async function CollectionsLoader() {
           >
             <div className="space-y-2.5">
               <div className="flex items-center gap-2">
-                <Compass className="h-4 w-4 text-accent shrink-0" />
+                <FaIcon icon={faCompass} className="h-4 w-4 text-accent shrink-0" />
                 <h2 className="text-base font-bold text-default">{col.name}</h2>
               </div>
               <p className="text-xs text-soft line-clamp-3 leading-relaxed">
@@ -61,7 +62,7 @@ async function CollectionsLoader() {
 
             <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-accent">
               <span>Explore collection</span>
-              <Sparkles className="h-3 w-3 fill-current" />
+              <FaIcon icon={faWandMagicSparkles} className="h-3 w-3" />
             </div>
           </GlassCard>
         </Link>

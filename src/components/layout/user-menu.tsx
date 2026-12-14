@@ -4,15 +4,15 @@ import { useAuthActions, useSafeUser } from "@/lib/auth-client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  User,
-  Settings,
-  Bookmark,
-  Heart,
-  Users2,
-  Compass,
-  LogOut,
-  ChevronDown,
-} from "lucide-react";
+  faBookmark,
+  faChevronDown,
+  faCompass,
+  faGear,
+  faHeart,
+  faRightFromBracket,
+  faUser,
+  faUsers,
+} from "@fortawesome/free-solid-svg-icons";
 import { CacheStorage, CACHE_KEYS } from "@/lib/cache";
 import { GlassButton } from "@/components/liquid-glass";
 import {
@@ -22,6 +22,7 @@ import {
   GlassDropdownMenuSeparator,
   GlassDropdownMenuTrigger,
 } from "@/components/liquid-glass/glass-dropdown-menu";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 export function UserMenu() {
   const { isSignedIn, user } = useSafeUser();
@@ -40,7 +41,7 @@ export function UserMenu() {
         asChild
         size="sm"
         material="clear"
-        icon={<User className="h-4 w-4" />}
+        icon={<FaIcon icon={faUser} className="h-3.5 w-3.5" />}
         iconPosition="start"
       >
         <Link href={signInHref}>Sign In</Link>
@@ -71,12 +72,12 @@ export function UserMenu() {
   };
 
   const menuItems = [
-    { href: "/profile", label: "Profile", icon: User },
-    { href: "/watchlist", label: "Watchlist", icon: Bookmark },
-    { href: "/favorites", label: "Favorites", icon: Heart },
-    { href: "/rooms", label: "Friend Rooms", icon: Users2 },
-    { href: "/collections", label: "Collections", icon: Compass },
-    { href: "/settings", label: "Settings", icon: Settings },
+    { href: "/profile", label: "Profile", icon: faUser },
+    { href: "/watchlist", label: "Watchlist", icon: faBookmark },
+    { href: "/favorites", label: "Favorites", icon: faHeart },
+    { href: "/rooms", label: "Friend Rooms", icon: faUsers },
+    { href: "/collections", label: "Collections", icon: faCompass },
+    { href: "/settings", label: "Settings", icon: faGear },
   ];
 
   return (
@@ -94,10 +95,10 @@ export function UserMenu() {
           />
         ) : (
           <div className="grid h-6 w-6 place-items-center rounded-full bg-surface text-muted">
-            <User className="h-3.5 w-3.5" />
+            <FaIcon icon={faUser} className="h-3 w-3" />
           </div>
         )}
-        <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+        <FaIcon icon={faChevronDown} className="h-3 w-3 opacity-70" />
       </GlassDropdownMenuTrigger>
 
       <GlassDropdownMenuContent align="end" className="w-56">
@@ -108,13 +109,13 @@ export function UserMenu() {
           <p className="text-xs opacity-65 truncate">{user?.email}</p>
         </div>
 
-        {menuItems.map(({ href, label, icon: Icon }) => (
+        {menuItems.map(({ href, label, icon }) => (
           <GlassDropdownMenuItem
             key={href}
             onSelect={() => router.push(href)}
             className="gap-2.5"
           >
-            <Icon className="h-4 w-4 opacity-75" />
+            <FaIcon icon={icon} className="h-3.5 w-3.5 opacity-75" />
             <span>{label}</span>
           </GlassDropdownMenuItem>
         ))}
@@ -126,7 +127,7 @@ export function UserMenu() {
           onSelect={handleSignOut}
           className="gap-2.5"
         >
-          <LogOut className="h-4 w-4" />
+          <FaIcon icon={faRightFromBracket} className="h-3.5 w-3.5" />
           <span>Sign Out</span>
         </GlassDropdownMenuItem>
       </GlassDropdownMenuContent>

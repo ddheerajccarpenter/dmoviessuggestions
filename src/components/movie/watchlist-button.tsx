@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useSafeAuth } from "@/lib/auth-client";
 import { usePathname, useRouter } from "next/navigation";
-import { Bookmark, Plus, Loader2 } from "lucide-react";
+import { faBookmark, faPlus, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import {
   getWatchlistsContainingItem,
   toggleWatchlistItem,
@@ -125,7 +126,7 @@ export function WatchlistButton({
             pathname ? `/sign-in?redirectTo=${encodeURIComponent(pathname)}` : "/sign-in"
           )
         }
-        icon={<Bookmark className="h-4 w-4" />}
+        icon={<FaIcon icon={faBookmark} className="h-3.5 w-3.5" />}
         iconPosition="start"
         className={className}
       >
@@ -148,7 +149,7 @@ export function WatchlistButton({
           className
         )}
       >
-        <Bookmark className={cn("h-4 w-4", isInAnyList && "fill-current")} />
+        <FaIcon icon={faBookmark} className={cn("h-3.5 w-3.5", isInAnyList && "text-accent")} />
         <span>{isInAnyList ? "Saved" : "Save to Watchlist"}</span>
       </GlassPopoverTrigger>
 
@@ -159,7 +160,7 @@ export function WatchlistButton({
 
         {loading ? (
           <div className="flex h-16 items-center justify-center">
-            <Loader2 className="h-4 w-4 animate-spin opacity-60" />
+            <FaIcon icon={faSpinner} spin className="h-4 w-4 opacity-60" />
           </div>
         ) : (
           <div className="space-y-2 max-h-48 overflow-y-auto scrollbar-none py-1">
@@ -196,7 +197,7 @@ export function WatchlistButton({
             size="sm"
             material="tinted"
             className="bg-accent text-accent-contrast"
-            icon={<Plus className="h-3.5 w-3.5" />}
+            icon={<FaIcon icon={faPlus} className="h-3.5 w-3.5" />}
             pendingLabel=""
             successLabel=""
             resetAfter={1200}

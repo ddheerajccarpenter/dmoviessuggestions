@@ -4,13 +4,13 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Sparkles,
-  Settings2,
-  History,
-  Save,
-  Heart,
-  X,
-} from "lucide-react";
+  faClockRotateLeft,
+  faFloppyDisk,
+  faHeart,
+  faSliders,
+  faWandMagicSparkles,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import { updatePreferences } from "@/lib/actions";
 import { posterUrl } from "@/lib/image";
 import {
@@ -21,6 +21,7 @@ import {
 } from "@/components/liquid-glass";
 import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
 import { toast } from "@/components/liquid-glass/glass-toast";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 const RUNTIMES_OPTIONS = ["Under 90 Minutes", "Under 2 Hours", "Any length"];
 const LANGUAGES_OPTIONS = [
@@ -90,17 +91,17 @@ export function ProfileClient({
           {
             value: "taste",
             label: "Taste Profile",
-            icon: <Sparkles className="h-3.5 w-3.5" />,
+            icon: <FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5" />,
           },
           {
             value: "pref",
             label: "Preferences",
-            icon: <Settings2 className="h-3.5 w-3.5" />,
+            icon: <FaIcon icon={faSliders} className="h-3.5 w-3.5" />,
           },
           {
             value: "history",
             label: "Swipe History",
-            icon: <History className="h-3.5 w-3.5" />,
+            icon: <FaIcon icon={faClockRotateLeft} className="h-3.5 w-3.5" />,
           },
         ]}
       />
@@ -136,7 +137,7 @@ export function ProfileClient({
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-10 text-center space-y-4 max-w-sm mx-auto">
-              <Sparkles className="h-8 w-8 text-muted" />
+              <FaIcon icon={faWandMagicSparkles} className="h-7 w-7 text-muted" />
               <div className="space-y-1">
                 <h3 className="font-semibold text-default">No data yet</h3>
                 <p className="text-sm text-muted">
@@ -169,7 +170,7 @@ export function ProfileClient({
             <GlassActionButton
               material="tinted"
               className="bg-accent text-accent-contrast"
-              icon={<Save className="h-4 w-4" />}
+              icon={<FaIcon icon={faFloppyDisk} className="h-3.5 w-3.5" />}
               pendingLabel="Saving"
               successLabel="Saved"
               errorLabel="Retry"
@@ -275,11 +276,11 @@ export function ProfileClient({
                     <div className="flex-shrink-0 ml-2">
                       {swipe.direction === "like" ? (
                         <div className="grid h-7 w-7 place-items-center rounded-full bg-green-500/10 text-green-500">
-                          <Heart className="h-3.5 w-3.5 fill-current" />
+                          <FaIcon icon={faHeart} className="h-3 w-3" />
                         </div>
                       ) : (
                         <div className="grid h-7 w-7 place-items-center rounded-full bg-subtle text-muted">
-                          <X className="h-3.5 w-3.5" />
+                          <FaIcon icon={faXmark} className="h-3 w-3" />
                         </div>
                       )}
                     </div>

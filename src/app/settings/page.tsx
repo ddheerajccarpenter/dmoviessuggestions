@@ -5,16 +5,16 @@ import { useAuthActions, useSafeUser } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  User,
-  LogOut,
-  Trash2,
-  Clock,
-  Globe,
-  Shield,
-  ChevronRight,
-  Loader2,
-  Palette,
-} from "lucide-react";
+  faChevronRight,
+  faClock,
+  faGlobe,
+  faPalette,
+  faRightFromBracket,
+  faShieldHalved,
+  faSpinner,
+  faTrash,
+  faUser,
+} from "@fortawesome/free-solid-svg-icons";
 import { CacheStorage, CACHE_KEYS } from "@/lib/cache";
 import { clearRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -30,6 +30,7 @@ import {
   createConfirm,
 } from "@/components/liquid-glass/glass-dialog";
 import { toast } from "@/components/liquid-glass/glass-toast";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 export default function SettingsPage() {
   const { user, isSignedIn, isLoaded } = useSafeUser();
@@ -47,7 +48,7 @@ export default function SettingsPage() {
   if (!isLoaded) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted" />
+        <FaIcon icon={faSpinner} spin className="h-6 w-6 text-muted" />
       </div>
     );
   }
@@ -120,7 +121,7 @@ export default function SettingsPage() {
                 />
               ) : (
                 <div className="grid h-12 w-12 place-items-center rounded-full bg-subtle">
-                  <User className="h-5 w-5 text-muted" />
+                  <FaIcon icon={faUser} className="h-5 w-5 text-muted" />
                 </div>
               )}
               <div className="flex-1 min-w-0">
@@ -136,10 +137,10 @@ export default function SettingsPage() {
               className="flex items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <User className="h-4 w-4 text-muted" />
+                <FaIcon icon={faUser} className="h-4 w-4 text-muted" />
                 <span className="text-sm text-default">Profile & Taste</span>
               </div>
-              <ChevronRight className="h-4 w-4 text-faint" />
+              <FaIcon icon={faChevronRight} className="h-3.5 w-3.5 text-faint" />
             </Link>
 
             <div className="p-4">
@@ -148,7 +149,7 @@ export default function SettingsPage() {
                 size="sm"
                 material="clear"
                 onClick={handleSignOut}
-                icon={<LogOut className="h-4 w-4 text-red-500" />}
+                icon={<FaIcon icon={faRightFromBracket} className="h-3.5 w-3.5 text-red-500" />}
                 iconPosition="start"
                 className="text-red-500"
               >
@@ -169,7 +170,7 @@ export default function SettingsPage() {
           >
             <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-3">
-                <Palette className="h-4 w-4 text-muted" />
+                <FaIcon icon={faPalette} className="h-4 w-4 text-muted" />
                 <div>
                   <span className="text-sm text-default block">Dark Mode</span>
                   <span className="text-xs text-muted">
@@ -190,7 +191,7 @@ export default function SettingsPage() {
               className="flex items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <Globe className="h-4 w-4 text-muted" />
+                <FaIcon icon={faGlobe} className="h-4 w-4 text-muted" />
                 <div>
                   <span className="text-sm text-default block">
                     Watching Preferences
@@ -200,7 +201,7 @@ export default function SettingsPage() {
                   </span>
                 </div>
               </div>
-              <ChevronRight className="h-4 w-4 text-faint" />
+              <FaIcon icon={faChevronRight} className="h-3.5 w-3.5 text-faint" />
             </Link>
           </GlassCard>
         </section>
@@ -220,7 +221,7 @@ export default function SettingsPage() {
               className="flex w-full items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <Clock className="h-4 w-4 text-muted" />
+                <FaIcon icon={faClock} className="h-4 w-4 text-muted" />
                 <div>
                   <span className="text-sm text-default block">
                     Clear Viewing History
@@ -230,11 +231,11 @@ export default function SettingsPage() {
                   </span>
                 </div>
               </div>
-              <Trash2 className="h-4 w-4 text-faint" />
+              <FaIcon icon={faTrash} className="h-3.5 w-3.5 text-faint" />
             </button>
 
             <div className="flex items-center gap-3 p-4">
-              <Shield className="h-4 w-4 text-muted shrink-0" />
+              <FaIcon icon={faShieldHalved} className="h-4 w-4 text-muted shrink-0" />
               <div>
                 <span className="text-sm text-default block">Your Data</span>
                 <span className="text-xs text-muted">

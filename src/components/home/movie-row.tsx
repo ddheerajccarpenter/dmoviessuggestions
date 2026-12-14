@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, useCallback, type MouseEvent } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import type { MediaItem } from "@/types/movie";
 import { MovieCard } from "./movie-card";
 import { MovieRowSkeleton } from "./skeletons";
@@ -100,11 +101,11 @@ function ScrollButton({
   visible: boolean;
   onClick: (e: MouseEvent<HTMLElement>) => void;
 }) {
-  const Icon = dir === "left" ? ChevronLeft : ChevronRight;
+  const icon = dir === "left" ? faChevronLeft : faChevronRight;
   return (
     <div
       className={cn(
-        "absolute top-[42%] z-20 hidden -translate-y-1/2 lg:block transition-all duration-200",
+        "absolute top-[42%] z-20 hidden -translate-y-1/2 lg:block transition-all duration-200 group-focus-within/row:opacity-100 group-focus-within/row:scale-100 group-focus-within/row:pointer-events-auto",
         dir === "left" ? "left-2 sm:left-4" : "right-2 sm:right-4",
         visible
           ? "opacity-100 scale-100"
@@ -119,7 +120,7 @@ function ScrollButton({
         aria-label={`Scroll ${dir}`}
         className="h-11 w-11 px-0 rounded-full"
       >
-        <Icon className="h-5 w-5" strokeWidth={2.5} />
+        <FaIcon icon={icon} className="h-4 w-4" />
       </GlassButton>
     </div>
   );

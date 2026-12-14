@@ -1,49 +1,52 @@
 import Link from "next/link";
 import {
-  Sparkles,
-  Heart,
-  Smile,
-  Moon,
-  Eye,
-  Flame,
-  Brain,
-  Coffee,
-  GlassWater,
-  Users,
-  User,
-  Hourglass,
-  Timer,
-  Tv,
-  Film,
-  Globe,
-  Compass,
-} from "lucide-react";
+  faArrowRight,
+  faBrain,
+  faChampagneGlasses,
+  faCompass,
+  faEye,
+  faFaceSmile,
+  faFilm,
+  faFire,
+  faGlobe,
+  faHeart,
+  faHourglassHalf,
+  faMagnifyingGlass,
+  faMoon,
+  faMugHot,
+  faStopwatch,
+  faTv,
+  faUser,
+  faUsers,
+  faWandMagicSparkles,
+} from "@fortawesome/free-solid-svg-icons";
 import { GlassCard } from "@/components/liquid-glass";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 const MOODS = [
-  { name: "Mind Blowing", icon: Sparkles },
-  { name: "Emotional", icon: Heart },
-  { name: "Feel Good", icon: Smile },
-  { name: "Dark", icon: Moon },
-  { name: "Suspenseful", icon: Eye },
-  { name: "Intense", icon: Flame },
-  { name: "Thought Provoking", icon: Brain },
-  { name: "Funny", icon: Coffee },
+  { name: "Mind Blowing", icon: faWandMagicSparkles },
+  { name: "Emotional", icon: faHeart },
+  { name: "Feel Good", icon: faFaceSmile },
+  { name: "Dark", icon: faMoon },
+  { name: "Suspenseful", icon: faEye },
+  { name: "Intense", icon: faFire },
+  { name: "Thought Provoking", icon: faBrain },
+  { name: "Funny", icon: faMugHot },
 ];
 
 const SITUATIONS = [
-  { name: "Date Night", icon: GlassWater, param: "Date Night" },
-  { name: "Family Night", icon: Users, param: "Family Night" },
-  { name: "Solo Watching", icon: User, param: "Solo Watching" },
-  { name: "Friends Gathering", icon: Users, param: "Friends Gathering" },
-  { name: "Late Night Movies", icon: Moon, param: "Late Night Movies" },
+  { name: "Date Night", icon: faChampagneGlasses, param: "Date Night" },
+  { name: "Family Night", icon: faUsers, param: "Family Night" },
+  { name: "Solo Watching", icon: faUser, param: "Solo Watching" },
+  { name: "Friends Gathering", icon: faUsers, param: "Friends Gathering" },
+  { name: "Late Night Movies", icon: faMoon, param: "Late Night Movies" },
 ];
 
 const RUNTIMES = [
-  { name: "Under 90 min", icon: Timer, param: "90" },
-  { name: "Under 2 hours", icon: Hourglass, param: "120" },
-  { name: "Long Epics", icon: Compass, param: "180" },
-  { name: "Binge-worthy Series", icon: Tv, param: "series" },
+  { name: "Under 90 min", icon: faStopwatch, param: "90" },
+  { name: "Under 2 hours", icon: faHourglassHalf, param: "120" },
+  { name: "Long Epics", icon: faCompass, param: "180" },
+  { name: "Binge-worthy Series", icon: faTv, param: "series" },
 ];
 
 const ERAS = [
@@ -66,14 +69,68 @@ const LANGUAGES = [
 export default function DiscoverPage() {
   return (
     <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-12">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-default sm:text-3xl">
-          Discover
-        </h1>
-        <p className="text-sm text-muted mt-1 max-w-md">
-          Browse films and series by mood, situation, runtime, or era.
-        </p>
+      {/* Page Header + Quick Launch */}
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-default sm:text-3xl">
+            Discover
+          </h1>
+          <p className="text-sm text-muted mt-1 max-w-md">
+            Browse films and series by mood, situation, runtime, or era.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Link href="/watch-tonight" className="group block focus-ring rounded-3xl">
+            <GlassCard
+              material="clear"
+              className="flex items-center justify-between gap-4 p-5 rounded-3xl transition-transform duration-200 group-hover:-translate-y-0.5"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent shrink-0">
+                  <FaIcon icon={faWandMagicSparkles} className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-default group-hover:text-accent transition-colors">
+                    Watch Tonight Wizard
+                  </p>
+                  <p className="text-xs text-muted truncate">
+                    5 quick questions to pick tonight&apos;s movie
+                  </p>
+                </div>
+              </div>
+              <FaIcon
+                icon={faArrowRight}
+                className="h-3.5 w-3.5 text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all"
+              />
+            </GlassCard>
+          </Link>
+
+          <Link href="/search" className="group block focus-ring rounded-3xl">
+            <GlassCard
+              material="clear"
+              className="flex items-center justify-between gap-4 p-5 rounded-3xl transition-transform duration-200 group-hover:-translate-y-0.5"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-subtle text-soft shrink-0">
+                  <FaIcon icon={faMagnifyingGlass} className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-default group-hover:text-accent transition-colors">
+                    Natural Language AI Search
+                  </p>
+                  <p className="text-xs text-muted truncate">
+                    Search by plot twists, vibes, or similar titles
+                  </p>
+                </div>
+              </div>
+              <FaIcon
+                icon={faArrowRight}
+                className="h-3.5 w-3.5 text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all"
+              />
+            </GlassCard>
+          </Link>
+        </div>
       </div>
 
       {/* Mood */}
@@ -82,29 +139,26 @@ export default function DiscoverPage() {
           How are you feeling?
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {MOODS.map((mood) => {
-            const Icon = mood.icon;
-            return (
-              <Link
-                key={mood.name}
-                href={`/search?mood=${encodeURIComponent(mood.name)}`}
-                className="group block focus-ring rounded-2xl"
+          {MOODS.map((mood) => (
+            <Link
+              key={mood.name}
+              href={`/search?mood=${encodeURIComponent(mood.name)}`}
+              className="group block focus-ring rounded-2xl"
+            >
+              <GlassCard
+                material="clear"
+                className="flex flex-col items-center justify-center gap-2.5 p-5 text-center rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
               >
-                <GlassCard
-                  material="clear"
-                  className="flex flex-col items-center justify-center gap-2.5 p-5 text-center rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
-                >
-                  <Icon
-                    className="h-6 w-6 text-muted group-hover:text-accent transition-colors"
-                    strokeWidth={1.5}
-                  />
-                  <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
-                    {mood.name}
-                  </span>
-                </GlassCard>
-              </Link>
-            );
-          })}
+                <FaIcon
+                  icon={mood.icon}
+                  className="h-5 w-5 text-muted group-hover:text-accent transition-colors"
+                />
+                <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
+                  {mood.name}
+                </span>
+              </GlassCard>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -114,28 +168,28 @@ export default function DiscoverPage() {
           What&apos;s the situation?
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {SITUATIONS.map((sit) => {
-            const Icon = sit.icon;
-            return (
-              <Link
-                key={sit.name}
-                href={`/search?situation=${encodeURIComponent(sit.param)}`}
-                className="group block focus-ring rounded-2xl"
+          {SITUATIONS.map((sit) => (
+            <Link
+              key={sit.name}
+              href={`/search?situation=${encodeURIComponent(sit.param)}`}
+              className="group block focus-ring rounded-2xl"
+            >
+              <GlassCard
+                material="clear"
+                className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
               >
-                <GlassCard
-                  material="clear"
-                  className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
-                >
-                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
-                    <Icon className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
-                  </div>
-                  <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
-                    {sit.name}
-                  </span>
-                </GlassCard>
-              </Link>
-            );
-          })}
+                <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
+                  <FaIcon
+                    icon={sit.icon}
+                    className="h-3.5 w-3.5 text-muted group-hover:text-accent transition-colors"
+                  />
+                </div>
+                <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
+                  {sit.name}
+                </span>
+              </GlassCard>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -144,28 +198,28 @@ export default function DiscoverPage() {
         <section className="space-y-4">
           <h2 className="text-lg font-semibold text-default">How much time?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {RUNTIMES.map((run) => {
-              const Icon = run.icon;
-              return (
-                <Link
-                  key={run.name}
-                  href={`/search?runtime=${encodeURIComponent(run.param)}`}
-                  className="group block focus-ring rounded-2xl"
+            {RUNTIMES.map((run) => (
+              <Link
+                key={run.name}
+                href={`/search?runtime=${encodeURIComponent(run.param)}`}
+                className="group block focus-ring rounded-2xl"
+              >
+                <GlassCard
+                  material="clear"
+                  className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
                 >
-                  <GlassCard
-                    material="clear"
-                    className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
-                  >
-                    <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
-                      <Icon className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
-                    </div>
-                    <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
-                      {run.name}
-                    </span>
-                  </GlassCard>
-                </Link>
-              );
-            })}
+                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
+                    <FaIcon
+                      icon={run.icon}
+                      className="h-3.5 w-3.5 text-muted group-hover:text-accent transition-colors"
+                    />
+                  </div>
+                  <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
+                    {run.name}
+                  </span>
+                </GlassCard>
+              </Link>
+            ))}
           </div>
         </section>
 
@@ -183,7 +237,10 @@ export default function DiscoverPage() {
                   className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
                 >
                   <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
-                    <Film className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
+                    <FaIcon
+                      icon={faFilm}
+                      className="h-3.5 w-3.5 text-muted group-hover:text-accent transition-colors"
+                    />
                   </div>
                   <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
                     {era.name}
@@ -198,7 +255,7 @@ export default function DiscoverPage() {
       {/* Language */}
       <section className="space-y-4 pb-4">
         <h2 className="text-lg font-semibold text-default">
-          Language & Region
+          Language &amp; Region
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {LANGUAGES.map((lang) => (
@@ -211,7 +268,10 @@ export default function DiscoverPage() {
                 material="clear"
                 className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl text-center transition-transform duration-200 group-hover:-translate-y-0.5"
               >
-                <Globe className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
+                <FaIcon
+                  icon={faGlobe}
+                  className="h-4 w-4 text-muted group-hover:text-accent transition-colors"
+                />
                 <span className="text-xs font-medium text-default group-hover:text-accent transition-colors">
                   {lang.name}
                 </span>

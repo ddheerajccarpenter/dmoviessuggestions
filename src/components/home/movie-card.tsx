@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Star } from "lucide-react";
+import { faStar } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import type { MediaItem } from "@/types/movie";
 import { posterUrl } from "@/lib/image";
 import { cn } from "@/lib/utils";
@@ -63,7 +64,7 @@ export function MovieCard({
                 "bg-black/75 text-white backdrop-blur-sm shadow-sm"
               )}
             >
-              <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+              <FaIcon icon={faStar} className="h-2.5 w-2.5 text-amber-400" />
               {item.voteAverage.toFixed(1)}
             </div>
           )}

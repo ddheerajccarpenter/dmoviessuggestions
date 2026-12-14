@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Users } from "lucide-react";
+import { faUsers } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 interface CastMember {
   id: number;
@@ -19,7 +20,7 @@ export function TopCast({ credits }: TopCastProps) {
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-accent" />
+          <FaIcon icon={faUsers} className="h-4 w-4 text-accent" />
           <h2 className="text-lg sm:text-xl font-bold text-default tracking-tight">
             Top Cast
           </h2>

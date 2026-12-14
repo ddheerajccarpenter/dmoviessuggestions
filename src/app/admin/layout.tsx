@@ -1,9 +1,10 @@
 import { getProfile } from "@/lib/actions";
 import { redirect } from "next/navigation";
-import { ShieldAlert } from "lucide-react";
+import { faShieldHalved } from "@fortawesome/free-solid-svg-icons";
 import { AdminNavLinks } from "./nav-links";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 export default function AdminLayout({
   children,
@@ -18,7 +19,7 @@ export default function AdminLayout({
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-default">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-accent text-xs font-semibold">
-                <ShieldAlert className="h-4 w-4" />
+                <FaIcon icon={faShieldHalved} className="h-3.5 w-3.5" />
                 <span>Admin Console</span>
               </div>
               <h1 className="text-2xl font-bold text-default">

@@ -1,5 +1,14 @@
 import Image from "next/image";
-import { Calendar, Clock, ExternalLink, Globe, Layers, Star, Tv } from "lucide-react";
+import {
+  faArrowUpRightFromSquare,
+  faCalendar,
+  faClock,
+  faGlobe,
+  faLayerGroup,
+  faStar,
+  faTv,
+} from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { backdropUrl, posterUrl } from "@/lib/image";
 import type { MediaItem } from "@/types/movie";
 import type { WatchOffers } from "@/lib/tmdb";
@@ -233,7 +242,7 @@ export function MediaDetailView({
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm font-medium text-white/85">
                 {media.voteAverage != null && media.voteAverage > 0 && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 ring-1 ring-white/15">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    <FaIcon icon={faStar} className="h-3.5 w-3.5 text-amber-400" />
                     <span className="font-bold text-white">
                       {media.voteAverage.toFixed(1)}
                     </span>
@@ -246,27 +255,27 @@ export function MediaDetailView({
                 )}
                 {media.year && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-white/70" />
+                    <FaIcon icon={faCalendar} className="h-3.5 w-3.5 text-white/70" />
                     {media.year}
                   </span>
                 )}
                 {media.mediaType === "tv" && media.seasons ? (
                   <span className="inline-flex items-center gap-1.5">
-                    <Layers className="h-3.5 w-3.5 text-white/70" />
+                    <FaIcon icon={faLayerGroup} className="h-3.5 w-3.5 text-white/70" />
                     {media.seasons} {media.seasons === 1 ? "Season" : "Seasons"}
                     {media.episodes ? ` · ${media.episodes} eps` : ""}
                   </span>
                 ) : (
                   formattedRuntime && (
                     <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-white/70" />
+                      <FaIcon icon={faClock} className="h-3.5 w-3.5 text-white/70" />
                       {formattedRuntime}
                     </span>
                   )
                 )}
                 {languageLabel && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Globe className="h-3.5 w-3.5 text-white/70" />
+                    <FaIcon icon={faGlobe} className="h-3.5 w-3.5 text-white/70" />
                     {languageLabel}
                   </span>
                 )}
@@ -338,7 +347,7 @@ export function MediaDetailView({
             <div className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Tv className="h-4 w-4 text-accent" />
+                  <FaIcon icon={faTv} className="h-4 w-4 text-accent" />
                   <h3 className="text-sm font-bold text-default">
                     Where to Watch
                   </h3>
@@ -384,7 +393,7 @@ export function MediaDetailView({
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
                     >
                       View all watch options
-                      <ExternalLink className="h-3 w-3" />
+                      <FaIcon icon={faArrowUpRightFromSquare} className="h-3 w-3" />
                     </a>
                   )}
                 </div>

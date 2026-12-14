@@ -3,7 +3,8 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Film, Loader2, ShieldCheck } from "lucide-react";
+import { faFilm, faShieldHalved, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import {
   createSupabaseBrowserClient,
   hasPublicSupabaseConfig,
@@ -98,7 +99,7 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
   return (
     <div className="w-full space-y-6 text-center py-2">
       <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-subtle border border-default">
-        <Film className="h-6 w-6 text-accent" />
+        <FaIcon icon={faFilm} className="h-5 w-5 text-accent" />
       </div>
 
       <div className="space-y-1.5">
@@ -128,7 +129,7 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
         className="w-full justify-center bg-accent text-[color:var(--accent-contrast)]"
         icon={
           loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <FaIcon icon={faSpinner} spin className="h-4 w-4" />
           ) : (
             <GoogleGlyph />
           )
@@ -139,7 +140,7 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
       </GlassButton>
 
       <div className="flex items-center justify-center gap-1.5 text-xs text-muted">
-        <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+        <FaIcon icon={faShieldHalved} className="h-3.5 w-3.5 text-emerald-500" />
         <span>Secured by Supabase Auth &amp; Google OAuth</span>
       </div>
 

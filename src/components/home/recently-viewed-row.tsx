@@ -4,7 +4,8 @@ import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import Link from "next/link";
 import Image from "next/image";
 import { posterUrl } from "@/lib/image";
-import { Star, X, Trash2 } from "lucide-react";
+import { faStar, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { GlassButton } from "@/components/liquid-glass";
@@ -43,7 +44,7 @@ export function RecentlyViewedRow() {
             size="sm"
             material={showClearConfirm ? "tinted" : "clear"}
             onClick={handleClearAll}
-            icon={<Trash2 className="h-3.5 w-3.5" />}
+            icon={<FaIcon icon={faTrash} className="h-3.5 w-3.5" />}
             iconPosition="start"
             className={showClearConfirm ? "bg-red-500/80 text-white" : ""}
           >
@@ -82,7 +83,7 @@ export function RecentlyViewedRow() {
                     "hover:bg-red-500 focus:opacity-100"
                   )}
                 >
-                  <X className="h-3 w-3" strokeWidth={2.5} />
+                  <FaIcon icon={faXmark} className="h-3 w-3" />
                 </button>
 
                 <Link href={href} className="block focus-ring">
@@ -110,7 +111,7 @@ export function RecentlyViewedRow() {
                     {/* Rating */}
                     {item.voteAverage != null && item.voteAverage > 0 && (
                       <div className="absolute top-2 right-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/75 text-white text-xs font-semibold backdrop-blur-sm">
-                        <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+                        <FaIcon icon={faStar} className="h-2.5 w-2.5 text-amber-400" />
                         {item.voteAverage.toFixed(1)}
                       </div>
                     )}

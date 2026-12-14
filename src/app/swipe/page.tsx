@@ -10,7 +10,13 @@ import {
   useTransform,
   AnimatePresence,
 } from "framer-motion";
-import { X, Sparkles, Info, Heart, ArrowRight } from "lucide-react";
+import {
+  faArrowRight,
+  faCircleInfo,
+  faHeart,
+  faWandMagicSparkles,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import { getSwipeCandidates, saveSwipe } from "@/lib/actions";
 import { posterUrl } from "@/lib/image";
 import { useSwipeCache } from "@/hooks/use-swipe-cache";
@@ -20,6 +26,7 @@ import {
   GlassCard,
 } from "@/components/liquid-glass";
 import { toast } from "@/components/liquid-glass/glass-toast";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 
 function mediaKey(item: { id: number; mediaType?: string }) {
@@ -93,33 +100,52 @@ export default function SwipePage() {
     [saveDeck, userId]
   );
 
-  const handleSwipeAction = (item: any, direction: "like" | "dislike") => {
-    const key = mediaKey(item);
-    sessionSwipedRef.current.add(key);
-    setSwipeCount((prev) => prev + 1);
+  const handleSwipeAction = useCallback(
+    (item: any, direction: "like" | "dislike") => {
+      const key = mediaKey(item);
+      sessionSwipedRef.current.add(key);
+      setSwipeCount((prev) => prev + 1);
 
-    setDeck((prev) => {
-      const nextDeck = prev.filter((card) => mediaKey(card) !== key);
-      saveDeck(nextDeck, userId);
+      setDeck((prev) => {
+        const nextDeck = prev.filter((card) => mediaKey(card) !== key);
+        saveDeck(nextDeck, userId);
 
-      if (nextDeck.length < 5) {
-        void loadMoreCandidates(nextDeck);
+        if (nextDeck.length < 5) {
+          void loadMoreCandidates(nextDeck);
+        }
+        return nextDeck;
+      });
+
+      void saveSwipe(
+        item.id,
+        item.mediaType || "movie",
+        item.title,
+        item.posterPath,
+        item.genreIds || [],
+        direction
+      ).catch((err) => {
+        console.error(err);
+        toast.error("Failed to save swipe");
+      });
+    },
+    [loadMoreCandidates, saveDeck, userId]
+  );
+
+  useEffect(() => {
+    const active = deck[0];
+    if (!active || !isSignedIn) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleSwipeAction(active, "dislike");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleSwipeAction(active, "like");
       }
-      return nextDeck;
-    });
-
-    void saveSwipe(
-      item.id,
-      item.mediaType || "movie",
-      item.title,
-      item.posterPath,
-      item.genreIds || [],
-      direction
-    ).catch((err) => {
-      console.error(err);
-      toast.error("Failed to save swipe");
-    });
-  };
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [deck, isSignedIn, handleSwipeAction]);
 
   if (!isLoaded || loading) {
     return (
@@ -147,7 +173,7 @@ export default function SwipePage() {
           className="p-8 rounded-3xl max-w-sm w-full space-y-6 flex flex-col items-center"
         >
           <div className="grid h-16 w-16 place-items-center rounded-2xl bg-accent-soft text-accent">
-            <Sparkles className="h-8 w-8 fill-current" />
+            <FaIcon icon={faWandMagicSparkles} className="h-7 w-7" />
           </div>
           <div className="space-y-2">
             <h2 className="text-2xl font-bold text-default">
@@ -162,7 +188,7 @@ export default function SwipePage() {
             asChild
             material="tinted"
             className="bg-accent text-accent-contrast"
-            icon={<ArrowRight className="h-4 w-4" />}
+            icon={<FaIcon icon={faArrowRight} className="h-3.5 w-3.5" />}
           >
             <Link href="/sign-in?redirectTo=%2Fswipe">Sign In to Continue</Link>
           </GlassButton>
@@ -172,6 +198,8 @@ export default function SwipePage() {
   }
 
   const activeCard = deck[0];
+  const nextCard = deck[1];
+  const nextPoster = nextCard ? posterUrl(nextCard.posterPath, "md") : null;
 
   return (
     <div className="relative mx-auto max-w-md px-4 py-4 sm:py-6 flex flex-col min-h-[calc(100dvh-11rem)] justify-between">
@@ -180,11 +208,22 @@ export default function SwipePage() {
         <span className="font-semibold uppercase tracking-wider text-[11px]">
           Swipe Discovery
         </span>
-        <span>{swipeCount} swiped this session</span>
+        <span>{swipeCount} swiped · ← / → keys</span>
       </div>
 
       {/* Card Stack container */}
       <div className="relative flex-1 flex items-center justify-center min-h-[410px] sm:min-h-[500px]">
+        {nextCard && (
+          <div
+            aria-hidden
+            className="absolute w-full max-w-[330px] sm:max-w-[360px] h-[410px] sm:h-[500px] overflow-hidden rounded-3xl border border-default bg-surface scale-[0.94] translate-y-3 opacity-60 pointer-events-none"
+          >
+            {nextPoster && (
+              <Image src={nextPoster} alt="" fill className="object-cover" />
+            )}
+            <div className="absolute inset-0 bg-black/45" />
+          </div>
+        )}
         <AnimatePresence>
           {activeCard ? (
             <SwipeCard
@@ -198,7 +237,7 @@ export default function SwipePage() {
               className="text-center p-8 rounded-3xl space-y-4 max-w-[340px] w-full"
             >
               <div className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent mx-auto">
-                <Sparkles className="h-6 w-6 fill-current" />
+                <FaIcon icon={faWandMagicSparkles} className="h-5 w-5" />
               </div>
               <div className="space-y-1.5">
                 <h3 className="text-lg font-semibold text-default">
@@ -233,7 +272,7 @@ export default function SwipePage() {
             className="h-14 w-14 px-0 rounded-full text-red-500"
             aria-label="Dislike"
           >
-            <X className="h-6 w-6" strokeWidth={2.2} />
+            <FaIcon icon={faXmark} className="h-5 w-5" />
           </GlassButton>
 
           <GlassButton
@@ -244,7 +283,7 @@ export default function SwipePage() {
             className="h-14 w-14 px-0 rounded-full bg-accent text-accent-contrast"
             aria-label="Like"
           >
-            <Heart className="h-6 w-6 fill-current" />
+            <FaIcon icon={faHeart} className="h-5 w-5" />
           </GlassButton>
         </div>
       )}
@@ -351,7 +390,7 @@ function SwipeCard({
           }
           className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline w-fit pt-1"
         >
-          <Info className="h-3.5 w-3.5" />
+          <FaIcon icon={faCircleInfo} className="h-3.5 w-3.5" />
           View Details
         </Link>
       </div>

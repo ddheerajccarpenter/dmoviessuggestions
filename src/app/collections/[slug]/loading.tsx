@@ -1,6 +1,6 @@
 export default function CollectionDetailLoading() {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
       <div className="space-y-3 pb-6 border-b border-border">
         <div className="skeleton h-3 w-32" />
         <div className="skeleton h-10 w-72" />

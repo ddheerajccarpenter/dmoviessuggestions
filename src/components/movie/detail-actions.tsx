@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Play, Share2 } from "lucide-react";
+import { faArrowLeft, faPlay, faShareNodes } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { GlassButton } from "@/components/liquid-glass";
 import { toast } from "@/components/liquid-glass/glass-toast";
 
@@ -22,7 +23,7 @@ export function DetailBackButton() {
       size="sm"
       material="clear"
       onClick={handleBack}
-      icon={<ArrowLeft className="h-3.5 w-3.5" />}
+      icon={<FaIcon icon={faArrowLeft} className="h-3.5 w-3.5" />}
       iconPosition="start"
       className="bg-black/45 text-white border-white/15 hover:bg-black/60 backdrop-blur-md"
     >
@@ -73,7 +74,7 @@ export function DetailActionButtons({
           type="button"
           material="tinted"
           onClick={handleJumpTrailer}
-          icon={<Play className="h-4 w-4 fill-current" />}
+          icon={<FaIcon icon={faPlay} className="h-3.5 w-3.5" />}
           iconPosition="start"
           className="bg-white text-neutral-950 font-semibold shadow-sm"
         >
@@ -85,7 +86,7 @@ export function DetailActionButtons({
         material="clear"
         onClick={handleShare}
         aria-label={`Share ${title}`}
-        icon={<Share2 className="h-4 w-4" />}
+        icon={<FaIcon icon={faShareNodes} className="h-3.5 w-3.5" />}
         iconPosition="start"
         className="bg-white/12 text-white border-white/20 hover:bg-white/20"
       >

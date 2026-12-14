@@ -1,4 +1,5 @@
-import { Film } from "lucide-react";
+import { faFilm } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { GlassCard } from "@/components/liquid-glass";
 
 interface MediaTrailerProps {
@@ -13,7 +14,7 @@ export function MediaTrailer({ trailer, title }: MediaTrailerProps) {
     <section id="trailer-section" className="space-y-4 scroll-mt-24">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Film className="h-4 w-4 text-accent" />
+          <FaIcon icon={faFilm} className="h-4 w-4 text-accent" />
           <h2 className="text-lg sm:text-xl font-bold text-default tracking-tight">
             Official Trailer
           </h2>

@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { getCollectionBySlug } from "@/lib/actions";
 import { MovieCard } from "@/components/home/movie-card";
-import { Compass } from "lucide-react";
-import { GlassBadge, GlassCard } from "@/components/liquid-glass";
+import { faArrowLeft, faCompass } from "@fortawesome/free-solid-svg-icons";
+import { GlassBadge, GlassButton, GlassCard } from "@/components/liquid-glass";
+import { FaIcon } from "@/components/ui/fa-icon";
 import type { MediaItem } from "@/types/movie";
 
 export default async function CollectionDetailPage({
@@ -42,9 +44,20 @@ async function CollectionLoader({ slug }: { slug: string }) {
 
   return (
     <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8 fade-in-up">
+      <GlassButton
+        asChild
+        size="sm"
+        material="clear"
+        icon={<FaIcon icon={faArrowLeft} className="h-3 w-3" />}
+        iconPosition="start"
+        className="w-fit"
+      >
+        <Link href="/collections">All Collections</Link>
+      </GlassButton>
+
       <GlassCard material="clear" className="p-6 sm:p-8 rounded-3xl space-y-3">
         <div className="flex items-center gap-2 text-accent text-xs font-semibold">
-          <Compass className="h-3.5 w-3.5" />
+          <FaIcon icon={faCompass} className="h-3.5 w-3.5" />
           <GlassBadge className="bg-amber-500 text-black text-[10px] px-2.5 py-0.5 rounded-full">
             Curated Collection
           </GlassBadge>

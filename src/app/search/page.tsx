@@ -9,12 +9,25 @@ import {
   getSimilarSeries,
   mapGenresForMediaType,
 } from "@/lib/tmdb";
+import Link from "next/link";
 import { MovieCard } from "@/components/home/movie-card";
 import { SearchInput } from "./search-input";
-import { Sparkles, Search as SearchIcon } from "lucide-react";
+import {
+  faCompass,
+  faMagnifyingGlass,
+  faWandMagicSparkles,
+} from "@fortawesome/free-solid-svg-icons";
 import type { MediaItem } from "@/types/movie";
 import { logPlatformEvent } from "@/lib/actions";
-import { GlassCard } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { FaIcon } from "@/components/ui/fa-icon";
+
+const EXAMPLE_QUERIES = [
+  "Movies like Inception",
+  "Sci-fi thriller under 2 hours",
+  "Emotional Korean drama series",
+  "Feel-good comedy for date night",
+];
 
 const GENRE_MAP: Record<string, number> = {
   Action: 28,
@@ -72,7 +85,12 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-default sm:text-3xl">Search</h1>
+        <div>
+          <h1 className="text-2xl font-bold text-default sm:text-3xl">Search</h1>
+          <p className="text-sm text-muted mt-1">
+            Find titles directly or describe the mood, twist, or length you want.
+          </p>
+        </div>
         <Suspense
           fallback={
             <div className="h-12 w-full max-w-2xl bg-surface border border-default rounded-full" />
@@ -80,6 +98,17 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
         >
           <SearchInputLoader searchParams={searchParams} />
         </Suspense>
+        <div className="flex flex-wrap items-center gap-2">
+          {EXAMPLE_QUERIES.map((sample) => (
+            <Link
+              key={sample}
+              href={`/search?q=${encodeURIComponent(sample)}`}
+              className="rounded-full border border-default bg-subtle/60 hover:bg-accent-soft hover:border-accent/40 hover:text-accent px-3 py-1 text-xs font-medium text-muted transition-colors"
+            >
+              {sample}
+            </Link>
+          ))}
+        </div>
       </div>
 
       <Suspense fallback={<SearchGridSkeleton />}>
@@ -240,27 +269,36 @@ async function SearchResultsLoader({
         className="flex flex-col items-center justify-center py-16 px-6 text-center space-y-5 rounded-3xl max-w-xl mx-auto"
       >
         <div className="grid h-14 w-14 place-items-center rounded-2xl bg-subtle">
-          <SearchIcon className="h-6 w-6 text-muted" />
+          <FaIcon icon={faMagnifyingGlass} className="h-5 w-5 text-muted" />
         </div>
         <div className="space-y-2 max-w-sm">
           <h3 className="text-lg font-semibold text-default">
             No results found
           </h3>
           <p className="text-sm text-muted">
-            Try different keywords or simpler terms.
+            Try one of these natural queries or browse by mood in Discover.
           </p>
         </div>
-        <div className="text-sm text-muted max-w-md pt-2">
-          <p className="font-medium text-soft mb-3">
-            Try natural queries like:
-          </p>
-          <ul className="space-y-1.5 text-muted">
-            <li>&ldquo;Movies like Inception&rdquo;</li>
-            <li>&ldquo;Sci-fi thriller under 2 hours&rdquo;</li>
-            <li>&ldquo;Emotional Korean drama series&rdquo;</li>
-            <li>&ldquo;Feel-good comedy for date night&rdquo;</li>
-          </ul>
+        <div className="flex flex-wrap justify-center gap-2 max-w-md pt-1">
+          {EXAMPLE_QUERIES.map((sample) => (
+            <Link
+              key={sample}
+              href={`/search?q=${encodeURIComponent(sample)}`}
+              className="rounded-full border border-default bg-subtle hover:border-accent/50 hover:text-accent px-3.5 py-1.5 text-xs font-medium text-soft transition-colors"
+            >
+              {sample}
+            </Link>
+          ))}
         </div>
+        <GlassButton
+          asChild
+          size="sm"
+          material="clear"
+          icon={<FaIcon icon={faCompass} className="h-3.5 w-3.5" />}
+          iconPosition="start"
+        >
+          <Link href="/discover">Browse Discover</Link>
+        </GlassButton>
       </GlassCard>
     );
   }
@@ -272,7 +310,7 @@ async function SearchResultsLoader({
           material="clear"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-accent w-fit"
         >
-          <Sparkles className="h-4 w-4 shrink-0" />
+          <FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5 shrink-0" />
           <span>{aiExplanation}</span>
         </GlassCard>
       )}

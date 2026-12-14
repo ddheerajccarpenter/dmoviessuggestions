@@ -1,6 +1,6 @@
 export default function SearchLoading() {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
       <div className="space-y-4">
         <div className="skeleton h-8 w-36" />
         <div className="skeleton h-12 w-full max-w-xl border border-border rounded-xl" />

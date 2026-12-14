@@ -4,13 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createRoom, joinRoom } from "@/lib/rooms-actions";
 import {
-  Users2,
-  ArrowRight,
-  Sparkles,
-  ShieldAlert,
-  History,
-  Plus,
-} from "lucide-react";
+  faArrowRight,
+  faClockRotateLeft,
+  faPlus,
+  faShieldHalved,
+  faUsers,
+  faWandMagicSparkles,
+} from "@fortawesome/free-solid-svg-icons";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -23,6 +23,7 @@ import {
 } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { toast } from "@/components/liquid-glass/glass-toast";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 
 interface PastRoom {
@@ -79,7 +80,7 @@ export function RoomsPortalClient({
         >
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center text-accent">
-              <Plus className="h-5 w-5" />
+              <FaIcon icon={faPlus} className="h-4 w-4" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-default">Create a Room</h2>
@@ -130,7 +131,7 @@ export function RoomsPortalClient({
                   isPrivate && "text-accent font-bold"
                 )}
               >
-                <ShieldAlert className="h-3.5 w-3.5" />
+                <FaIcon icon={faShieldHalved} className="h-3.5 w-3.5" />
                 Private Room
               </GlassButtonGroupItem>
               <GlassButtonGroupItem
@@ -140,7 +141,7 @@ export function RoomsPortalClient({
                   !isPrivate && "text-accent font-bold"
                 )}
               >
-                <Users2 className="h-3.5 w-3.5" />
+                <FaIcon icon={faUsers} className="h-3.5 w-3.5" />
                 Public Room
               </GlassButtonGroupItem>
             </GlassButtonGroup>
@@ -179,7 +180,7 @@ export function RoomsPortalClient({
         >
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center text-accent">
-              <Users2 className="h-5 w-5" />
+              <FaIcon icon={faUsers} className="h-4 w-4" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-default">Join with Code</h2>
@@ -248,7 +249,7 @@ export function RoomsPortalClient({
       {/* History Sidebar column */}
       <div className="lg:col-span-5 space-y-4">
         <div className="flex items-center gap-2 px-1">
-          <History className="h-4 w-4 text-muted" />
+          <FaIcon icon={faClockRotateLeft} className="h-3.5 w-3.5 text-muted" />
           <h2 className="text-sm font-bold uppercase tracking-wider text-muted">
             Room History ({pastRooms.length})
           </h2>
@@ -259,7 +260,7 @@ export function RoomsPortalClient({
             material="clear"
             className="p-8 rounded-3xl text-center space-y-3"
           >
-            <Sparkles className="h-8 w-8 text-faint mx-auto animate-pulse" />
+            <FaIcon icon={faWandMagicSparkles} className="h-7 w-7 text-faint mx-auto animate-pulse" />
             <div>
               <p className="text-sm font-semibold text-soft">
                 No movie nights yet
@@ -308,7 +309,7 @@ export function RoomsPortalClient({
                     </Link>
                   ) : (
                     <div className="w-12 h-18 rounded-lg bg-subtle border border-default flex-shrink-0 flex items-center justify-center text-faint">
-                      <Sparkles className="h-4 w-4" />
+                      <FaIcon icon={faWandMagicSparkles} className="h-4 w-4" />
                     </div>
                   )}
 
@@ -345,7 +346,7 @@ export function RoomsPortalClient({
                     aria-label={`Open ${room.name}`}
                   >
                     <Link href={`/rooms/${room.id}`}>
-                      <ArrowRight className="h-4 w-4" />
+                      <FaIcon icon={faArrowRight} className="h-3.5 w-3.5" />
                     </Link>
                   </GlassButton>
                 </GlassCard>

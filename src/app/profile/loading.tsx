@@ -1,6 +1,6 @@
 export default function ProfileLoading() {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8">
       <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-border">
         <div className="skeleton w-20 h-20 border border-border rounded-xl" />
         <div className="text-center sm:text-left space-y-2">

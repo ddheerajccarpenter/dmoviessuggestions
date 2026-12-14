@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Play, Star } from "lucide-react";
+import { faPlay, faStar } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import type { HeroSlide } from "@/types/movie";
 import { backdropUrl } from "@/lib/image";
 import { WatchlistButton } from "@/components/movie/watchlist-button";
@@ -124,8 +125,8 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                 {/* Metadata */}
                 <div className="flex items-center gap-3.5 text-sm font-medium text-white/80">
                   {current.voteAverage != null && (
-                    <span className="flex items-center gap-1 text-amber-300">
-                      <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    <span className="flex items-center gap-1.5 text-amber-300">
+                      <FaIcon icon={faStar} className="h-3.5 w-3.5 text-amber-400" />
                       {current.voteAverage.toFixed(1)}
                     </span>
                   )}
@@ -148,7 +149,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                     asChild
                     material="tinted"
                     className="bg-white text-black"
-                    icon={<Play className="h-4 w-4 fill-current" />}
+                    icon={<FaIcon icon={faPlay} className="h-3.5 w-3.5" />}
                     iconPosition="start"
                   >
                     <Link href={detailHref}>View Details</Link>

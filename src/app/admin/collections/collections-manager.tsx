@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Plus, Trash2, ArrowRight } from "lucide-react";
+import { faArrowRight, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import {
   createCollection,
   deleteCollection,
@@ -263,7 +264,7 @@ export function CollectionsManager({
                   size="sm"
                   material="tinted"
                   className="w-full bg-accent text-accent-contrast justify-center"
-                  icon={<Plus className="h-3.5 w-3.5" />}
+                  icon={<FaIcon icon={faPlus} className="h-3.5 w-3.5" />}
                   pendingLabel="Creating"
                   successLabel="Created"
                   resetAfter={1200}
@@ -299,7 +300,7 @@ export function CollectionsManager({
                   size="sm"
                   material="clear"
                   onClick={() => handleDeleteCollection(activeCol.id)}
-                  icon={<Trash2 className="h-3.5 w-3.5 text-red-500" />}
+                  icon={<FaIcon icon={faTrash} className="h-3.5 w-3.5 text-red-500" />}
                   iconPosition="start"
                 >
                   Delete Collection
@@ -386,7 +387,7 @@ export function CollectionsManager({
                       size="sm"
                       material="tinted"
                       className="bg-accent text-accent-contrast"
-                      icon={<ArrowRight className="h-3.5 w-3.5" />}
+                      icon={<FaIcon icon={faArrowRight} className="h-3.5 w-3.5" />}
                       pendingLabel="Adding"
                       successLabel="Added"
                       resetAfter={1000}
@@ -444,7 +445,7 @@ export function CollectionsManager({
                             size="sm"
                             material="clear"
                             onClick={() => handleRemoveItem(item.id)}
-                            icon={<Trash2 className="h-3 w-3" />}
+                            icon={<FaIcon icon={faTrash} className="h-3 w-3" />}
                             iconPosition="start"
                             className="w-full"
                           >

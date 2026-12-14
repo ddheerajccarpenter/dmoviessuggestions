@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Compass, Users2 } from "lucide-react";
+import { faCompass, faTableCellsLarge, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { GlassTabs } from "@/components/liquid-glass";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 type AdminRoute = "/admin" | "/admin/collections" | "/admin/users";
 
@@ -26,17 +27,17 @@ export function AdminNavLinks() {
         {
           value: "/admin",
           label: "Dashboard",
-          icon: <LayoutDashboard className="h-3.5 w-3.5" />,
+          icon: <FaIcon icon={faTableCellsLarge} className="h-3.5 w-3.5" />,
         },
         {
           value: "/admin/collections",
           label: "Collections",
-          icon: <Compass className="h-3.5 w-3.5" />,
+          icon: <FaIcon icon={faCompass} className="h-3.5 w-3.5" />,
         },
         {
           value: "/admin/users",
           label: "Users",
-          icon: <Users2 className="h-3.5 w-3.5" />,
+          icon: <FaIcon icon={faUsers} className="h-3.5 w-3.5" />,
         },
       ]}
     />

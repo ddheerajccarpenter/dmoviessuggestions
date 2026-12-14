@@ -3,7 +3,8 @@
 import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Trash2, Plus, Film, Star } from "lucide-react";
+import { faFilm, faPlus, faStar, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { FaIcon } from "@/components/ui/fa-icon";
 import {
   createWatchlist,
   deleteWatchlist,
@@ -143,6 +144,28 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
           </p>
         </div>
 
+        {/* Mobile Quick Playlist Switcher */}
+        <div className="flex lg:hidden items-center gap-2 overflow-x-auto scrollbar-none pb-1">
+          {watchlists.map((wl) => (
+            <GlassButton
+              key={wl.id}
+              type="button"
+              size="sm"
+              material={wl.id === activeTabId ? "tinted" : "clear"}
+              onClick={() => setActiveTabId(wl.id)}
+              className={cn(
+                "shrink-0 rounded-full px-3.5",
+                wl.id === activeTabId && "bg-accent text-accent-contrast"
+              )}
+            >
+              <span>{wl.name}</span>
+              <span className="ml-1.5 text-[11px] opacity-75">
+                {wl.watchlist_items?.length || 0}
+              </span>
+            </GlassButton>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Sidebar */}
         <div className="space-y-6 lg:col-span-1">
@@ -200,7 +223,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                   size="sm"
                   material="tinted"
                   className="bg-accent text-accent-contrast shrink-0"
-                  icon={<Plus className="h-3.5 w-3.5" />}
+                  icon={<FaIcon icon={faPlus} className="h-3.5 w-3.5" />}
                   pendingLabel=""
                   successLabel=""
                   resetAfter={900}
@@ -235,7 +258,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                     size="sm"
                     material="clear"
                     onClick={() => handleDeleteList(activeWatchlist.id)}
-                    icon={<Trash2 className="h-3.5 w-3.5 text-red-500" />}
+                    icon={<FaIcon icon={faTrash} className="h-3.5 w-3.5 text-red-500" />}
                     iconPosition="start"
                   >
                     Delete
@@ -282,7 +305,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                             <div className="flex items-center gap-2 text-xs text-muted">
                               {item.vote_average != null && (
                                 <span className="flex items-center gap-0.5">
-                                  <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+                                  <FaIcon icon={faStar} className="h-2.5 w-2.5 text-amber-400" />
                                   {Number(item.vote_average).toFixed(1)}
                                 </span>
                               )}
@@ -298,7 +321,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                             onClick={() =>
                               handleRemoveItem(activeWatchlist.id, item)
                             }
-                            icon={<Trash2 className="h-3 w-3" />}
+                            icon={<FaIcon icon={faTrash} className="h-3 w-3" />}
                             iconPosition="start"
                             className="w-full"
                           >
@@ -315,7 +338,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                   className="flex flex-col items-center justify-center py-16 px-6 rounded-3xl text-center space-y-5"
                 >
                   <div className="grid h-14 w-14 place-items-center rounded-2xl bg-subtle">
-                    <Film className="h-6 w-6 text-muted" />
+                    <FaIcon icon={faFilm} className="h-5 w-5 text-muted" />
                   </div>
                   <div className="space-y-2 max-w-sm">
                     <h3 className="text-lg font-semibold text-default">

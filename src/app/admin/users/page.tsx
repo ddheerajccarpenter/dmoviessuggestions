@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
-import { UserCheck as UserCheckIcon, Shield } from "lucide-react";
+import { faShieldHalved, faUserCheck } from "@fortawesome/free-solid-svg-icons";
 import { UserCheck } from "./user-check";
 import { GlassCard } from "@/components/liquid-glass";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 async function getUsers() {
   try {
@@ -47,7 +48,7 @@ async function UsersLoader() {
           </p>
         </div>
         <div className="flex items-center gap-1.5 text-xs text-muted font-medium bg-subtle px-3 py-1.5 rounded-full border border-default">
-          <UserCheckIcon className="h-3.5 w-3.5 text-accent" />
+          <FaIcon icon={faUserCheck} className="h-3.5 w-3.5 text-accent" />
           <span>{users.length} Users</span>
         </div>
       </div>
@@ -101,7 +102,7 @@ async function UsersLoader() {
                           : "bg-subtle text-muted border border-default"
                       }`}
                     >
-                      {u.role === "admin" && <Shield className="h-2.5 w-2.5" />}
+                      {u.role === "admin" && <FaIcon icon={faShieldHalved} className="h-2.5 w-2.5" />}
                       {u.role || "user"}
                     </span>
                   </td>

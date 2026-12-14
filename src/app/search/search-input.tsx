@@ -2,10 +2,16 @@
 
 import { useState, useTransition, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Sparkles, X, Clock } from "lucide-react";
+import {
+  faClock,
+  faMagnifyingGlass,
+  faWandMagicSparkles,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import { useRecentSearches } from "@/hooks/use-recent-searches";
 import { GlassActionButton, GlassCard } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { FaIcon } from "@/components/ui/fa-icon";
 
 export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
   const router = useRouter();
@@ -61,7 +67,7 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
         <GlassInput
           size="lg"
           type="text"
-          start={<Search className="h-4 w-4 opacity-60" />}
+          start={<FaIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5 opacity-60" />}
           placeholder="Search by title, actor, genre, or mood..."
           value={value}
           onValueChange={(next) => {
@@ -83,7 +89,7 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
           pendingLabel="Finding"
           successLabel="Found"
           resetAfter={900}
-          icon={<Sparkles className="h-3.5 w-3.5" />}
+          icon={<FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5" />}
           disabled={isPending}
           onAction={() => handleSearch(value)}
         >
@@ -113,7 +119,7 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
                 }}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Clock className="h-3.5 w-3.5 text-muted shrink-0" />
+                  <FaIcon icon={faClock} className="h-3.5 w-3.5 text-muted shrink-0" />
                   <span className="text-sm text-default truncate">{s}</span>
                 </div>
                 <button
@@ -125,7 +131,7 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
                   className="p-1 text-muted hover:text-default rounded-md hover:bg-surface transition-colors"
                   aria-label={`Remove ${s}`}
                 >
-                  <X className="h-3 w-3" />
+                  <FaIcon icon={faXmark} className="h-3 w-3" />
                 </button>
               </div>
             ))}

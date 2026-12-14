@@ -5,14 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Sparkles,
-  ChevronRight,
-  ChevronLeft,
-  Star,
-  Calendar,
-  RotateCcw,
-  Check,
-} from "lucide-react";
+  faCalendar,
+  faCheck,
+  faChevronLeft,
+  faChevronRight,
+  faRotateLeft,
+  faStar,
+  faWandMagicSparkles,
+} from "@fortawesome/free-solid-svg-icons";
 import { getWatchTonightRecommendations } from "@/lib/actions";
 import { posterUrl } from "@/lib/image";
 import { WatchlistButton } from "@/components/movie/watchlist-button";
@@ -22,6 +22,7 @@ import {
   GlassCard,
 } from "@/components/liquid-glass";
 import { toast } from "@/components/liquid-glass/glass-toast";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -132,7 +133,7 @@ export default function WatchTonightPage() {
             transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
             className="text-accent"
           >
-            <Sparkles className="h-10 w-10 fill-current" />
+            <FaIcon icon={faWandMagicSparkles} className="h-9 w-9" />
           </motion.div>
           <div className="space-y-2">
             <h2 className="text-xl font-bold text-default">
@@ -166,7 +167,7 @@ export default function WatchTonightPage() {
             onClick={resetForm}
             size="sm"
             material="clear"
-            icon={<RotateCcw className="h-3.5 w-3.5" />}
+            icon={<FaIcon icon={faRotateLeft} className="h-3.5 w-3.5" />}
             iconPosition="start"
           >
             Try Again
@@ -204,7 +205,7 @@ export default function WatchTonightPage() {
                 <div className="flex flex-wrap items-center gap-3 text-xs text-muted font-medium">
                   {topMatch.voteAverage != null && (
                     <span className="flex items-center gap-1">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      <FaIcon icon={faStar} className="h-3.5 w-3.5 text-amber-400" />
                       <span className="text-default font-semibold">
                         {topMatch.voteAverage.toFixed(1)}
                       </span>
@@ -212,7 +213,7 @@ export default function WatchTonightPage() {
                   )}
                   {topMatch.year && (
                     <span className="flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5" />
+                      <FaIcon icon={faCalendar} className="h-3.5 w-3.5" />
                       {topMatch.year}
                     </span>
                   )}
@@ -222,7 +223,7 @@ export default function WatchTonightPage() {
               {/* AI reasoning */}
               <div className="p-4 rounded-2xl bg-accent-soft border border-accent/20 space-y-1.5">
                 <h4 className="text-xs font-semibold text-accent flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 fill-current" /> Why we
+                  <FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5" /> Why we
                   picked this for you
                 </h4>
                 <p className="text-sm leading-relaxed text-soft italic">
@@ -348,6 +349,20 @@ export default function WatchTonightPage() {
         </div>
       </div>
 
+      {/* Chosen Answers Chips */}
+      {Object.keys(answers).length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mt-4">
+          {Object.entries(answers).map(([k, v]) => (
+            <span
+              key={k}
+              className="rounded-full border border-default bg-subtle/60 px-2.5 py-0.5 text-[11px] font-medium text-soft"
+            >
+              {v === "intl" ? "International" : v}
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Main wizard prompt */}
       <div className="my-8 flex-1 flex flex-col justify-center">
         <AnimatePresence mode="wait">
@@ -379,9 +394,9 @@ export default function WatchTonightPage() {
                       onClick={() => handleNext(opt)}
                       icon={
                         isSelected ? (
-                          <Check className="h-4 w-4" />
+                          <FaIcon icon={faCheck} className="h-3.5 w-3.5" />
                         ) : (
-                          <ChevronRight className="h-4 w-4 opacity-60" />
+                          <FaIcon icon={faChevronRight} className="h-3.5 w-3.5 opacity-60" />
                         )
                       }
                       iconPosition="end"
@@ -407,12 +422,24 @@ export default function WatchTonightPage() {
           disabled={stepIndex === 0}
           size="sm"
           material="clear"
-          icon={<ChevronLeft className="h-3.5 w-3.5" />}
+          icon={<FaIcon icon={faChevronLeft} className="h-3.5 w-3.5" />}
           iconPosition="start"
           className={cn(stepIndex === 0 && "opacity-0 pointer-events-none")}
         >
           Back
         </GlassButton>
+        {stepIndex > 0 && (
+          <GlassButton
+            type="button"
+            size="sm"
+            material="clear"
+            onClick={resetForm}
+            icon={<FaIcon icon={faRotateLeft} className="h-3 w-3" />}
+            iconPosition="start"
+          >
+            Start Over
+          </GlassButton>
+        )}
       </div>
     </div>
   );

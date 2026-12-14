@@ -1,6 +1,6 @@
 export default function DiscoverLoading() {
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-14">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-14">
       <div className="space-y-2 border-b border-border pb-6">
         <div className="skeleton h-3 w-32" />
         <div className="skeleton h-14 w-60" />

@@ -7,41 +7,43 @@ import {
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
 import {
-  Bookmark,
-  Compass,
-  Flame,
-  Home,
-  Library,
-  Sparkles,
-  Users2,
-} from "lucide-react";
+  faBookmark,
+  faCompass,
+  faFire,
+  faHouse,
+  faLayerGroup,
+  faUsers,
+  faWandMagicSparkles,
+  type IconDefinition,
+} from "@fortawesome/free-solid-svg-icons";
 import { GlassCard } from "@/components/liquid-glass";
 import { GlassLens } from "@/components/liquid-glass/glass-lens";
+import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 
 const DESKTOP_ITEMS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/discover", label: "Discover", icon: Compass },
-  { href: "/watch-tonight", label: "Tonight", icon: Sparkles },
-  { href: "/swipe", label: "Swipe", icon: Flame },
-  { href: "/rooms", label: "Rooms", icon: Users2 },
-  { href: "/collections", label: "Collections", icon: Library },
-  { href: "/watchlist", label: "Watchlist", icon: Bookmark },
+  { href: "/", label: "Home", icon: faHouse },
+  { href: "/discover", label: "Discover", icon: faCompass },
+  { href: "/watch-tonight", label: "Tonight", icon: faWandMagicSparkles },
+  { href: "/swipe", label: "Swipe", icon: faFire },
+  { href: "/rooms", label: "Rooms", icon: faUsers },
+  { href: "/collections", label: "Collections", icon: faLayerGroup },
+  { href: "/watchlist", label: "Watchlist", icon: faBookmark },
 ] as const;
 
 const MOBILE_ITEMS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/discover", label: "Discover", icon: Compass },
-  { href: "/watch-tonight", label: "Tonight", icon: Sparkles },
-  { href: "/swipe", label: "Swipe", icon: Flame },
-  { href: "/rooms", label: "Rooms", icon: Users2 },
-  { href: "/watchlist", label: "Saved", icon: Bookmark },
+  { href: "/", label: "Home", icon: faHouse },
+  { href: "/discover", label: "Discover", icon: faCompass },
+  { href: "/watch-tonight", label: "Tonight", icon: faWandMagicSparkles },
+  { href: "/swipe", label: "Swipe", icon: faFire },
+  { href: "/rooms", label: "Rooms", icon: faUsers },
+  { href: "/watchlist", label: "Saved", icon: faBookmark },
 ] as const;
 
 type NavItem = {
   href: string;
   label: string;
-  icon: typeof Home;
+  icon: IconDefinition;
 };
 
 function FloatingDockTrack({
@@ -82,7 +84,6 @@ function FloatingDockTrack({
       >
         <GlassLens value={activeValue} orientation="horizontal" />
         {items.map((item) => {
-          const Icon = item.icon;
           const selected = item.href === activeValue;
           return (
             <SegmentedControlItem
@@ -107,12 +108,12 @@ function FloatingDockTrack({
                 />
               )}
               <span className="relative z-20 flex items-center justify-center">
-                <Icon
+                <FaIcon
+                  icon={item.icon}
                   className={cn(
-                    compact ? "h-[18px] w-[18px]" : "h-4 w-4",
+                    compact ? "h-[17px] w-[17px]" : "h-3.5 w-3.5",
                     selected && "text-[var(--accent)]"
                   )}
-                  strokeWidth={selected ? 2.3 : 1.9}
                 />
               </span>
               <span className="relative z-20 leading-none">{item.label}</span>
