@@ -17,7 +17,7 @@ export function TopNav() {
     pathname === "/collections" || pathname.startsWith("/collections/");
 
   return (
-    <header className="site-header sticky top-0 z-50 pointer-events-none">
+    <header data-glass-skip="" className="site-header sticky top-0 z-50 pointer-events-none">
       <div className="mx-auto max-w-page px-2 sm:px-6 lg:px-8 xl:px-12">
         <GlassCard
           material="clear"

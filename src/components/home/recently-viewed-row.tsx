@@ -9,7 +9,6 @@ import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { GlassButton } from "@/components/liquid-glass";
-import { GlassPill } from "@/components/ui/glass-pill";
 import { LiquidReveal } from "@/components/ui/liquid-reveal";
 
 export function RecentlyViewedRow() {
@@ -118,25 +117,24 @@ export function RecentlyViewedRow() {
                       aria-hidden
                       className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/25 dark:ring-white/15"
                     />
-
-                    {/* Rating */}
-                    {item.voteAverage != null && item.voteAverage > 0 && (
-                      <GlassPill
-                        smoked
-                        blur={6}
-                        className="absolute bottom-2 right-2 z-10 gap-1 tabular-nums px-2 py-0.5 text-[11px] font-semibold"
-                      >
-                        <FaIcon icon={faStar} className="size-3 text-amber-400" />
-                        {item.voteAverage.toFixed(1)}
-                      </GlassPill>
-                    )}
                   </div>
 
                   <div className="mt-2 space-y-0.5 px-0.5">
                     <h3 className="line-clamp-2 text-sm font-medium text-default leading-snug">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-muted">{item.year ?? ""}</p>
+                    <div className="flex items-center gap-2 text-xs text-muted tabular-nums">
+                      {item.year && <span>{item.year}</span>}
+                      {item.year && item.voteAverage != null && item.voteAverage > 0 && (
+                        <span aria-hidden>·</span>
+                      )}
+                      {item.voteAverage != null && item.voteAverage > 0 && (
+                        <span className="inline-flex items-center gap-1 font-medium text-default">
+                          <FaIcon icon={faStar} className="size-3 text-amber-500" />
+                          {item.voteAverage.toFixed(1)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               </div>

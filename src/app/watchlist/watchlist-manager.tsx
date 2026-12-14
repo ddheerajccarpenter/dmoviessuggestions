@@ -2,7 +2,7 @@
 
 import { useCardReturn } from "@/lib/use-card-return";
 import { countLabel, LIST_NAME_LIMIT, listNameError, resolveListId, setPageOption } from "@/lib/ui-state";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { faFilm, faPlus, faSpinner, faStar, faTrash } from "@fortawesome/free-solid-svg-icons";
@@ -34,31 +34,86 @@ interface WatchlistManagerProps {
   owner: string;
 }
 
+function listStorageKey(owner: string) {
+  return `dm:saved-list:${owner}`;
+}
+
 export function WatchlistManager({ initialWatchlists, initialListId, owner }: WatchlistManagerProps) {
   const [watchlists, setWatchlists] = useState(initialWatchlists);
   const [requested, setRequested] = useState(initialListId);
   const activeTabId = resolveListId(watchlists, requested);
-  const cardReturn = useCardReturn(`saved:${owner}:${activeTabId}`);
+  const cardReturn = useCardReturn(`saved:${owner}:${activeTabId}`, {
+    listId: activeTabId,
+    owner,
+  });
   const heading = useRef<HTMLHeadingElement>(null);
   const [removing, setRemoving] = useState(false);
   const [creating, setCreating] = useState(false);
   const [deleteName, setDeleteName] = useState("");
-  function selectList(id: string) {
-    setRequested(id);
-    setPageOption("list", id);
+  const [removeTarget, setRemoveTarget] = useState<{
+    watchlistId: string;
+    listName: string;
+    item: any;
+  } | null>(null);
+
+  function persistSelectedList(id: string) {
+    try {
+      sessionStorage.setItem(listStorageKey(owner), id);
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+    setPageOption("list", id, { dmList: id, dmListOwner: owner });
   }
 
-  useEffect(() => {
-    const restore = () => setRequested(new URLSearchParams(location.search).get("list") ?? undefined);
-    restore();
-    window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
-  }, [initialListId]);
+  function selectList(id: string) {
+    setRequested(id);
+    persistSelectedList(id);
+  }
+
+  useLayoutEffect(() => {
+    const resolveStored = () => {
+      const fromUrl = new URLSearchParams(location.search).get("list") ?? undefined;
+      if (fromUrl) {
+        setRequested(fromUrl);
+        try {
+          sessionStorage.setItem(listStorageKey(owner), fromUrl);
+        } catch {
+          // Ignore
+        }
+        return;
+      }
+      if (initialListId) {
+        setRequested(initialListId);
+        return;
+      }
+      const fromHistory =
+        history.state?.dmListOwner === owner && typeof history.state?.dmList === "string"
+          ? history.state.dmList
+          : undefined;
+      let fromSession: string | undefined;
+      try {
+        fromSession = sessionStorage.getItem(listStorageKey(owner)) ?? undefined;
+      } catch {
+        fromSession = undefined;
+      }
+      const recovered = fromHistory || fromSession;
+      if (recovered && watchlists.some((wl) => wl.id === recovered)) {
+        setRequested(recovered);
+        setPageOption("list", recovered, { dmList: recovered, dmListOwner: owner });
+      }
+    };
+
+    resolveStored();
+    window.addEventListener("popstate", resolveStored);
+    return () => window.removeEventListener("popstate", resolveStored);
+  }, [initialListId, owner, watchlists]);
+
   const [newListName, setNewListName] = useState("");
   const [deleting, startTransition] = useTransition();
   const isPending = deleting || creating || removing;
   const error = newListName && listNameError(newListName, watchlists);
   const [confirmDelete] = useState(() => createConfirm());
+  const [confirmRemoveItem] = useState(() => createConfirm());
 
   useEffect(() => {
     setWatchlists(initialWatchlists);
@@ -101,7 +156,10 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
   };
 
   const handleRemoveItem = async (watchlistId: string, item: any) => {
-    if (isPending || !window.confirm(`Remove “${item.title}” from “${activeWatchlist.name}”?`)) return;
+    if (isPending || !activeWatchlist) return;
+    setRemoveTarget({ watchlistId, listName: activeWatchlist.name, item });
+    const ok = await confirmRemoveItem();
+    if (!ok) return;
     setRemoving(true);
     const snapshot = watchlists;
     setWatchlists((prev) =>
@@ -155,6 +213,23 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
             <GlassDialogClose>Cancel</GlassDialogClose>
             <GlassDialogClose variant="destructive" value="confirm">
               Delete
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
+
+      <GlassDialog alert controller={confirmRemoveItem.controller}>
+        <GlassDialogContent>
+          <GlassDialogTitle>
+            Remove “{removeTarget?.item?.title}”?
+          </GlassDialogTitle>
+          <GlassDialogDescription>
+            This removes the title from “{removeTarget?.listName}”. Other playlists are unaffected.
+          </GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>Cancel</GlassDialogClose>
+            <GlassDialogClose variant="destructive" value="confirm">
+              Remove
             </GlassDialogClose>
           </GlassDialogFooter>
         </GlassDialogContent>

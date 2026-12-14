@@ -24,11 +24,13 @@ const SMOKED_OPTICS: GlassOptics = {
 };
 
 /**
- * Lightweight static pill/badge/well backed directly by `<GlassLayer>`.
- * Set `smoked` when overlaying bright or variable photography/posters.
+ * Static frosted pill/badge/well.
+ * Defaults to lightweight CSS glass (`surface="css"`) for high-count repeating cards (DM-53),
+ * or WebGL2 `<GlassLayer>` (`surface="glass"`) for prominent single badges/banners.
  */
 export function GlassPill({
   children,
+  surface = "css",
   material = "clear",
   smoked = false,
   tint,
@@ -41,6 +43,7 @@ export function GlassPill({
   ...rest
 }: {
   children: ReactNode;
+  surface?: "css" | "glass";
   material?: GlassMaterial;
   smoked?: boolean;
   tint?: number;
@@ -51,6 +54,7 @@ export function GlassPill({
   optics?: GlassOptics;
   className?: string;
 } & Omit<HTMLAttributes<HTMLSpanElement>, "children" | "className">) {
+  const useWebGl = surface === "glass";
   const defaultTint = smoked
     ? (tint ?? 0.72)
     : material === "clear"
@@ -60,9 +64,9 @@ export function GlassPill({
 
   return (
     <span
-      data-glass-host=""
+      data-glass-host={useWebGl ? "" : undefined}
       className={cn(
-        "relative inline-flex items-center justify-center rounded-full select-none",
+        "relative inline-flex items-center justify-center rounded-full select-none whitespace-nowrap",
         smoked
           ? "border border-white/20 bg-black/65 text-white backdrop-blur-md"
           : FALLBACK[material],
@@ -70,15 +74,17 @@ export function GlassPill({
       )}
       {...rest}
     >
-      <GlassLayer
-        material={material}
-        tint={defaultTint}
-        blur={blur}
-        live={live}
-        swell={swell}
-        pull={pull}
-        optics={resolvedOptics}
-      />
+      {useWebGl && (
+        <GlassLayer
+          material={material}
+          tint={defaultTint}
+          blur={blur}
+          live={live}
+          swell={swell}
+          pull={pull}
+          optics={resolvedOptics}
+        />
+      )}
       {children}
     </span>
   );

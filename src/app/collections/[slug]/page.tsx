@@ -4,8 +4,9 @@ import Link from "next/link";
 import { getCollectionBySlug } from "@/lib/actions";
 import { MovieCard } from "@/components/home/movie-card";
 import { faArrowLeft, faCompass } from "@fortawesome/free-solid-svg-icons";
-import { GlassBadge, GlassButton, GlassCard } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 import type { MediaItem } from "@/types/movie";
 
 export default async function CollectionDetailPage({
@@ -58,9 +59,13 @@ async function CollectionLoader({ slug }: { slug: string }) {
       <GlassCard material="clear" className="p-6 sm:p-8 rounded-3xl space-y-3">
         <div className="flex items-center gap-2 text-accent text-xs font-semibold">
           <FaIcon icon={faCompass} className="h-3.5 w-3.5" />
-          <GlassBadge speed={0.35} className="bg-amber-500 text-black text-[10px] px-2.5 py-0.5 rounded-full">
+          <GlassPill
+            surface="glass"
+            material="tinted"
+            className="bg-amber-500 text-black text-[10px] font-bold px-2.5 py-0.5"
+          >
             Curated Collection
-          </GlassBadge>
+          </GlassPill>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-default tracking-tight">
           {collection.name}

@@ -107,6 +107,16 @@ function SwipeSession({ userId }: { userId: string | null }) {
 
   useEffect(() => {
     if (!userId || loading) return;
+    // Bounded look-ahead prefetch of next 3 card posters (DM-37)
+    const upcoming = deck.slice(1, 4);
+    for (const candidate of upcoming) {
+      const url = posterUrl(candidate.posterPath, "lg") ?? backdropUrl(candidate.backdropPath, "md");
+      if (url) {
+        const pre = new window.Image();
+        pre.decoding = "async";
+        pre.src = url;
+      }
+    }
     const persist = () => saveDeck(deck, userId);
     const timer = setTimeout(persist, 220);
     window.addEventListener("pagehide", persist);
@@ -115,6 +125,16 @@ function SwipeSession({ userId }: { userId: string | null }) {
       window.removeEventListener("pagehide", persist);
     };
   }, [deck, userId, loading, saveDeck]);
+
+  // Safety release if AnimatePresence onExitComplete doesn't fire under reduced motion (DM-38)
+  useEffect(() => {
+    if (!exiting) return;
+    const t = setTimeout(() => {
+      changing.current = false;
+      setExiting(false);
+    }, 280);
+    return () => clearTimeout(t);
+  }, [exiting]);
 
   const handleSwipeAction = useCallback(
     (item: any, direction: "like" | "dislike") => {
@@ -197,7 +217,12 @@ function SwipeSession({ userId }: { userId: string | null }) {
         <span className="font-semibold uppercase tracking-wider text-[11px]">
           Swipe Discovery
         </span>
-        <span>{swipeCount} swiped<span className="hidden sm:inline"> · ← / → keys</span></span>
+        <span>
+          {swipeCount} swiped
+          <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">
+            {" "}· ← / → keys
+          </span>
+        </span>
       </div>
 
       {(loadError || status === "failed") && (
@@ -286,8 +311,8 @@ function SwipeSession({ userId }: { userId: string | null }) {
             size="xl"
             disabled={exiting}
             onClick={() => handleSwipeAction(activeCard, "like")}
-            className="h-14 w-14 px-0 rounded-full bg-accent text-accent-contrast"
-            aria-label="Like"
+            className="h-14 w-14 px-0 rounded-full bg-amber-500 text-neutral-950"
+            aria-label={`Like ${activeCard.title}`}
           >
             <FaIcon icon={faHeart} className="h-5 w-5" />
           </GlassButton>
@@ -306,14 +331,21 @@ function SwipeCard({
 }) {
   const reduced = useReducedMotion();
   const x = useMotionValue(0);
-
+  const dragMovedRef = useRef(false);
 
   const rotate = useTransform(x, [-200, 200], [-20, 20]);
   const opacity = useTransform(x, [-180, 0, 180], [0.6, 1, 0.6]);
   const likeOpacity = useTransform(x, [0, 80], [0, 1]);
   const dislikeOpacity = useTransform(x, [-80, 0], [1, 0]);
 
+  const handleDragStart = () => {
+    dragMovedRef.current = true;
+  };
+
   const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: { offset: { x: number; y: number } }) => {
+    setTimeout(() => {
+      dragMovedRef.current = false;
+    }, 60);
     const direction = swipeDirection(info.offset.x, info.offset.y, event.type.endsWith("cancel"));
     if (direction) onSwipe(direction);
   };
@@ -328,6 +360,7 @@ function SwipeCard({
       dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
       dragElastic={0.65}
       dragTransition={{ bounceStiffness: 380, bounceDamping: 34 }}
+      onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       whileDrag={{ scale: 1.03, cursor: "grabbing" }}
       className={cn(
@@ -350,8 +383,9 @@ function SwipeCard({
             priority
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-xs text-muted">
-            No Poster
+          <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-neutral-900 px-6 text-center text-white/75">
+            <FaIcon icon={faWandMagicSparkles} className="h-6 w-6 text-amber-400/75" />
+            <span className="text-sm font-semibold">{item.title}</span>
           </div>
         )}
       </div>
@@ -404,6 +438,9 @@ function SwipeCard({
                 ? `/series/${item.id}`
                 : `/movies/${item.id}`
             }
+            onClick={(e) => {
+              if (dragMovedRef.current) e.preventDefault();
+            }}
           >
             View Details
           </Link>

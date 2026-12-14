@@ -46,7 +46,8 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary navigation"
-      className="site-dock fixed inset-x-0 bottom-0 z-40 pointer-events-none"
+      data-glass-skip=""
+      className="site-dock fixed inset-x-0 bottom-0 z-40 pointer-events-none px-2 sm:px-4"
     >
       <GlassCard
         material="clear"
@@ -104,7 +105,7 @@ export function BottomNav() {
                     selected && "text-accent"
                   )}
                 />
-                <span className="hidden text-[10px] leading-none min-[370px]:inline md:text-xs lg:text-[13px]">
+                <span className="hidden truncate max-w-full text-[10px] leading-none min-[360px]:inline md:text-xs lg:text-[13px]">
                   {item.href === "/watchlist" ? (
                     <>
                       <span className="md:hidden">Saved</span>

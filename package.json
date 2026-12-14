@@ -12,6 +12,7 @@
     "build:next": "next build",
     "start:next": "next start",
     "type-check": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build",
     "start:vinext": "vite preview",

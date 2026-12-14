@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   faArrowRight,
@@ -68,6 +69,10 @@ const LANGUAGES = [
   { name: "International", code: "intl" },
 ];
 
+export const metadata: Metadata = {
+  title: "Discover",
+};
+
 export default function DiscoverPage() {
   return (
     <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-12">
@@ -96,9 +101,9 @@ export default function DiscoverPage() {
                   <p className="text-sm font-bold text-default group-hover:text-accent transition-colors">
                     Watch Tonight
                   </p>
-                  <p className="text-xs leading-relaxed text-muted">
-                    Get a pick in five questions.
-                  </p>
+                    <p className="text-xs leading-relaxed text-muted">
+                      Answer 5 questions for tonight’s pick.
+                    </p>
                 </div>
               </div>
               <FaIcon

@@ -11,7 +11,6 @@ import { WatchlistButton } from "@/components/movie/watchlist-button";
 import { BannerGlassEdge } from "@/components/ui/banner-glass-edge";
 import { useGlobalSearch } from "@/components/layout/global-search";
 import {
-  GlassBadge,
   GlassButton,
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -93,6 +92,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
       ref={section}
       aria-roledescription="carousel"
       aria-label="Featured recommendations"
+      onPointerDown={() => setPaused(true)}
       onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
       onFocusCapture={(event) => {
@@ -145,7 +145,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                     setHovered(false);
                     setPaused(!paused);
                   }}
-                  className="px-2.5 text-white"
+                  className="min-h-11 px-3 text-white"
                 >
                   <FaIcon icon={paused ? faPlay : faPause} className="size-3" />
                 </GlassButtonGroupItem>
@@ -153,12 +153,12 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                 <GlassButtonGroupItem
                   aria-label="Previous featured title"
                   onClick={() => selectSlide(active - 1)}
-                  className="px-2.5 text-white"
+                  className="min-h-11 px-3 text-white"
                 >
                   <FaIcon icon={faChevronLeft} className="size-3" />
                 </GlassButtonGroupItem>
 
-                <span className="inline-flex items-center px-2 text-xs font-semibold tabular-nums text-white sm:hidden">
+                <span className="inline-flex items-center px-2.5 text-xs font-semibold tabular-nums text-white sm:hidden">
                   {active + 1} / {count}
                 </span>
 
@@ -169,8 +169,8 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                     aria-current={i === active ? "true" : undefined}
                     onClick={() => selectSlide(i)}
                     className={cn(
-                      "hidden sm:inline-flex px-2.5 text-xs tabular-nums",
-                      i === active ? "text-white font-bold" : "text-white/60"
+                      "hidden sm:inline-flex min-h-10 min-w-10 px-2.5 text-xs tabular-nums",
+                      i === active ? "bg-white/25 text-white font-bold" : "text-white/70"
                     )}
                   >
                     {i + 1}
@@ -180,7 +180,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                 <GlassButtonGroupItem
                   aria-label="Next featured title"
                   onClick={() => selectSlide(active + 1)}
-                  className="px-2.5 text-white"
+                  className="min-h-11 px-3 text-white"
                 >
                   <FaIcon icon={faChevronRight} className="size-3" />
                 </GlassButtonGroupItem>
@@ -190,12 +190,13 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
 
           <div className="relative z-10 max-w-2xl space-y-3 p-4 sm:p-8 lg:p-10">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-white">
-              <GlassBadge
-                speed={0.35}
-                className="bg-amber-500/90 text-black text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+              <GlassPill
+                surface="glass"
+                material="tinted"
+                className="bg-amber-500 text-black text-[11px] font-bold px-3 py-1 shadow-sm"
               >
                 Featured Pick
-              </GlassBadge>
+              </GlassPill>
               {current.genres?.slice(0, 3).map((genre, i) => (
                 <GlassButton
                   key={genre}

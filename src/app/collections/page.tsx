@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getCollections } from "@/lib/actions";
 import { faCompass, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
@@ -5,6 +6,10 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+
+export const metadata: Metadata = {
+  title: "Collections",
+};
 
 export default function CollectionsPage() {
   return (

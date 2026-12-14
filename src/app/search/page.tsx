@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { parseSearchQuery } from "@/lib/gemini";
@@ -81,6 +82,10 @@ interface SearchPageProps {
     decade?: string;
   }>;
 }
+
+export const metadata: Metadata = {
+  title: "Search",
+};
 
 export default function SearchPage({ searchParams }: SearchPageProps) {
   return (

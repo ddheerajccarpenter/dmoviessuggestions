@@ -76,18 +76,29 @@ export function ProfileClient({
   const toggle = (arr: string[], val: string) =>
     arr.includes(val) ? arr.filter((v) => v !== val) : [...arr, val];
 
+  const toggleRuntime = (val: string) => {
+    setRuntimes((prev) => {
+      if (val === "Any length") {
+        return prev.includes("Any length") ? [] : ["Any length"];
+      }
+      const next = prev.filter((item) => item !== "Any length");
+      return next.includes(val) ? next.filter((v) => v !== val) : [...next, val];
+    });
+  };
+
   const handleSavePreferences = async () => {
     await updatePreferences({ runtimes, languages, decades });
     toast.success("Watching preferences saved");
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 max-w-full space-y-6">
       {/* Liquid Glass Segmented Tabs */}
-      <GlassTabs<ProfileTab>
-        aria-label="Profile sections"
-        value={activeTab}
-        className="profile-tabs"
+      <div className="max-w-full overflow-hidden">
+        <GlassTabs<ProfileTab>
+          aria-label="Profile sections"
+          value={activeTab}
+          className="profile-tabs"
         onValueChange={tab => {
           setPageOption("tab", tab);
           setActiveTab(tab);
@@ -110,17 +121,18 @@ export function ProfileClient({
             icon: <FaIcon icon={faClockRotateLeft} className="h-3.5 w-3.5" />,
           },
         ]}
-      />
+        />
+      </div>
 
       {/* Panels */}
       {activeTab === "taste" && (
-        <GlassCard material="clear" className="p-6 rounded-3xl space-y-6">
+        <GlassCard material="clear" className="min-w-0 max-w-full overflow-hidden p-5 sm:p-6 rounded-3xl space-y-6">
           <div>
             <h2 className="text-lg font-semibold text-default">
               Your Taste Signature
             </h2>
             <p className="text-sm text-muted mt-1">
-              Each bar shows the share of your likes in that genre. A title can have more than one genre.
+              Each bar shows the share of your liked titles that include that genre, so totals can exceed 100%.
             </p>
           </div>
 
@@ -163,8 +175,8 @@ export function ProfileClient({
       )}
 
       {activeTab === "pref" && (
-        <GlassCard material="clear" className="p-6 rounded-3xl space-y-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <GlassCard material="clear" className="min-w-0 max-w-full overflow-hidden p-5 sm:p-6 rounded-3xl space-y-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 min-w-0">
             <div>
               <h2 className="text-lg font-semibold text-default">
                 Watching Preferences
@@ -194,7 +206,7 @@ export function ProfileClient({
                 title: "Runtimes",
                 options: RUNTIMES_OPTIONS,
                 selected: runtimes,
-                toggleVal: (v: string) => setRuntimes(toggle(runtimes, v)),
+                toggleVal: toggleRuntime,
               },
               {
                 title: "Languages",
@@ -237,7 +249,7 @@ export function ProfileClient({
       )}
 
       {activeTab === "history" && (
-        <GlassCard material="clear" className="p-6 rounded-3xl space-y-6">
+        <GlassCard material="clear" className="min-w-0 max-w-full overflow-hidden p-5 sm:p-6 rounded-3xl space-y-6">
           <div>
             <h2 className="text-lg font-semibold text-default">Swipe History</h2>
             <p className="text-sm text-muted mt-1">

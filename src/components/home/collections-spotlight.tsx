@@ -21,8 +21,8 @@ export function CollectionsSpotlight({
 
   return (
     <LiquidReveal className="mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8 xl:px-12 space-y-4">
-      <div className="flex items-end justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h2 className="text-xl font-bold text-default tracking-tight sm:text-2xl">
             Curated Collections
           </h2>
@@ -74,7 +74,7 @@ export function CollectionsSpotlight({
               </div>
 
               <div className="mt-4 pt-3 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-xs font-medium text-muted group-hover:text-accent transition-colors">
-                <span>Explore selection</span>
+                <span>Explore collection</span>
                 <FaIcon
                   icon={faArrowRight}
                   className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"

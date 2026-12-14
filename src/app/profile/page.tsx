@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
   getProfile,
@@ -15,6 +16,10 @@ import { FaIcon } from "@/components/ui/fa-icon";
 import ProfileLoading from "./loading";
 
 type ProfileTab = "taste" | "pref" | "history";
+
+export const metadata: Metadata = {
+  title: "Profile",
+};
 
 export default function ProfilePage({
   searchParams,

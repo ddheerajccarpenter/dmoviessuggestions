@@ -28,7 +28,7 @@ export function DiscoverSearchCard() {
               Search by description
             </p>
             <p className="text-xs leading-relaxed text-muted">
-              Find a title or describe a mood.
+              Describe a title, scene, or mood.
             </p>
           </div>
         </div>

@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { GlassCard } from "@/components/liquid-glass";
 import { SupabaseGoogleAuthCard } from "@/components/auth/supabase-auth-forms";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+};
 
 export default function SignInPage() {
   return (

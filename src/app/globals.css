@@ -134,6 +134,7 @@
     scroll-padding-block-start: calc(5.5rem + env(safe-area-inset-top));
     scroll-padding-block-end: calc(6.5rem + env(safe-area-inset-bottom));
     overscroll-behavior-y: contain;
+    overflow-x: clip;
     background-color: var(--bg);
   }
 
@@ -410,14 +411,17 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: min(100%, 32rem);
+  max-inline-size: 100%;
+  overflow: hidden;
   align-items: stretch;
 }
 .profile-tabs :is(button, [role="radio"], [role="tab"]) {
   min-width: 0;
   min-height: 2.75rem;
   height: auto;
-  padding: .5rem .25rem;
-  white-space: normal;
+  padding: .5rem .35rem;
+  white-space: normal !important;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 @media (max-width: 36rem) {

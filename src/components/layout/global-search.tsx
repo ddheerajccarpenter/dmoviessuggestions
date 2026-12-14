@@ -360,7 +360,7 @@ export function TopNavSearchSlot() {
       >
         <FaIcon icon={faMagnifyingGlass} className="size-3.5" />
         <span className="hidden text-sm font-medium sm:inline">Search</span>
-        <kbd className="hidden rounded-md border border-strong px-1.5 py-0.5 font-sans text-[11px] text-muted md:inline-flex">
+        <kbd className="hidden rounded-md border border-strong px-1.5 py-0.5 font-sans text-[11px] text-muted [@media(hover:hover)_and_(pointer:fine)]:inline-flex">
           {shortcut}
         </kbd>
       </GlassButton>
@@ -386,10 +386,19 @@ function SearchPopup({
   const router = useRouter();
   const [scope, setScope] = useState<SearchScope>(initialScope);
   const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const { searches, push, remove } = useRecentSearches();
+
+  // Lock background scroll while popup is open (DM-05)
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
 
   const term = query.trim();
   const matches = useMatches(scope === "ai" ? "" : term);
@@ -473,10 +482,19 @@ function SearchPopup({
     return out;
   }, [matches, scope, term]);
 
-  // Reset highlighted row when query or filter changes
+  const activeIndex = useMemo(() => {
+    if (!results.length) return 0;
+    if (selectedValue) {
+      const idx = results.findIndex((entry) => entry.value === selectedValue);
+      if (idx !== -1) return idx;
+    }
+    return 0;
+  }, [results, selectedValue]);
+
+  // Reset highlighted option when query or filter changes so first match leads (DM-29)
   useEffect(() => {
-    setActiveIndex(0);
-  }, [term, scope, results.length]);
+    setSelectedValue(null);
+  }, [term, scope]);
 
   // Keep active keyboard-selected result scrolled into view
   useEffect(() => {
@@ -549,13 +567,15 @@ function SearchPopup({
 
     if (e.key === "ArrowDown" && results.length > 0) {
       e.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % results.length);
+      const next = (activeIndex + 1) % results.length;
+      setSelectedValue(results[next]?.value ?? null);
       return;
     }
 
     if (e.key === "ArrowUp" && results.length > 0) {
       e.preventDefault();
-      setActiveIndex((prev) => (prev - 1 + results.length) % results.length);
+      const prev = (activeIndex - 1 + results.length) % results.length;
+      setSelectedValue(results[prev]?.value ?? null);
       return;
     }
 
@@ -598,6 +618,7 @@ function SearchPopup({
     <div
       ref={popupRef}
       role="dialog"
+      data-glass-skip=""
       aria-label="Instant search"
       className="search-popup fixed inset-x-3 top-[calc(0.5rem+env(safe-area-inset-top))] sm:top-[calc(0.75rem+env(safe-area-inset-top))] md:inset-x-auto md:top-[-4px] md:right-0 md:absolute z-[70] md:w-[min(33rem,calc(100vw-14rem))] origin-top-right liquid-drop-in"
     >
@@ -624,11 +645,11 @@ function SearchPopup({
             aria-activedescendant={
               results[activeIndex] ? `search-opt-${activeIndex}` : undefined
             }
-            aria-label="Search movies, series, and moods"
+            aria-label="Search movies, series, vibes, and moods"
             placeholder={
               scope === "ai"
-                ? "Describe a vibe, plot twist, or similar movie…"
-                : "Search movies, series, moods…"
+                ? "Describe a vibe…"
+                : "Search titles…"
             }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -800,7 +821,7 @@ function SearchPopup({
                 type="button"
                 role="option"
                 aria-selected={highlighted}
-                onMouseEnter={() => setActiveIndex(idx)}
+                onMouseEnter={() => setSelectedValue(item.value)}
                 onClick={() => handleAction(item)}
                 className={cn(
                   "flex w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left cursor-pointer transition-colors",

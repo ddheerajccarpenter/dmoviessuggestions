@@ -94,7 +94,7 @@ export function MovieCard({
 
         {/* Card footer */}
         <div className="mt-2.5 space-y-0.5 px-0.5">
-          <h3 className="truncate text-sm font-medium text-default leading-snug group-hover:text-accent transition-colors duration-150">
+          <h3 className="line-clamp-2 text-sm font-medium text-default leading-snug group-hover:text-accent transition-colors duration-150">
             {item.title}
           </h3>
           <p className="text-xs text-muted tabular-nums">

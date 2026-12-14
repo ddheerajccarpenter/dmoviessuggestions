@@ -12,13 +12,13 @@ import {
   createWatchlist,
 } from "@/lib/actions";
 import { cn } from "@/lib/utils";
-import { GlassButton } from "@/components/liquid-glass";
 import {
-  GlassPopover,
-  GlassPopoverContent,
-  GlassPopoverTitle,
-  GlassPopoverTrigger,
-} from "@/components/liquid-glass/glass-popover";
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@ui-sdk/react/popover";
+import { GlassButton } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
 import { toast } from "@/components/liquid-glass/glass-toast";
@@ -171,37 +171,48 @@ function ListPicker({
   }
 
   return (
-    <GlassPopover
+    <Popover
       open={isOpen}
       onOpenChange={open => {
         setIsOpen(open);
         onPickerChange?.(open);
       }}
-      from="bottom"
-      tempo="quick"
     >
-      <GlassPopoverTrigger
-        aria-label={`${action} · ${title}`}
-        className={cn(
-          "h-10 px-4 text-sm font-semibold",
-          isInAnyList && "text-accent",
-          buttonClass
-        )}
-      >
-        <FaIcon icon={faBookmark} className={cn("h-3.5 w-3.5", isInAnyList && "bookmark-confirm text-amber-500")} />
-        <span>{label}</span>
-      </GlassPopoverTrigger>
+      <PopoverTrigger
+        render={
+          <GlassButton
+            type="button"
+            material="clear"
+            aria-label={`${action} · ${title}`}
+            icon={
+              <FaIcon
+                icon={faBookmark}
+                className={cn("h-3.5 w-3.5", isInAnyList && "bookmark-confirm text-amber-500")}
+              />
+            }
+            iconPosition="start"
+            className={cn(
+              "h-10 px-4 text-sm font-semibold",
+              isInAnyList && "text-accent",
+              buttonClass
+            )}
+          >
+            {label}
+          </GlassButton>
+        }
+      />
 
-      <GlassPopoverContent
-        over="edge"
+      <PopoverContent
+        data-glass-panel=""
+        data-glass-skip=""
         side="bottom"
         align="start"
         sideOffset={8}
-        className="w-80 max-h-[min(26rem,70dvh)] overflow-y-auto overscroll-contain"
+        className="z-[80] w-80 max-w-[calc(100vw-1.5rem)] max-h-[min(26rem,70dvh)] overflow-y-auto overscroll-contain rounded-[26px] p-4 space-y-3 text-[15px] text-default outline-none"
       >
-        <GlassPopoverTitle className="text-sm font-semibold [overflow-wrap:anywhere]">
+        <PopoverTitle className="px-1 text-sm font-semibold tracking-tight [overflow-wrap:anywhere]">
           Save “{title}” to
-        </GlassPopoverTitle>
+        </PopoverTitle>
 
         {failed ? (
           <div role="alert" className="flex items-center justify-between gap-2 text-sm">
@@ -275,7 +286,7 @@ function ListPicker({
           </GlassButton>
         </form>
         {nameError && <p role="status" className="text-sm text-muted">{nameError}</p>}
-      </GlassPopoverContent>
-    </GlassPopover>
+      </PopoverContent>
+    </Popover>
   );
 }

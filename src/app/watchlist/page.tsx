@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getProfile, getWatchlists } from "@/lib/actions";
 import { redirect } from "next/navigation";
 import { WatchlistManager } from "./watchlist-manager";
@@ -8,6 +9,10 @@ import { connection } from "next/server";
 import WatchlistLoading from "./loading";
 
 type Props = { searchParams: Promise<{ list?: string }> };
+
+export const metadata: Metadata = {
+  title: "Saved Watchlists",
+};
 
 export default function WatchlistPage({ searchParams }: Props) {
   return (

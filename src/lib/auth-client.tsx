@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -29,6 +30,21 @@ const AuthContext = createContext<AuthContextValue>({
   isLoaded: true,
   signOut: async () => {},
 });
+
+const emptySubscribe = () => () => {};
+
+/**
+ * Returns `false` on SSR and during React's hydration pass (even inside late-arriving
+ * Suspense boundaries), flipping to `true` once hydration commits. Prevents
+ * client auth state settled earlier in root from mismatching streamed SSR HTML.
+ */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+}
 
 function mapSupabaseUser(user: User | null): AuthUser | null {
   if (!user) return null;
@@ -66,33 +82,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     let active = true;
-    let sessionReceived = false;
+    let sessionSettled = false;
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === "INITIAL_SESSION" && !session) {
+        // Wait for getUser() verification before showing guest UI so a stale local
+        // session doesn't briefly flash "Sign In" before resolving.
+        return;
+      }
+      sessionSettled = true;
+      setUser(mapSupabaseUser(session?.user ?? null));
+      setIsLoaded(true);
+    });
 
     supabase.auth
       .getUser()
       .then(({ data, error }) => {
-        if (!active || sessionReceived) return;
-        if (error) {
-          setUser(null);
-        } else {
-          setUser(mapSupabaseUser(data.user));
-        }
+        if (!active || sessionSettled) return;
+        setUser(error ? null : mapSupabaseUser(data.user));
         setIsLoaded(true);
       })
       .catch(() => {
-        if (!active || sessionReceived) return;
+        if (!active || sessionSettled) return;
         setUser(null);
         setIsLoaded(true);
       });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      sessionReceived = true;
-      setUser(mapSupabaseUser(session?.user ?? null));
-      setIsLoaded(true);
-    });
 
     return () => {
       active = false;
@@ -117,20 +134,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useSafeUser() {
+  const hydrated = useHydrated();
   const { user, isLoaded } = useContext(AuthContext);
   return {
-    isSignedIn: Boolean(user),
-    isLoaded,
-    user,
+    isSignedIn: hydrated ? Boolean(user) : false,
+    isLoaded: hydrated ? isLoaded : false,
+    user: hydrated ? user : null,
   };
 }
 
 export function useSafeAuth() {
+  const hydrated = useHydrated();
   const { user, isLoaded } = useContext(AuthContext);
   return {
-    isSignedIn: Boolean(user),
-    isLoaded,
-    userId: user?.id ?? null,
+    isSignedIn: hydrated ? Boolean(user) : false,
+    isLoaded: hydrated ? isLoaded : false,
+    userId: hydrated ? (user?.id ?? null) : null,
   };
 }
 

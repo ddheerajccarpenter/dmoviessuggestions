@@ -54,10 +54,10 @@ export function TopCast({ credits }: TopCastProps) {
               )}
             </div>
             <div className="px-0.5 space-y-0.5">
-              <p className="text-xs font-semibold text-default truncate leading-snug">
+              <p className="text-xs font-semibold text-default line-clamp-2 leading-snug">
                 {actor.name}
               </p>
-              <p className="text-[11px] text-muted truncate leading-snug">
+              <p className="text-[11px] text-muted line-clamp-2 leading-snug">
                 {actor.character || "Cast"}
               </p>
             </div>
