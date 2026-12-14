@@ -387,7 +387,7 @@ export function RoomWorkspaceClient({
             })()
           ) : (
             <div className="w-full py-8 text-center space-y-4">
-              <FaIcon icon={faWandMagicSparkles} className="h-9 w-9 text-accent mx-auto animate-pulse" />
+              <FaIcon icon={faWandMagicSparkles} className="h-9 w-9 text-accent mx-auto" />
               <div>
                 <p className="text-sm font-bold text-default">
                   End of Card Deck!
@@ -413,7 +413,8 @@ export function RoomWorkspaceClient({
             <div className="flex items-center gap-2">
               <Link
                 href="/rooms"
-                className="text-soft hover:text-default transition-colors"
+                aria-label="Back to rooms"
+                className="text-soft hover:text-default transition-colors rounded-md p-1 focus-ring"
               >
                 <FaIcon icon={faArrowLeft} className="h-3.5 w-3.5" />
               </Link>
@@ -465,7 +466,7 @@ export function RoomWorkspaceClient({
                 material="clear"
                 className="p-8 rounded-3xl text-center space-y-6 max-w-xl mx-auto"
               >
-                <FaIcon icon={faUsers} className="h-12 w-12 text-accent mx-auto animate-pulse" />
+                <FaIcon icon={faUsers} className="h-12 w-12 text-accent mx-auto" />
                 <div className="space-y-2">
                   <h2 className="text-xl font-bold text-default">
                     Waiting for Members

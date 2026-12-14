@@ -1,55 +1,41 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { faLayerGroup } from "@fortawesome/free-solid-svg-icons";
 import { Logo } from "./logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { UserMenu } from "./user-menu";
 import { TopNavSearchSlot } from "./global-search";
-import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
 
 export function TopNav() {
+  const pathname = usePathname();
+  const inCollections = pathname === "/collections" || pathname.startsWith("/collections/");
   return (
-    <header className="sticky top-0 z-50 w-full pt-[calc(0.5rem+env(safe-area-inset-top))] sm:pt-3 px-3 sm:px-6 lg:px-8 xl:px-12 pointer-events-none">
-      <div className="mx-auto max-w-page">
-        <GlassCard
-          material="clear"
-          tint={0.78}
-          blur={14}
-          className="pointer-events-auto relative overflow-visible rounded-full px-3 sm:px-4 h-14 sm:h-[60px] flex items-center gap-2 sm:gap-3 border border-black/10 dark:border-white/15 shadow-elevated"
-        >
+    <header className="site-header sticky top-0 z-50 pointer-events-none">
+      <div className="mx-auto max-w-page px-2 sm:px-6 lg:px-8 xl:px-12">
+        <div className="nav-glass pointer-events-auto flex h-14 items-center gap-1 rounded-full px-1.5 sm:h-[60px] sm:gap-2 sm:px-2">
           <Link
             href="/"
-            className="focus-ring shrink-0 rounded-xl px-1.5 py-1"
+            className="focus-ring mr-auto flex h-11 items-center rounded-full pl-2 sm:px-3"
             aria-label="DMovies Suggestions home"
           >
             <Logo />
           </Link>
-
-          <div className="flex-1 min-w-0" />
-
-          {/* Collections quick access on small screens */}
-          <GlassButton
-            asChild
-            size="sm"
-            material="clear"
-            className="h-9 w-9 px-0 rounded-full md:hidden"
+          <Link
+            href="/collections"
+            aria-current={inCollections ? "page" : undefined}
+            prefetch={false}
+            className="nav-action md:hidden aria-[current=page]:text-[var(--accent)]"
             aria-label="Collections"
           >
-            <Link href="/collections" aria-label="Collections">
-              <FaIcon icon={faLayerGroup} className="h-3.5 w-3.5" />
-            </Link>
-          </GlassButton>
-
-          {/* In-place popup Liquid Glass Search */}
+            <FaIcon icon={faLayerGroup} className="size-4" />
+          </Link>
           <TopNavSearchSlot />
-
           <ThemeToggle />
-
-          {/* Account menu */}
           <UserMenu />
-        </GlassCard>
+        </div>
       </div>
     </header>
   );

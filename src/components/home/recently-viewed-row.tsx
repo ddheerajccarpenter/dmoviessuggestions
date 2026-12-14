@@ -2,7 +2,7 @@
 
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import Link from "next/link";
-import Image from "next/image";
+import { MediaImage } from "@/components/ui/media-image";
 import { posterUrl } from "@/lib/image";
 import { faStar, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
@@ -32,7 +32,7 @@ export function RecentlyViewedRow() {
       <section>
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
         {/* Header with Clear All */}
-        <div className="mb-3.5 flex items-end justify-between">
+        <div className="mb-3.5 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-xl font-bold text-default tracking-tight sm:text-2xl">
               Recently Viewed
@@ -48,7 +48,7 @@ export function RecentlyViewedRow() {
             onClick={handleClearAll}
             icon={<FaIcon icon={faTrash} className="h-3.5 w-3.5" />}
             iconPosition="start"
-            className={showClearConfirm ? "bg-red-500/80 text-white" : ""}
+            className={cn("min-h-11", showClearConfirm && "bg-red-600 text-white")}
           >
             {showClearConfirm ? "Confirm Clear All" : "Clear All"}
           </GlassButton>
@@ -80,17 +80,17 @@ export function RecentlyViewedRow() {
                   }}
                   aria-label={`Remove ${item.title} from recently viewed`}
                   className={cn(
-                    "absolute -top-1.5 -right-1.5 z-20",
-                    "h-6 w-6 px-0 rounded-full shadow-md",
+                    "absolute top-1 left-1 z-20",
+                    "size-11 px-0 rounded-full shadow-md",
                     "bg-neutral-900/85 text-white",
-                    "opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-150",
+                    "opacity-90 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 transition-opacity duration-150",
                     "hover:bg-red-600 focus:opacity-100"
                   )}
                 >
-                  <FaIcon icon={faXmark} className="h-2.5 w-2.5" />
+                  <FaIcon icon={faXmark} className="size-3.5" />
                 </GlassButton>
 
-                <Link href={href} className="block focus-ring">
+                <Link href={href} prefetch={false} className="block focus-ring">
                   <div
                     className={cn(
                       "relative aspect-[2/3] w-full overflow-hidden rounded-2xl shadow-card",
@@ -99,9 +99,9 @@ export function RecentlyViewedRow() {
                     )}
                   >
                     {img ? (
-                      <Image
+                      <MediaImage
                         src={img}
-                        alt={item.title}
+                        alt=""
                         fill
                         sizes="170px"
                         className="object-cover transition-transform duration-300 ease-[var(--ease-liquid-out)] group-hover:scale-[1.03]"
@@ -121,7 +121,7 @@ export function RecentlyViewedRow() {
                     {/* Rating */}
                     {item.voteAverage != null && item.voteAverage > 0 && (
                       <div className="absolute top-2 right-2 z-10 flex items-center gap-1 tabular-nums px-2 py-0.5 rounded-full bg-black/65 border border-white/15 text-white text-[11px] font-semibold backdrop-blur-md">
-                        <FaIcon icon={faStar} className="h-2.5 w-2.5 text-amber-400" />
+                        <FaIcon icon={faStar} className="size-3.5 text-amber-400" />
                         {item.voteAverage.toFixed(1)}
                       </div>
                     )}

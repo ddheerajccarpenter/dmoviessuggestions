@@ -150,11 +150,11 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
               material={wl.id === activeTabId ? "tinted" : "clear"}
               onClick={() => setActiveTabId(wl.id)}
               className={cn(
-                "shrink-0 rounded-full px-3.5",
+                "min-h-11 max-w-[80vw] shrink-0 rounded-full px-3.5",
                 wl.id === activeTabId && "bg-accent text-accent-contrast"
               )}
             >
-              <span>{wl.name}</span>
+              <span className="truncate">{wl.name}</span>
               <span className="ml-1.5 text-[11px] opacity-75">
                 {wl.watchlist_items?.length || 0}
               </span>
@@ -166,10 +166,10 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
         {/* Sidebar */}
         <div className="space-y-6 lg:col-span-1">
           <GlassCard material="clear" className="rounded-2xl p-4 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <h3 className="hidden text-xs font-semibold uppercase tracking-wider text-muted lg:block">
               Your Lists
             </h3>
-            <div className="flex flex-col gap-1.5">
+            <div className="hidden flex-col gap-1.5 lg:flex">
               {watchlists.map((wl) => (
                 <GlassButton
                   key={wl.id}
@@ -190,7 +190,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
               ))}
             </div>
 
-            <hr className="border-default" />
+            <hr className="hidden border-default lg:block" />
 
             <form
               onSubmit={(e) => {
@@ -210,7 +210,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                   <GlassInput
                     size="sm"
                     clearable={false}
-                    placeholder="List name..."
+                    placeholder="List name…"
                     value={newListName}
                     onValueChange={setNewListName}
                     disabled={isPending}
@@ -241,10 +241,10 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
         </div>
 
         {/* Content */}
-        <div className="lg:col-span-3 space-y-6">
+        <div className="min-w-0 lg:col-span-3 space-y-6">
           {activeWatchlist ? (
             <div className="space-y-6">
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-bold text-default">
                     {activeWatchlist.name}

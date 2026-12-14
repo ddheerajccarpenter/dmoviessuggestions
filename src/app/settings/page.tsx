@@ -47,7 +47,7 @@ export default function SettingsPage() {
 
   if (!isLoaded) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="flex min-h-[60dvh] items-center justify-center">
         <FaIcon icon={faSpinner} spin className="h-6 w-6 text-muted" />
       </div>
     );

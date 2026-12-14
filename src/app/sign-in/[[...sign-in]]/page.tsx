@@ -3,7 +3,7 @@ import { SupabaseGoogleAuthCard } from "@/components/auth/supabase-auth-forms";
 
 export default function SignInPage() {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-[70dvh] items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
       <GlassCard
         material="clear"
         className="w-full max-w-md p-6 sm:p-8 rounded-3xl flex flex-col items-center"

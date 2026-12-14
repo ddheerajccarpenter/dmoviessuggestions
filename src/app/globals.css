@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
   --font-mono: ui-monospace, "JetBrains Mono", "Fira Mono", monospace;
 
   /* Cinematic neutral scale */
@@ -32,6 +32,18 @@
   --radius-card: 12px;
   --radius-lg: 16px;
   --radius-sm: 8px;
+}
+
+/* Register tokens for hover, focus, opacity and group variants, too. */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-surface: var(--surface);
+}
+
+@layer components {
+  :where([data-glass-host]) { position: relative; isolation: isolate; }
 }
 
 /* ─── LIGHT ──────────────────────────────────────── */
@@ -80,6 +92,63 @@
   color-scheme: dark;
 }
 
+@layer components {
+  .site-header {
+    padding-top: calc(0.5rem + env(safe-area-inset-top));
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+
+  .site-dock {
+    padding: 0 calc(0.5rem + env(safe-area-inset-right)) calc(0.75rem + env(safe-area-inset-bottom)) calc(0.5rem + env(safe-area-inset-left));
+  }
+
+  .nav-glass {
+    background: color-mix(in srgb, var(--bg-elevated) 85%, transparent);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 5px 20px rgb(0 0 0 / 9%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .nav-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    cursor: pointer;
+    transition: transform 150ms var(--ease-liquid-out), background-color 150ms;
+  }
+  @media (hover: hover) {
+    .nav-action:hover { background-color: var(--surface-hover); }
+  }
+  .nav-action:active { transform: scale(0.95); }
+
+  .search-panel {
+    --search-inset: calc(env(safe-area-inset-top) + clamp(0.5rem, var(--visible-height, 100dvh) * 0.1 - 2rem, 4rem));
+    top: calc(var(--visible-top, 0px) + var(--search-inset));
+    max-height: min(34rem, calc(var(--visible-height, 100dvh) - var(--search-inset) - 0.75rem - env(safe-area-inset-bottom)));
+    background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  @media (min-width: 40rem) {
+    .site-header { padding-top: calc(0.75rem + env(safe-area-inset-top)); }
+  }
+}
+
+/* Keep inputs large enough for touch browsers, even inside compact fields. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select {
+    font-size: max(16px, 1rem);
+  }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"]), textarea, [contenteditable="true"]):focus) .site-dock { display: none; }
+}
+
 /* ─── BASE ───────────────────────────────────────── */
 @layer base {
   *, *::before, *::after {
@@ -96,6 +165,9 @@
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    scroll-padding-block-start: calc(5.5rem + env(safe-area-inset-top));
+    scroll-padding-block-end: calc(6.5rem + env(safe-area-inset-bottom));
+    overscroll-behavior-y: contain;
     background-color: var(--bg);
   }
 
@@ -111,15 +183,29 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
     line-height: 1.5;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
   }
 
   /* Typography defaults */
   h1, h2, h3, h4, h5, h6 {
     line-height: 1.15;
     letter-spacing: -0.02em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 
   h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; }
@@ -160,10 +246,9 @@
   }
   .scrollbar-none::-webkit-scrollbar { display: none; }
 
-  /* Smooth scroll container with hardware acceleration */
+  /* Native scrollers must accept both horizontal swipes and vertical page pans. */
   .scroll-rail {
-    transform: translate3d(0, 0, 0);
-    will-change: scroll-position;
+    touch-action: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
   }
@@ -171,7 +256,7 @@
   /* Content visibility for performance on rows */
   .row-contain {
     content-visibility: auto;
-    contain-intrinsic-size: 1px 280px;
+    contain-intrinsic-block-size: auto 370px;
   }
 
   /* GPU acceleration utility */
@@ -215,104 +300,90 @@
 
 .skeleton {
   background-color: var(--surface-hover);
-  border-radius: var(--radius-sm);
   animation: pulse-shimmer 1.8s ease-in-out infinite;
-  will-change: opacity;
+  max-width: 100%;
 }
 
 /* ─── LIQUID GLASS WEBSITE MOTIONS ───────────────── */
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .fade-in-up {
-  animation: fade-in 0.34s var(--ease-liquid-out) both;
-  will-change: transform, opacity;
+  animation: fade-in 0.3s var(--ease-liquid-out) both;
 }
 
-/* Signature optical blur rise-in from liquidglass.onemorethink.dev */
+/* Compositor-only rise-in modeled on liquidglass.onemorethink.dev */
 @keyframes liquid-rise-in {
   0% {
     opacity: 0;
-    filter: blur(8px);
-    transform: translateY(var(--rise, 14px));
+    transform: translate3d(0, var(--rise, 12px), 0) scale(0.99);
   }
   100% {
     opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .liquid-rise {
-  animation: liquid-rise-in 0.56s var(--ease-liquid-out) both;
+  animation: liquid-rise-in 0.42s var(--ease-liquid-out) both;
   animation-delay: var(--d, 0s);
 }
 
-/* Editorial gradient wipe-in from liquidglass.onemorethink.dev */
+/* Crisp compositor entrance for hero titles */
 @keyframes liquid-wipe-in {
   0% {
-    opacity: 0.2;
-    -webkit-mask-position: 0 150%;
-    mask-position: 0 150%;
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .liquid-wipe {
-  animation: liquid-wipe-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: liquid-wipe-in 0.48s var(--ease-liquid-out) both;
   animation-delay: var(--d, 0s);
-  -webkit-mask-image: linear-gradient(#000 35%, rgba(0, 0, 0, 0.85) 60%, transparent);
-  mask-image: linear-gradient(#000 35%, rgba(0, 0, 0, 0.85) 60%, transparent);
-  -webkit-mask-size: 100% 360%;
-  mask-size: 100% 360%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
 }
 
 @keyframes liquid-drop-in {
   0% {
     opacity: 0;
-    transform: translateY(-6px) scale(0.97);
+    transform: translate3d(0, -6px, 0) scale(0.97);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .liquid-drop-in {
-  animation: liquid-drop-in 0.24s var(--ease-liquid-out) both;
+  animation: liquid-drop-in 0.2s var(--ease-liquid-out) both;
 }
 
-/* Lighter blur & quicker settle on mobile devices for 60fps scrolling */
+/* Lighter distance on small viewports */
 @media (max-width: 639px) {
   @keyframes liquid-rise-in {
     0% {
       opacity: 0;
-      filter: blur(3px);
-      transform: translateY(var(--rise, 10px));
+      transform: translate3d(0, var(--rise, 8px), 0);
     }
     100% {
       opacity: 1;
-      filter: blur(0px);
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
     }
   }
 
   .liquid-rise {
-    animation-duration: 0.42s;
+    animation-duration: 0.34s;
   }
 }
 
@@ -341,4 +412,43 @@
 /* ─── VIEW TRANSITION ────────────────────────────── */
 ::view-transition-new(root) {
   animation: none;
+}
+
+.hero-frame {
+  min-height: clamp(23rem, 59svh, 27rem);
+}
+.hero-shade {
+  background: linear-gradient(to top, rgb(10 9 8 / 94%), rgb(10 9 8 / 62%) 44%, transparent 95%);
+}
+.hero-control {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  width: 2.75rem;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.hero-control:focus-visible { outline-color: white; }
+.hero-control:active { background-color: rgb(255 255 255 / 18%); }
+
+@media (min-width: 40rem) {
+  .hero-frame { min-height: clamp(26rem, 57svh, 35rem); }
+  .hero-shade {
+    background: linear-gradient(to top, rgb(13 11 9 / 86%), transparent 76%),
+                linear-gradient(to right, rgb(13 11 9 / 78%), transparent 82%);
+  }
+}
+@media (hover: hover) {
+  .hero-control:hover { background-color: rgb(255 255 255 / 15%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes section-enter {
+    from { opacity: 0.88; transform: translateY(4px); }
+  }
+  .section-reveal { animation: section-enter 180ms var(--ease-liquid-out); }
+}
+
+:root {
+  --swipe-height: clamp(18rem, 100svh - 19rem - env(safe-area-inset-top) - env(safe-area-inset-bottom), 31.25rem);
 }

@@ -123,7 +123,7 @@ export default function WatchTonightPage() {
 
   if (isPending) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
+      <div className="flex min-h-[70dvh] flex-col items-center justify-center p-6 text-center">
         <GlassCard
           material="clear"
           className="p-8 rounded-3xl max-w-sm w-full space-y-5 flex flex-col items-center"
@@ -137,9 +137,9 @@ export default function WatchTonightPage() {
           </motion.div>
           <div className="space-y-2">
             <h2 className="text-xl font-bold text-default">
-              Finding your match...
+              Finding your match…
             </h2>
-            <p className="text-sm text-muted animate-pulse">
+            <p className="text-sm text-muted">
               Analyzing moods, genres, and matching compatibility with Gemini AI.
             </p>
           </div>
@@ -330,7 +330,7 @@ export default function WatchTonightPage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-8 sm:px-6 flex flex-col min-h-[70vh] justify-between">
+    <div className="mx-auto max-w-xl px-4 py-4 sm:px-6 sm:py-8 flex flex-col sm:min-h-[70dvh] justify-between">
       {/* Top Progress bar */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs text-muted">
@@ -364,7 +364,7 @@ export default function WatchTonightPage() {
       )}
 
       {/* Main wizard prompt */}
-      <div className="my-8 flex-1 flex flex-col justify-center">
+      <div className="my-4 sm:my-8 flex-1 flex flex-col justify-center">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentStep.id}
@@ -373,12 +373,12 @@ export default function WatchTonightPage() {
             exit={{ opacity: 0, x: -15 }}
             transition={{ duration: 0.2 }}
           >
-            <GlassCard material="clear" className="p-6 sm:p-8 rounded-3xl space-y-6">
-              <h2 className="text-2xl sm:text-3xl font-bold text-default leading-tight">
+            <GlassCard material="clear" className="p-4 sm:p-8 rounded-3xl space-y-4 sm:space-y-6">
+              <h2 className="text-xl sm:text-3xl font-bold text-default leading-tight">
                 {currentStep.title}
               </h2>
 
-              <div className="grid grid-cols-1 gap-3">
+              <div className="grid grid-cols-1 gap-2 sm:gap-3">
                 {currentStep.options.map((opt) => {
                   const isSelected = answers[currentStep.id] === opt;
                   const label = currentStep.labels
@@ -401,7 +401,7 @@ export default function WatchTonightPage() {
                       }
                       iconPosition="end"
                       className={cn(
-                        "w-full justify-between rounded-2xl px-5",
+                        "h-auto min-h-12 w-full justify-between rounded-2xl px-4 py-3 text-left whitespace-normal",
                         isSelected && "bg-accent text-accent-contrast"
                       )}
                     >
@@ -424,7 +424,7 @@ export default function WatchTonightPage() {
           material="clear"
           icon={<FaIcon icon={faChevronLeft} className="h-3.5 w-3.5" />}
           iconPosition="start"
-          className={cn(stepIndex === 0 && "opacity-0 pointer-events-none")}
+          className={cn("min-h-11", stepIndex === 0 && "opacity-0 pointer-events-none")}
         >
           Back
         </GlassButton>
@@ -434,6 +434,7 @@ export default function WatchTonightPage() {
             size="sm"
             material="clear"
             onClick={resetForm}
+            className="min-h-11"
             icon={<FaIcon icon={faRotateLeft} className="h-3 w-3" />}
             iconPosition="start"
           >

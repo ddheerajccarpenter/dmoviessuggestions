@@ -257,7 +257,7 @@ export function CollectionsManager({
                   placeholder="Description / Theme note"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-2xl px-3.5 py-2.5 text-xs bg-white/65 dark:bg-white/10 backdrop-blur-md border border-black/10 dark:border-white/15 text-default placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[#3291FF] h-20 resize-none"
+                  className="w-full rounded-2xl px-3.5 py-2.5 text-[16px] sm:text-xs bg-white/65 dark:bg-white/10 backdrop-blur-md border border-black/10 dark:border-white/15 text-default placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[#3291FF] h-20 resize-none"
                 />
                 <GlassButton
                   type="submit"

@@ -76,7 +76,7 @@ export function RoomsPortalClient({
         {/* Create Room Card */}
         <GlassCard
           material="clear"
-          className="p-6 sm:p-8 rounded-3xl space-y-5 relative overflow-hidden"
+          className="p-4 sm:p-8 rounded-3xl space-y-5 relative overflow-hidden"
         >
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center text-accent">
@@ -125,24 +125,26 @@ export function RoomsPortalClient({
               className="w-full"
             >
               <GlassButtonGroupItem
+                aria-pressed={isPrivate}
                 onClick={() => setIsPrivate(true)}
                 className={cn(
-                  "flex-1 gap-1.5",
+                  "min-h-11 min-w-0 flex-1 gap-1.5 max-sm:px-2!",
                   isPrivate && "text-accent font-bold"
                 )}
               >
                 <FaIcon icon={faShieldHalved} className="h-3.5 w-3.5" />
-                Private Room
+                <span>Private<span className="hidden sm:inline"> Room</span></span>
               </GlassButtonGroupItem>
               <GlassButtonGroupItem
+                aria-pressed={!isPrivate}
                 onClick={() => setIsPrivate(false)}
                 className={cn(
-                  "flex-1 gap-1.5",
+                  "min-h-11 min-w-0 flex-1 gap-1.5 max-sm:px-2!",
                   !isPrivate && "text-accent font-bold"
                 )}
               >
                 <FaIcon icon={faUsers} className="h-3.5 w-3.5" />
-                Public Room
+                <span>Public<span className="hidden sm:inline"> Room</span></span>
               </GlassButtonGroupItem>
             </GlassButtonGroup>
 
@@ -178,7 +180,7 @@ export function RoomsPortalClient({
         {/* Join Room Card */}
         <GlassCard
           material="clear"
-          className="p-6 sm:p-8 rounded-3xl space-y-5 relative overflow-hidden"
+          className="p-4 sm:p-8 rounded-3xl space-y-5 relative overflow-hidden"
         >
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center text-accent">
@@ -264,7 +266,7 @@ export function RoomsPortalClient({
             material="clear"
             className="p-8 rounded-3xl text-center space-y-3"
           >
-            <FaIcon icon={faWandMagicSparkles} className="h-7 w-7 text-faint mx-auto animate-pulse" />
+            <FaIcon icon={faWandMagicSparkles} className="h-7 w-7 text-faint mx-auto" />
             <div>
               <p className="text-sm font-semibold text-soft">
                 No movie nights yet

@@ -557,10 +557,13 @@ export function GlassLayer({
   }, [pulse])
 
   useEffect(() => {
+    // Use the built-in CSS glass on touch devices and for reduced motion.
+    // These surfaces don't need a canvas snapshot or pointer tracking.
+    if (disabled || matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return
     const canvas = canvasRef.current
     const host = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
-    const engine = disabled ? null : getGlassEngine()
+    const engine = getGlassEngine()
     if (!canvas || !host || !ctx || !engine) return
 
     const clear = material === 'clear'

@@ -1,238 +1,184 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import {
-  faChevronLeft,
-  faChevronRight,
-  faPlay,
-  faStar,
-} from "@fortawesome/free-solid-svg-icons";
+import { MediaImage } from "@/components/ui/media-image";
+import { faChevronLeft, faChevronRight, faPause, faPlay, faStar } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
 import type { HeroSlide } from "@/types/movie";
-import { backdropUrl } from "@/lib/image";
+import { backdropUrl, posterUrl } from "@/lib/image";
 import { WatchlistButton } from "@/components/movie/watchlist-button";
 import { BannerGlassEdge } from "@/components/ui/banner-glass-edge";
-import {
-  GlassBadge,
-  GlassButton,
-  GlassButtonGroup,
-  GlassButtonGroupItem,
-} from "@/components/liquid-glass";
+import { useGlobalSearch } from "@/components/layout/global-search";
 import { cn } from "@/lib/utils";
 
 const AUTOPLAY_MS = 7000;
 
 export function Hero({ slides }: { slides: HeroSlide[] }) {
-  const [active, setActive] = useState(0);
+  const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const next = useCallback(
-    () => setActive((i) => (i + 1) % slides.length),
-    [slides.length]
-  );
-  const prev = useCallback(
-    () => setActive((i) => (i - 1 + slides.length) % slides.length),
-    [slides.length]
-  );
-  const goTo = useCallback((i: number) => setActive(i), []);
+  const [hovered, setHovered] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [preload, setPreload] = useState<number | null>(null);
+  const section = useRef<HTMLElement>(null);
+  const { isOpen } = useGlobalSearch();
+  const count = slides.length;
+  const active = index < count ? index : 0;
 
   useEffect(() => {
-    if (paused || slides.length <= 1) return;
-    timerRef.current = setTimeout(next, AUTOPLAY_MS);
+    const el = section.current;
+    if (!el || count < 2) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => setPaused(motion.matches);
+    updateMotion();
+    let inView = false;
+    const updateVisibility = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      updateVisibility();
+    });
+    observer.observe(el);
+    document.addEventListener("visibilitychange", updateVisibility);
+    motion.addEventListener("change", updateMotion);
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", updateVisibility);
+      motion.removeEventListener("change", updateMotion);
     };
-  }, [active, paused, next, slides.length]);
+  }, [count]);
 
-  if (!slides.length) return null;
+  useEffect(() => {
+    if (!visible || paused || hovered || isOpen || count < 2) return;
+    const next = (active + 1) % count;
+    const warmup = setTimeout(() => setPreload(next), AUTOPLAY_MS - 2000);
+    const advance = setTimeout(() => setIndex(next), AUTOPLAY_MS);
+    return () => {
+      clearTimeout(warmup);
+      clearTimeout(advance);
+    };
+  }, [active, count, visible, paused, hovered, isOpen]);
 
+  if (!count) return null;
   const current = slides[active];
-  const detailHref =
-    current.mediaType === "tv" ? `/series/${current.id}` : `/movies/${current.id}`;
+  const href = current.mediaType === "tv" ? `/series/${current.id}` : `/movies/${current.id}`;
+  function selectSlide(i: number) {
+    setPaused(true);
+    setIndex((i + count) % count);
+  }
 
   return (
     <section
-      className="relative w-full"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      ref={section}
       aria-roledescription="carousel"
       aria-label="Featured recommendations"
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+      onPointerLeave={() => setHovered(false)}
+      onFocusCapture={(event) => {
+        if (!event.target.closest("[data-playback]")) setPaused(true);
+      }}
     >
       <BannerGlassEdge>
-        <div className="relative h-[430px] sm:h-[490px] lg:h-[560px] w-full">
-          {/* Stacked backdrop images */}
+        <div className="hero-frame relative flex w-full flex-col justify-end">
           {slides.map((slide, i) => {
-            const img = backdropUrl(slide.backdropPath, "lg");
-            if (!img) return null;
-            return (
-              <div
+            if (i !== active && i !== preload) return null;
+            const poster = posterUrl(slide.posterPath, "xl");
+            const img = backdropUrl(slide.backdropPath, "lg") ?? poster;
+            return img && (
+              <MediaImage
                 key={`${slide.mediaType}-${slide.id}`}
+                src={img}
+                fallbackSrc={poster}
+                alt=""
+                fill
+                priority={i === 0 && i === active}
+                sizes="(max-width: 1536px) 100vw, 1440px"
                 className={cn(
-                  "absolute inset-0 transition-all duration-700 ease-[var(--ease-liquid-out)]",
-                  i === active
-                    ? "opacity-100 scale-100 z-[1]"
-                    : "opacity-0 scale-[1.02] z-0 pointer-events-none"
+                  "object-cover transition-opacity duration-300",
+                  !slide.backdropPath && "object-[50%_28%]",
+                  i !== active && "opacity-0"
                 )}
-                aria-hidden={i !== active}
-              >
-                <Image
-                  src={img}
-                  alt={slide.title}
-                  fill
-                  priority={i === 0}
-                  sizes="(max-width: 1536px) 100vw, 1500px"
-                  className="object-cover object-top sm:object-center"
-                />
-              </div>
+              />
             );
           })}
+          <div aria-hidden className="hero-shade pointer-events-none absolute inset-0" />
 
-          {/* Warm cinema legibility scrims inside the glass bezel */}
-          <div
-            className="absolute inset-0 z-[2] pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(to top, rgba(13,11,9,0.92) 0%, rgba(13,11,9,0.62) 34%, rgba(13,11,9,0.24) 64%, rgba(13,11,9,0.10) 100%), linear-gradient(to right, rgba(13,11,9,0.88) 0%, rgba(13,11,9,0.52) 44%, transparent 78%)",
-            }}
-          />
-
-          {/* Slide Foreground Content */}
-          <div className="absolute inset-x-0 bottom-0 z-[3] p-5 sm:p-8 lg:p-10">
-            <div className="max-w-2xl">
-              <div key={active} className="space-y-3">
-                {/* Featured Liquid Glass Badge + Genres */}
-                <div
-                  className="flex flex-wrap items-center gap-2 liquid-rise"
-                  style={{ "--d": "0.02s" } as React.CSSProperties}
+          {count > 1 && (
+            <div className="relative z-10 mb-auto flex items-center justify-end p-3 sm:p-5">
+              <div role="group" aria-label="Featured slides" className="flex items-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md">
+                <button
+                  type="button"
+                  aria-label={paused ? "Play featured slides" : "Pause featured slides"}
+                  data-playback=""
+                  onClick={() => { setHovered(false); setPaused(!paused); }}
+                  className="hero-control"
                 >
-                  <GlassBadge
-                    speed={0.35}
-                    className="bg-amber-500/90 text-black text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+                  <FaIcon icon={paused ? faPlay : faPause} className="size-3.5" />
+                </button>
+                <button type="button" aria-label="Previous featured title" onClick={() => selectSlide(active - 1)} className="hero-control">
+                  <FaIcon icon={faChevronLeft} className="size-3.5" />
+                </button>
+                <span className="px-1 text-xs font-semibold tabular-nums sm:hidden">{active + 1} / {count}</span>
+                {slides.map((slide, i) => (
+                  <button
+                    type="button"
+                    key={`${slide.mediaType}-${slide.id}`}
+                    aria-label={`Go to slide ${i + 1}: ${slide.title}`}
+                    aria-current={i === active ? "true" : undefined}
+                    onClick={() => selectSlide(i)}
+                    className="hidden size-11 cursor-pointer place-items-center rounded-full sm:grid"
                   >
-                    Featured Pick
-                  </GlassBadge>
-                  {current.genres?.slice(0, 3).map((g) => (
-                    <span
-                      key={g}
-                      className="rounded-full bg-white/12 backdrop-blur-md px-2.5 py-0.5 text-xs font-medium text-white/90 ring-1 ring-white/20"
-                    >
-                      {g}
+                    <span className={cn("grid size-8 place-items-center rounded-full text-sm tabular-nums", i === active && "bg-white font-semibold text-black")}>
+                      {i + 1}
                     </span>
-                  ))}
-                </div>
-
-                {/* Title with signature liquid-wipe gradient reveal */}
-                <h1
-                  className="text-3xl font-bold text-white sm:text-4xl lg:text-5xl leading-[1.08] tracking-tight drop-shadow-sm liquid-wipe"
-                  style={{ "--d": "0.04s" } as React.CSSProperties}
-                >
-                  {current.title}
-                </h1>
-
-                {/* Metadata */}
-                <div
-                  className="flex items-center gap-3.5 text-sm font-medium text-white/80 liquid-rise tabular-nums"
-                  style={{ "--d": "0.10s" } as React.CSSProperties}
-                >
-                  {current.voteAverage != null && (
-                    <span className="flex items-center gap-1.5 text-amber-300 font-semibold">
-                      <FaIcon icon={faStar} className="h-3.5 w-3.5 text-amber-400" />
-                      {current.voteAverage.toFixed(1)}
-                    </span>
-                  )}
-                  {current.year && <span>{current.year}</span>}
-                  {current.tagline && (
-                    <span className="hidden truncate italic text-white/60 sm:inline max-w-sm">
-                      &ldquo;{current.tagline}&rdquo;
-                    </span>
-                  )}
-                </div>
-
-                {/* Overview */}
-                <p
-                  className="max-w-xl text-sm leading-relaxed text-white/80 line-clamp-2 sm:text-[15px] liquid-rise"
-                  style={{ "--d": "0.15s" } as React.CSSProperties}
-                >
-                  {current.overview}
-                </p>
-
-                {/* Actions */}
-                <div
-                  className="pt-1.5 flex flex-wrap items-center gap-2.5 sm:gap-3 liquid-rise"
-                  style={{ "--d": "0.20s" } as React.CSSProperties}
-                >
-                  <GlassButton
-                    asChild
-                    material="tinted"
-                    className="bg-white text-black"
-                    icon={<FaIcon icon={faPlay} className="h-3.5 w-3.5" />}
-                    iconPosition="start"
-                  >
-                    <Link href={detailHref}>View Details</Link>
-                  </GlassButton>
-                  <WatchlistButton
-                    mediaId={current.id}
-                    mediaType={current.mediaType || "movie"}
-                    title={current.title}
-                    posterPath={current.posterPath}
-                    releaseDate={current.releaseDate || null}
-                    voteAverage={current.voteAverage || null}
-                    className="bg-white/14 !text-white data-[glass-tone=light]:!text-white border-white/25 hover:bg-white/22"
-                  />
-                </div>
+                  </button>
+                ))}
+                <button type="button" aria-label="Next featured title" onClick={() => selectSlide(active + 1)} className="hero-control">
+                  <FaIcon icon={faChevronRight} className="size-3.5" />
+                </button>
               </div>
             </div>
-          </div>
-
-          {/* Slide HUD — top-right on phones, bottom-right on tablet/desktop */}
-          {slides.length > 1 && (
-            <div className="absolute right-4 top-4 sm:top-auto sm:right-6 sm:bottom-8 lg:right-8 lg:bottom-10 z-[3] flex items-center gap-2">
-              <GlassButton
-                type="button"
-                size="sm"
-                material="clear"
-                onClick={prev}
-                aria-label="Previous featured title"
-                className="hidden sm:inline-flex h-8 w-8 px-0 rounded-full text-white bg-black/35 border-white/20 hover:bg-black/55"
-              >
-                <FaIcon icon={faChevronLeft} className="h-3 w-3" />
-              </GlassButton>
-
-              <GlassButtonGroup
-                size="sm"
-                material="clear"
-                aria-label="Hero slides"
-              >
-                {slides.map((s, i) => (
-                  <GlassButtonGroupItem
-                    key={`${s.mediaType}-${s.id}`}
-                    onClick={() => goTo(i)}
-                    aria-label={`Go to slide ${i + 1}`}
-                    className={cn(
-                      "px-2.5 text-xs tabular-nums",
-                      i === active ? "text-white font-bold" : "text-white/55"
-                    )}
-                  >
-                    {i + 1}
-                  </GlassButtonGroupItem>
-                ))}
-              </GlassButtonGroup>
-
-              <GlassButton
-                type="button"
-                size="sm"
-                material="clear"
-                onClick={next}
-                aria-label="Next featured title"
-                className="hidden sm:inline-flex h-8 w-8 px-0 rounded-full text-white bg-black/35 border-white/20 hover:bg-black/55"
-              >
-                <FaIcon icon={faChevronRight} className="h-3 w-3" />
-              </GlassButton>
-            </div>
           )}
+
+          <div className="relative z-10 max-w-2xl space-y-3 p-4 sm:p-8 lg:p-10">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-white">
+              <span className="rounded-full bg-amber-400 px-2.5 py-1 font-bold text-black">Featured Pick</span>
+              {current.genres?.slice(0, 3).map((genre, i) => (
+                <span key={genre} className={cn("rounded-full bg-black/45 px-2.5 py-1 ring-1 ring-white/20", i === 2 && "hidden sm:inline")}>{genre}</span>
+              ))}
+            </div>
+            <h1 aria-live={paused ? "polite" : "off"} className="break-words text-3xl leading-[1.08] font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+              {current.title}
+            </h1>
+            <div className="flex items-center gap-3.5 text-sm font-medium text-white/90 tabular-nums">
+              {current.voteAverage != null && current.voteAverage > 0 && (
+                <span className="flex items-center gap-1.5 font-semibold text-amber-300">
+                  <FaIcon icon={faStar} className="size-3.5 text-amber-400" />
+                  {current.voteAverage.toFixed(1)}
+                </span>
+              )}
+              {current.year && <span>{current.year}</span>}
+              {current.tagline && <span className="hidden max-w-sm truncate italic sm:inline">{current.tagline}</span>}
+            </div>
+            {current.overview && (
+              <p className="line-clamp-2 max-w-xl text-sm leading-relaxed text-white/90 sm:text-[15px]">{current.overview}</p>
+            )}
+            <div className="flex flex-wrap items-center gap-2 pt-1.5 sm:gap-3">
+              <Link href={href} prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-black transition-transform active:scale-95 sm:px-5">
+                <FaIcon icon={faPlay} className="size-3.5" />
+                View Details
+              </Link>
+              <WatchlistButton
+                compact
+                mediaId={current.id}
+                mediaType={current.mediaType || "movie"}
+                title={current.title}
+                posterPath={current.posterPath}
+                releaseDate={current.releaseDate || null}
+                voteAverage={current.voteAverage || null}
+                className="min-h-11 bg-black/40! text-white! border-white/35! hover:bg-black/60!"
+              />
+            </div>
+          </div>
         </div>
       </BannerGlassEdge>
     </section>

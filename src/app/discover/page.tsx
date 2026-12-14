@@ -85,7 +85,7 @@ export default function DiscoverPage() {
           <Link href="/watch-tonight" className="group block focus-ring rounded-3xl">
             <GlassCard
               material="clear"
-              className="flex items-center justify-between gap-4 p-5 rounded-3xl transition-transform duration-200 group-hover:-translate-y-0.5"
+              className="flex h-full items-center justify-between gap-3 p-4 sm:p-5 rounded-3xl transition-transform duration-200 group-hover:-translate-y-0.5"
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent shrink-0">
@@ -93,16 +93,16 @@ export default function DiscoverPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-default group-hover:text-accent transition-colors">
-                    Watch Tonight Wizard
+                    Watch Tonight
                   </p>
-                  <p className="text-xs text-muted truncate">
-                    5 quick questions to pick tonight&apos;s movie
+                  <p className="text-xs leading-relaxed text-muted">
+                    Get a pick in five questions.
                   </p>
                 </div>
               </div>
               <FaIcon
                 icon={faArrowRight}
-                className="h-3.5 w-3.5 text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all"
+                className="h-3.5 w-3.5 text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-[transform,color] duration-150 ease-out"
               />
             </GlassCard>
           </Link>

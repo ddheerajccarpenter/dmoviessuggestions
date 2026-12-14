@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef, useState, useCallback, type MouseEvent } from "react";
+import { useRef, useCallback, type MouseEvent } from "react";
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
-import type { MediaItem } from "@/types/movie";
-import { MovieCard } from "./movie-card";
+import { MovieCard, type MovieCardItem } from "./movie-card";
 import { MovieRowSkeleton } from "./skeletons";
 import { GlassButton } from "@/components/liquid-glass";
 import { LiquidReveal } from "@/components/ui/liquid-reveal";
@@ -18,11 +17,10 @@ export function MovieRow({
 }: {
   title: string;
   subtitle?: string;
-  items: MediaItem[];
+  items: MovieCardItem[];
   loading?: boolean;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState(false);
 
   const scrollBy = useCallback((dir: "left" | "right") => {
     const el = scrollerRef.current;
@@ -30,7 +28,7 @@ export function MovieRow({
     const amount = Math.round(el.clientWidth * 0.85);
     el.scrollBy({
       left: dir === "left" ? -amount : amount,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   }, []);
 
@@ -40,9 +38,8 @@ export function MovieRow({
   return (
     <LiquidReveal>
       <section
+        aria-label={title}
         className="group/row relative row-contain"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
       >
         {/* Header */}
         <div className="mb-3.5 flex items-end justify-between px-4 sm:px-6 lg:px-8 xl:px-12 mx-auto max-w-page">
@@ -63,7 +60,6 @@ export function MovieRow({
         <div className="relative mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
           <ScrollButton
             dir="left"
-            visible={hovered}
             onClick={() => scrollBy("left")}
           />
 
@@ -74,19 +70,18 @@ export function MovieRow({
               "pb-4 pt-1"
             )}
           >
-            {items.map((item, i) => (
+            {items.map((item) => (
               <div
                 key={`${item.mediaType}-${item.id}`}
                 className="w-[145px] flex-shrink-0 snap-start sm:w-[175px] md:w-[195px] lg:w-[215px]"
               >
-                <MovieCard item={item} priority={i < 5} />
+                <MovieCard item={item} />
               </div>
             ))}
           </div>
 
           <ScrollButton
             dir="right"
-            visible={hovered}
             onClick={() => scrollBy("right")}
           />
         </div>
@@ -97,22 +92,18 @@ export function MovieRow({
 
 function ScrollButton({
   dir,
-  visible,
   onClick,
 }: {
   dir: "left" | "right";
-  visible: boolean;
   onClick: (e: MouseEvent<HTMLElement>) => void;
 }) {
   const icon = dir === "left" ? faChevronLeft : faChevronRight;
   return (
     <div
       className={cn(
-        "absolute top-[42%] z-20 hidden -translate-y-1/2 lg:block transition-all duration-200 group-focus-within/row:opacity-100 group-focus-within/row:scale-100 group-focus-within/row:pointer-events-auto",
+        "absolute top-[42%] z-20 hidden -translate-y-1/2 lg:block transition-[opacity,transform] duration-200 ease-[var(--ease-liquid-out)] group-focus-within/row:opacity-100 group-focus-within/row:scale-100 group-focus-within/row:pointer-events-auto",
         dir === "left" ? "left-2 sm:left-4" : "right-2 sm:right-4",
-        visible
-          ? "opacity-100 scale-100"
-          : "opacity-0 scale-90 pointer-events-none"
+        "opacity-0 scale-90 pointer-events-none group-hover/row:opacity-100 group-hover/row:scale-100 group-hover/row:pointer-events-auto"
       )}
     >
       <GlassButton

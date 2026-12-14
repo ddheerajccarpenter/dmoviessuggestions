@@ -14,7 +14,6 @@ import {
   faUsers,
 } from "@fortawesome/free-solid-svg-icons";
 import { CacheStorage, CACHE_KEYS } from "@/lib/cache";
-import { GlassButton } from "@/components/liquid-glass";
 import {
   GlassDropdownMenu,
   GlassDropdownMenuContent,
@@ -37,15 +36,10 @@ export function UserMenu() {
 
   if (!isSignedIn) {
     return (
-      <GlassButton
-        asChild
-        size="sm"
-        material="clear"
-        icon={<FaIcon icon={faUser} className="h-3.5 w-3.5" />}
-        iconPosition="start"
-      >
-        <Link href={signInHref}>Sign In</Link>
-      </GlassButton>
+      <Link href={signInHref} aria-label="Sign In" className="nav-action sm:w-auto sm:gap-2 sm:px-4">
+        <FaIcon icon={faUser} className="size-4" />
+        <span className="hidden text-sm font-semibold sm:inline">Sign In</span>
+      </Link>
     );
   }
 
@@ -84,7 +78,7 @@ export function UserMenu() {
     <GlassDropdownMenu tempo="quick">
       <GlassDropdownMenuTrigger
         aria-label="Account menu"
-        className="h-9 px-2 gap-1.5"
+        className="h-11! w-11 px-0! gap-1.5 sm:w-auto sm:px-3!"
       >
         {user?.imageUrl ? (
           <img
@@ -98,7 +92,7 @@ export function UserMenu() {
             <FaIcon icon={faUser} className="h-3 w-3" />
           </div>
         )}
-        <FaIcon icon={faChevronDown} className="h-3 w-3 opacity-70" />
+        <FaIcon icon={faChevronDown} className="hidden size-3 opacity-70 sm:block" />
       </GlassDropdownMenuTrigger>
 
       <GlassDropdownMenuContent align="end" className="w-56">

@@ -30,6 +30,7 @@ interface WatchlistButtonProps {
   releaseDate: string | null;
   voteAverage: number | null;
   className?: string;
+  compact?: boolean;
 }
 
 export function WatchlistButton({
@@ -40,6 +41,7 @@ export function WatchlistButton({
   releaseDate,
   voteAverage,
   className,
+  compact = false,
 }: WatchlistButtonProps) {
   const { isSignedIn } = useSafeAuth();
   const pathname = usePathname();
@@ -126,6 +128,12 @@ export function WatchlistButton({
 
   const isInAnyList = watchlists.some((wl) => wl.contains);
 
+  const action = isInAnyList ? "Saved" : "Save to Watchlist";
+  const label = compact && !isInAnyList ? (
+    <span>Save<span className="hidden sm:inline"> to Watchlist</span></span>
+  ) : action;
+  const buttonClass = cn("min-h-11", compact && "max-sm:px-3!", className);
+
   if (!isSignedIn) {
     return (
       <GlassButton
@@ -138,9 +146,10 @@ export function WatchlistButton({
         }
         icon={<FaIcon icon={faBookmark} className="h-3.5 w-3.5" />}
         iconPosition="start"
-        className={className}
+        aria-label="Save to Watchlist"
+        className={buttonClass}
       >
-        Save to Watchlist
+        {label}
       </GlassButton>
     );
   }
@@ -153,14 +162,15 @@ export function WatchlistButton({
       tempo="quick"
     >
       <GlassPopoverTrigger
+        aria-label={action}
         className={cn(
           "h-10 px-4 text-sm font-semibold",
           isInAnyList && "text-accent",
-          className
+          buttonClass
         )}
       >
         <FaIcon icon={faBookmark} className={cn("h-3.5 w-3.5", isInAnyList && "text-accent")} />
-        <span>{isInAnyList ? "Saved" : "Save to Watchlist"}</span>
+        <span>{label}</span>
       </GlassPopoverTrigger>
 
       <GlassPopoverContent
@@ -168,7 +178,7 @@ export function WatchlistButton({
         side="bottom"
         align="start"
         sideOffset={8}
-        className="w-80 overflow-hidden"
+        className="w-80 max-h-[min(26rem,70dvh)] overflow-y-auto overscroll-contain"
       >
         <GlassPopoverTitle className="text-xs font-semibold uppercase tracking-wider opacity-70">
           Add to Playlist
@@ -179,7 +189,7 @@ export function WatchlistButton({
             <FaIcon icon={faSpinner} spin className="h-4 w-4 opacity-60" />
           </div>
         ) : (
-          <div className="space-y-1.5 max-h-48 overflow-y-auto scrollbar-none py-1">
+          <div className="space-y-1.5 max-h-48 overflow-y-auto overscroll-contain scrollbar-none py-1">
             {watchlists.map((wl) => (
               <div
                 key={wl.id}
@@ -209,7 +219,7 @@ export function WatchlistButton({
             <GlassInput
               size="sm"
               clearable={false}
-              placeholder="New list name..."
+              placeholder="New list name…"
               value={newListName}
               onValueChange={setNewListName}
               disabled={creating}

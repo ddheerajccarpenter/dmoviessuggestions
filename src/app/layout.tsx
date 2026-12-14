@@ -1,17 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Suspense } from "react";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { themeInitScript } from "@/components/theme/theme-script";
 import { TopNav } from "@/components/layout/top-nav";
 import { BottomNav } from "@/components/layout/bottom-nav";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 const APP_NAME = "DMovies Suggestions";
 const APP_DESCRIPTION =
@@ -50,16 +44,15 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-import { Suspense } from "react";
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <head>
         <link rel="preconnect" href="https://image.tmdb.org" crossOrigin="anonymous" />
@@ -70,8 +63,8 @@ export default function RootLayout({
         <Providers>
           <div className="flex min-h-dvh flex-col">
             <TopNav />
-            <main className="flex-1 pb-24 sm:pb-28">{children}</main>
-            <Suspense fallback={<nav className="fixed inset-x-0 bottom-3 z-50 mx-auto h-16 max-w-md rounded-full bg-surface/80 backdrop-blur-xl border border-default" />}>
+            <main className="min-w-0 flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">{children}</main>
+            <Suspense fallback={<nav className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto h-16 max-w-md rounded-full bg-surface/80 backdrop-blur-xl border border-default" />}>
               <BottomNav />
             </Suspense>
           </div>

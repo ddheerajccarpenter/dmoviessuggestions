@@ -605,7 +605,7 @@ export const searchMulti = cache(
           i.overview.toLowerCase().includes(q) ||
           (i.genres || []).some((g) => g.toLowerCase().includes(q))
       );
-      return matches.length > 0 ? matches : FALLBACK_CATALOG.slice(0, 8);
+      return matches;
     }
     return [];
   }

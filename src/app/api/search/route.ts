@@ -13,19 +13,21 @@ export async function GET(request: NextRequest) {
 
   try {
     const [mediaResults, allCollections] = await Promise.all([
-      searchMulti(query),
+      type === "collections" ? Promise.resolve([]) : searchMulti(query),
       type === "all" || type === "collections"
         ? getCollections().catch(() => [])
         : Promise.resolve([]),
     ]);
 
+    const qLower = query.toLowerCase();
     const filtered = mediaResults
       .filter((item) => {
         if (type === "movie") return item.mediaType === "movie";
         if (type === "tv") return item.mediaType === "tv";
         return true;
       })
-      .slice(0, 12)
+      .sort((a, b) => Number(b.title.toLowerCase() === qLower) - Number(a.title.toLowerCase() === qLower))
+      .slice(0, type === "all" ? 20 : 12)
       .map((item) => ({
         id: item.id,
         mediaType: item.mediaType,
@@ -35,7 +37,6 @@ export async function GET(request: NextRequest) {
         posterPath: item.posterPath,
       }));
 
-    const qLower = query.toLowerCase();
     const matchedCollections = allCollections
       .filter(
         (c) =>

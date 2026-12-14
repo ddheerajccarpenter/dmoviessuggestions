@@ -24,12 +24,10 @@ import {
   faWandMagicSparkles,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
-import { GlassButton, GlassCard } from "@/components/liquid-glass";
-import {
-  GlassSearch,
-  type GlassSearchItem,
-  type GlassSearchLayer,
-} from "@/components/liquid-glass/glass-search";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Command, CommandInput, CommandItem, CommandList } from "@ui-sdk/react/command";
+import { cn } from "@/lib/utils";
+import type { GlassSearchItem } from "@/components/liquid-glass/glass-search";
 import { FaIcon } from "@/components/ui/fa-icon";
 import { useRecentSearches } from "@/hooks/use-recent-searches";
 
@@ -84,7 +82,7 @@ const QUICK_ROUTES: GlassSearchItem[] = [
   {
     value: "route:/swipe",
     label: "Swipe Mode",
-    description: "Tinder-style deck to train your taste profile",
+    description: "Swipe through titles to refine your picks",
     keywords: ["swipe", "cards", "like", "taste"],
     icon: <FaIcon icon={faFire} className="h-4 w-4 text-accent" />,
   },
@@ -146,6 +144,7 @@ const SUGGESTION_CHIPS = [
 export function GlobalSearchProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
   const [defaultLayer, setDefaultLayer] = useState<string | null>(null);
 
   useEffect(() => {
@@ -153,6 +152,7 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   const openSearch = useCallback((initialLayer: string | null = null) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setDefaultLayer(initialLayer);
     setIsOpen(true);
   }, []);
@@ -166,11 +166,12 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setIsOpen((prev) => !prev);
+        if (isOpen) closeSearch();
+        else openSearch();
         return;
       }
 
-      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (!isOpen && e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const target = e.target as HTMLElement | null;
         const tag = target?.tagName?.toLowerCase();
         if (
@@ -188,7 +189,7 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openSearch]);
+  }, [openSearch, closeSearch, isOpen]);
 
   const value = useMemo(
     () => ({ isOpen, defaultLayer, openSearch, closeSearch }),
@@ -198,60 +199,158 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
   return (
     <GlobalSearchContext.Provider value={value}>
       {children}
-      {/* Subtle full-page blur veil behind TopNav while searching */}
-      {isOpen && (
-        <div
-          aria-hidden
-          onClick={closeSearch}
-          className="fixed inset-0 z-40 bg-black/15 dark:bg-black/35 backdrop-blur-[6px] transition-opacity duration-200 animate-[glass-fade_.18s_ease-out]"
-        />
-      )}
+      <Dialog.Root open={isOpen} onOpenChange={(open) => !open && closeSearch()}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/30 backdrop-blur-[3px]" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              opener.current?.focus({ preventScroll: true });
+            }}
+            className="search-panel fixed inset-x-3 z-[70] mx-auto max-w-xl overflow-hidden rounded-3xl border border-strong text-default shadow-xl outline-none liquid-drop-in"
+          >
+            <Dialog.Title className="sr-only">Instant search</Dialog.Title>
+            <SearchPanel key={defaultLayer} />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </GlobalSearchContext.Provider>
   );
 }
 
-/**
- * In-place pop-up Liquid Glass search anchored right inside TopNav at the Search button's position.
- */
 export function TopNavSearchSlot() {
-  const router = useRouter();
-  const { isOpen, defaultLayer, openSearch, closeSearch } = useGlobalSearch();
-  const [queryText, setQueryText] = useState("");
-  const [activeLayer, setActiveLayer] = useState<string | null>(defaultLayer);
-  const slotRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const { searches, push } = useRecentSearches();
+  const { isOpen, openSearch } = useGlobalSearch();
+  return (
+    <button
+      type="button"
+      aria-label="Open instant search"
+      aria-haspopup="dialog"
+      aria-expanded={isOpen}
+      onClick={() => openSearch()}
+      className="nav-action sm:w-auto sm:gap-2 sm:px-4"
+    >
+      <FaIcon icon={faMagnifyingGlass} className="size-4" />
+      <span className="hidden text-sm sm:inline">Search</span>
+      <kbd className="hidden rounded-md border border-strong px-1.5 py-0.5 font-sans text-xs text-muted md:inline-flex">
+        ⌘K
+      </kbd>
+    </button>
+  );
+}
 
-  useEffect(() => {
-    setActiveLayer(defaultLayer);
-  }, [defaultLayer]);
+const SCOPES = [
+  { value: "movies", label: "Movies", icon: faFilm },
+  { value: "series", label: "Series", icon: faTv },
+  { value: "ai", label: "AI Vibe", icon: faWandMagicSparkles },
+  { value: "explore", label: "Quick Go", icon: faCompass },
+];
 
-  // Autofocus the GlassSearch input when opened; reset text on close
-  useEffect(() => {
-    if (!isOpen) {
-      setQueryText("");
-      setActiveLayer(null);
-      return;
-    }
-    const id = requestAnimationFrame(() => {
-      const input = slotRef.current?.querySelector<HTMLInputElement>("input");
-      input?.focus();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [isOpen]);
+type Matches = {
+  query: string;
+  items: ApiSearchItem[];
+  collections: ApiCollectionItem[];
+  failed?: boolean;
+};
 
-  // Escape closes if GlassSearch didn't already clear its query/layer
+function useMatches(query: string) {
+  const [matches, setMatches] = useState<Matches | null>(null);
   useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented) {
-        closeSearch();
-        requestAnimationFrame(() => triggerRef.current?.focus());
+    if (query.length < 2) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    // The endpoint already returns titles and collections together.
+    const deadline = setTimeout(() => {
+      controller.abort();
+      setMatches({ query, items: [], collections: [], failed: true });
+    }, 7000);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal });
+        if (!res.ok) throw new Error();
+        const { items, collections } = await res.json();
+        if (!signal.aborted) setMatches({ query, items, collections });
+      } catch {
+        if (!signal.aborted) setMatches({ query, items: [], collections: [], failed: true });
+      } finally {
+        clearTimeout(deadline);
       }
+    }, 220);
+    return () => {
+      clearTimeout(deadline);
+      clearTimeout(timer);
+      controller.abort();
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, closeSearch]);
+  }, [query]);
+  return matches?.query === query ? matches : null;
+}
+
+function SearchPanel() {
+  const router = useRouter();
+  const { defaultLayer, closeSearch } = useGlobalSearch();
+  const [scope, setScope] = useState(defaultLayer);
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const { searches, push } = useRecentSearches();
+  const term = query.trim();
+  const matches = useMatches(scope === "ai" ? "" : term);
+  const loading = scope !== "ai" && term.length >= 2 && !matches;
+
+  // Mobile browsers can shrink only the visual viewport when the keyboard opens.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const dialog = panel.current?.closest<HTMLElement>('[role="dialog"]');
+    if (!viewport || !dialog) return;
+    const resize = () => {
+      dialog.style.setProperty("--visible-height", `${viewport.height}px`);
+      dialog.style.setProperty("--visible-top", `${viewport.offsetTop}px`);
+    };
+    resize();
+    viewport.addEventListener("resize", resize);
+    viewport.addEventListener("scroll", resize);
+    return () => {
+      viewport.removeEventListener("resize", resize);
+      viewport.removeEventListener("scroll", resize);
+    };
+  }, []);
+
+  // Wait for titles before registering shortcuts so Enter targets the top result.
+  const results: GlassSearchItem[] = [];
+  if (!scope || scope === "movies" || scope === "series") {
+    for (const item of matches?.items ?? []) {
+      const movie = item.mediaType === "movie";
+      if (scope && scope !== (movie ? "movies" : "series")) continue;
+      results.push({
+        value: `${item.mediaType}:${item.id}`,
+        label: item.title,
+        description: [movie ? "Movie" : "Series", item.year, item.voteAverage ? item.voteAverage.toFixed(1) + " rating" : ""].filter(Boolean).join(" · "),
+        icon: <FaIcon icon={movie ? faFilm : faTv} className="size-4" />,
+      });
+    }
+  }
+  if (scope === "explore" || (!scope && term.length >= 2 && !loading)) {
+    const needle = term.toLowerCase();
+    results.push(...QUICK_ROUTES.filter((item) =>
+      [item.label, ...(item.keywords ?? [])].some((text) => text.toLowerCase().includes(needle))
+    ));
+    for (const col of matches?.collections ?? []) {
+      results.push({
+        value: `collection:${col.slug}`,
+        label: col.name,
+        description: col.description,
+        icon: <FaIcon icon={faLayerGroup} className="size-4" />,
+      });
+    }
+  }
+  if (term && (!scope || scope === "ai") && !loading) {
+    results.push({
+      value: `search:${term}`,
+      label: `Search for “${term}”`,
+      description: "All results and AI matches",
+      icon: <FaIcon icon={faWandMagicSparkles} className="size-4" />,
+    });
+  }
 
   const navigateAndClose = useCallback(
     (href: string, searchQueryToRecord?: string) => {
@@ -260,107 +359,6 @@ export function TopNavSearchSlot() {
       router.push(href);
     },
     [push, closeSearch, router]
-  );
-
-  const layers = useMemo<GlassSearchLayer[]>(
-    () => [
-      {
-        value: "movies",
-        label: "Movies",
-        icon: <FaIcon icon={faFilm} className="h-4 w-4 text-accent" />,
-        search: async (query, signal) => {
-          const trimmed = query.trim();
-          if (trimmed.length < 2) return [];
-          const res = await fetch(
-            `/api/search?q=${encodeURIComponent(trimmed)}&type=movie`,
-            { signal }
-          );
-          if (!res.ok) return [];
-          const data = (await res.json()) as { items?: ApiSearchItem[] };
-          return (data.items || []).slice(0, 6).map((item) => ({
-            value: `movie:${item.id}`,
-            label: item.title,
-            description: [
-              item.year || "Movie",
-              item.voteAverage && item.voteAverage > 0
-                ? `${item.voteAverage.toFixed(1)} rating`
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          }));
-        },
-      },
-      {
-        value: "series",
-        label: "Series",
-        icon: <FaIcon icon={faTv} className="h-4 w-4 text-accent" />,
-        search: async (query, signal) => {
-          const trimmed = query.trim();
-          if (trimmed.length < 2) return [];
-          const res = await fetch(
-            `/api/search?q=${encodeURIComponent(trimmed)}&type=tv`,
-            { signal }
-          );
-          if (!res.ok) return [];
-          const data = (await res.json()) as { items?: ApiSearchItem[] };
-          return (data.items || []).slice(0, 5).map((item) => ({
-            value: `tv:${item.id}`,
-            label: item.title,
-            description: [
-              item.year || "TV Series",
-              item.voteAverage && item.voteAverage > 0
-                ? `${item.voteAverage.toFixed(1)} rating`
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          }));
-        },
-      },
-      {
-        value: "ai",
-        label: "AI Vibe",
-        icon: <FaIcon icon={faWandMagicSparkles} className="h-4 w-4 text-accent" />,
-        search: async (query) => {
-          const trimmed = query.trim();
-          if (trimmed.length < 2) return [];
-          return [
-            {
-              value: `search:${trimmed}`,
-              label: `Search all & AI matches for "${trimmed}"`,
-              description: "Ask Gemini AI + view all TMDB results",
-              keywords: trimmed.split(/\s+/),
-            },
-          ];
-        },
-      },
-      {
-        value: "explore",
-        label: "Quick Go",
-        icon: <FaIcon icon={faCompass} className="h-4 w-4 text-muted" />,
-        items: QUICK_ROUTES,
-        search: async (query, signal) => {
-          const trimmed = query.trim();
-          if (trimmed.length < 2) return [];
-          const res = await fetch(
-            `/api/search?q=${encodeURIComponent(trimmed)}&type=collections`,
-            { signal }
-          );
-          if (!res.ok) return [];
-          const data = (await res.json()) as {
-            collections?: ApiCollectionItem[];
-          };
-          return (data.collections || []).map((col) => ({
-            value: `collection:${col.slug}`,
-            label: col.name,
-            description: col.description,
-            icon: <FaIcon icon={faLayerGroup} className="h-4 w-4 text-accent" />,
-          }));
-        },
-      },
-    ],
-    []
   );
 
   const handleAction = useCallback(
@@ -400,128 +398,127 @@ export function TopNavSearchSlot() {
     [navigateAndClose]
   );
 
+  const suggestions = !term && scope !== "explore";
+  const message = matches?.failed
+    ? "Suggestions unavailable. Try again or use full search."
+    : loading
+      ? "Searching…"
+      : !suggestions && !results.length
+        ? term.length < 2 ? "Enter at least two characters." : "No matches. Try another title or filter."
+        : "";
+
   return (
-    <div ref={slotRef} className="relative flex items-center">
-      <GlassButton
-        ref={triggerRef}
-        type="button"
-        size="sm"
-        material="clear"
-        onClick={() => (isOpen ? closeSearch() : openSearch())}
-        aria-expanded={isOpen}
-        aria-label="Open instant search"
-        className="h-9 sm:w-auto w-9 px-0 sm:px-3.5 rounded-full gap-2"
-      >
-        <FaIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline text-xs font-medium text-muted">
-          Search
-        </span>
-        <kbd className="hidden md:inline-flex items-center rounded-md border border-black/10 dark:border-white/15 px-1.5 py-0.5 text-[10px] font-mono text-muted">
-          ⌘K
-        </kbd>
-      </GlassButton>
+    <Command
+      ref={panel}
+      query={query}
+      onQueryChange={setQuery}
+      filter={false}
+      status={loading ? "loading" : "idle"}
+      onAction={(value) => {
+        const item = results.find((result) => result.value === value);
+        if (item) handleAction(item);
+      }}
+      className="flex max-h-[inherit] flex-col"
+    >
+      <div className="flex shrink-0 items-center gap-3 border-b border-default py-2 pr-2 pl-5">
+        <FaIcon icon={faMagnifyingGlass} className="size-4 text-muted" />
+        <CommandInput
+          ref={input}
+          aria-label="Search movies, series, and moods"
+          placeholder={scope === "ai" ? "Describe a mood" : "Movies, series, moods"}
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="search"
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === "Backspace" && !query) setScope(null);
+            if (event.key === "Enter" && term && results.length === 0) {
+              event.preventDefault();
+              navigateAndClose(`/search?q=${encodeURIComponent(term)}`, term);
+            }
+          }}
+          className="h-11 min-w-0 flex-1 truncate bg-transparent text-base outline-none placeholder:text-muted"
+        />
+        <Dialog.Close aria-label="Close search" className="nav-action">
+          <FaIcon icon={faXmark} className="size-4" />
+        </Dialog.Close>
+      </div>
 
-      {/* Anchored in-place Liquid Glass popup (at exact Search position on sm+, top row on mobile) */}
-      {isOpen && (
-        <div
-          className="fixed inset-x-3 top-[calc(0.5rem+env(safe-area-inset-top))] sm:inset-x-auto sm:absolute sm:-top-1.5 sm:right-0 z-[70] sm:w-[min(30rem,calc(100vw-11rem))] lg:w-[32rem] origin-top-right space-y-2.5 liquid-drop-in"
-          role="dialog"
-          aria-label="Instant search"
-        >
-          <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <GlassSearch
-                key={`search-${defaultLayer || "all"}`}
-                label="Search movies, series, and moods"
-                placeholder="Search movies, series, vibes, or moods..."
-                layers={layers}
-                defaultLayer={defaultLayer}
-                onLayerChange={setActiveLayer}
-                arrive
-                tempo="quick"
-                layersAfter={800}
-                onQueryChange={setQueryText}
-                onAction={handleAction}
-                empty="No matching titles — try AI Vibe or another keyword."
-                className="w-full"
-              />
-            </div>
+      <div className="grid shrink-0 grid-cols-4 gap-1 border-b border-default p-1.5 sm:p-2" role="group" aria-label="Search filters">
+        {SCOPES.map(({ value, label, icon }) => (
+          <button
+            type="button"
+            key={value}
+            aria-pressed={scope === value}
+            onClick={() => {
+              setScope(scope === value ? null : value);
+              input.current?.focus({ preventScroll: true });
+            }}
+            className={cn(
+              "flex min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-xs font-medium sm:flex-row sm:gap-2 sm:text-sm",
+              scope === value ? "bg-accent text-accent-contrast" : "text-soft hover:bg-[var(--accent-soft)]"
+            )}
+          >
+            <FaIcon icon={icon} className="size-3.5" />
+            {label}
+          </button>
+        ))}
+      </div>
 
-            <GlassButton
-              type="button"
-              size="sm"
-              material="clear"
-              onClick={closeSearch}
-              aria-label="Close search"
-              className="h-12 w-12 px-0 rounded-full shrink-0"
-            >
-              <FaIcon icon={faXmark} className="h-4 w-4" />
-            </GlassButton>
-          </div>
-
-          {queryText.trim() === "" && activeLayer === null && (
-            <GlassCard
-              material="clear"
-              tint={0.8}
-              blur={14}
-              className="rounded-3xl p-4 space-y-3 border border-black/10 dark:border-white/15 shadow-elevated"
-            >
-              {searches.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
-                    <FaIcon icon={faClock} className="h-3 w-3" />
-                    Recent
+      <div className="min-h-0 overflow-y-auto overscroll-contain">
+        {suggestions && (
+          <div className="space-y-4 p-4">
+            {[{ label: "Recent", terms: searches.slice(0, 5) }, { label: "Popular prompts", terms: SUGGESTION_CHIPS }].map(({ label, terms }) =>
+              terms.length > 0 && (
+                <div key={label} className="space-y-2">
+                  <p className="flex items-center gap-1.5 text-sm font-semibold">
+                    {label === "Recent" && <FaIcon icon={faClock} className="size-3 text-muted" />}
+                    {label}
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {searches.slice(0, 5).map((term) => (
-                      <GlassButton
-                        key={term}
+                  <div className="flex flex-wrap gap-2">
+                    {terms.map((sample) => (
+                      <button
+                        key={sample}
                         type="button"
-                        size="sm"
-                        material="clear"
-                        onClick={() =>
-                          navigateAndClose(
-                            `/search?q=${encodeURIComponent(term)}`,
-                            term
-                          )
-                        }
-                        className="h-7 px-3 text-xs rounded-full"
+                        onClick={() => {
+                          if (scope === "movies" || scope === "series") {
+                            setQuery(sample);
+                            input.current?.focus();
+                          } else {
+                            navigateAndClose(`/search?q=${encodeURIComponent(sample)}`, sample);
+                          }
+                        }}
+                        className="min-h-11 max-w-full cursor-pointer truncate rounded-full border border-default bg-subtle px-3.5 text-sm hover:bg-[var(--accent-soft)]"
                       >
-                        {term}
-                      </GlassButton>
+                        {sample}
+                      </button>
                     ))}
                   </div>
                 </div>
-              )}
-
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  Popular Prompts
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {SUGGESTION_CHIPS.map((sample) => (
-                    <GlassButton
-                      key={sample}
-                      type="button"
-                      size="sm"
-                      material="clear"
-                      onClick={() =>
-                        navigateAndClose(
-                          `/search?q=${encodeURIComponent(sample)}`,
-                          sample
-                        )
-                      }
-                      className="h-7 px-3 text-xs rounded-full"
-                    >
-                      {sample}
-                    </GlassButton>
-                  ))}
-                </div>
-              </div>
-            </GlassCard>
-          )}
-        </div>
-      )}
-    </div>
+              )
+            )}
+          </div>
+        )}
+        {message && <p role="status" className="px-5 py-3 text-sm text-muted">{message}</p>}
+        <CommandList aria-label="Search results" className="empty:hidden p-1.5">
+          {results.map((item) => (
+            <CommandItem
+              key={item.value}
+              value={item.value}
+              label={item.label}
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 aria-selected:bg-[var(--accent-soft)] data-[highlighted]:bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)]"
+            >
+              <span className="grid size-6 shrink-0 place-items-center text-accent">
+                {item.icon ?? <FaIcon icon={faCompass} className="size-4" />}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold">{item.label}</span>
+                <span className="block truncate text-xs text-muted">{item.description}</span>
+              </span>
+            </CommandItem>
+          ))}
+        </CommandList>
+      </div>
+    </Command>
   );
 }

@@ -13,7 +13,7 @@
 //     ))}
 //   </div>
 //
-// Contract: options carry role="radio" or role="tab"; the selected option contains the
+// Contract: options carry role="radio", role="tab" or data-glass-option; the selected option contains the
 // flat highlight element marked `data-glass-highlight`. Its background colour is the
 // lens colour and its corners are the lens's corners: `rounded-full` travels as a pill,
 // `rounded-lg` as a rounded rectangle, and the corners grow with the lens as it swells.
@@ -37,6 +37,7 @@ import { GlassStyles } from './glass-layer'
 import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
+const OPTION_SELECTOR = '[role="radio"], [role="tab"], [data-glass-option]'
 const OPTION_UNITS = 80
 const OPTICS = (OPTION_UNITS * 1.35) / 120
 /** The lens swells while it travels: width +12 %, height +35 %. */
@@ -232,7 +233,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       mx.v = my.v = mw.v = mh.v = mr.v = 0
     }
     const options = () =>
-      [...root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')].map((el) => {
+      [...root.querySelectorAll<HTMLElement>(OPTION_SELECTOR)].filter((el) => el.offsetWidth > 0).map((el) => {
         const a = root.getBoundingClientRect()
         const b = el.getBoundingClientRect()
         return { el, x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: b.width, h: b.height }
@@ -573,10 +574,20 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       dragX = dragY = null
       engine.wake()
     }
+    // A touch drag already activates the destination in onUp. Suppress the
+    // browser click on the starting link without affecting keyboard clicks.
+    const onClick = (e: MouseEvent) => {
+      if (!moved || !e.isTrusted || e.detail === 0 || !(e.target instanceof Element)) return
+      if (!e.target.closest('a[data-glass-option]')) return
+      e.preventDefault()
+      e.stopPropagation()
+      moved = false
+    }
     const onDown = (e: PointerEvent) => {
+      if (finger === -1) moved = false
       byKey = false
       if (e.button !== 0 || finger !== -1 || reduced.matches || !target || !view.visible) return
-      const option = e.target instanceof Element ? e.target.closest('[role="radio"], [role="tab"]') : null
+      const option = e.target instanceof Element ? e.target.closest(OPTION_SELECTOR) : null
       if (!option) return
       clearTimeout(holdTimer)
       clearTimeout(graceTimer)
@@ -606,6 +617,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       if (finger !== -1) e.preventDefault()
     }
     root.addEventListener('pointerdown', onDown)
+    root.addEventListener('click', onClick, true)
     root.addEventListener('keydown', onKey, { capture: true })
     root.addEventListener('dragstart', onDragStart)
     const touchAction = root.style.touchAction
@@ -630,6 +642,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       ro.disconnect()
       mo.disconnect()
       root.removeEventListener('pointerdown', onDown)
+      root.removeEventListener('click', onClick, true)
       root.removeEventListener('keydown', onKey, { capture: true })
       root.removeEventListener('dragstart', onDragStart)
       removeEventListener('pointermove', onMove)

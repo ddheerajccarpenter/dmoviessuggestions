@@ -27,17 +27,36 @@ export function MovieRowSkeleton() {
 
 export function HeroSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-page px-3 sm:px-6 lg:px-8 xl:px-12 pt-3 sm:pt-5">
-      <div className="skeleton h-[440px] sm:h-[505px] lg:h-[576px] w-full rounded-[28px] sm:rounded-[36px]" />
+    <div className="mx-auto w-full max-w-page px-3 pt-3 sm:px-6 sm:pt-5 lg:px-8 xl:px-12" role="status">
+      <span className="sr-only">Loading featured titles</span>
+      <div className="rounded-[28px] border border-default p-1.5 sm:rounded-[36px] sm:p-2">
+        <div aria-hidden className="hero-frame flex flex-col justify-end gap-4 rounded-[22px] bg-subtle p-4 sm:rounded-[28px] sm:p-8 lg:p-10">
+          <div className="skeleton h-5 w-28 rounded-full" />
+          <div className="skeleton h-9 w-3/4 max-w-md rounded-xl sm:h-12" />
+          <div className="skeleton h-4 w-28 rounded" />
+          <div className="space-y-2">
+            <div className="skeleton h-3.5 w-full max-w-xl rounded" />
+            <div className="skeleton h-3.5 w-2/3 max-w-sm rounded" />
+          </div>
+          <div className="flex gap-2">
+            <div className="skeleton h-11 w-32 rounded-full" />
+            <div className="skeleton h-11 w-24 rounded-full sm:w-40" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
 export function HomeSkeleton() {
   return (
-    <div className="flex flex-col gap-10 pb-8 sm:gap-12">
+    <div className="flex flex-col gap-7 pb-8 sm:gap-10">
       <HeroSkeleton />
-      <MovieRowSkeleton />
+      <div aria-hidden className="mx-auto -mt-2 flex w-full max-w-page gap-2 overflow-hidden px-4 py-1.5 sm:-mt-3 sm:px-6 lg:px-8 xl:px-12">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="skeleton h-11 w-32 shrink-0 rounded-full" />
+        ))}
+      </div>
       <MovieRowSkeleton />
       <MovieRowSkeleton />
     </div>

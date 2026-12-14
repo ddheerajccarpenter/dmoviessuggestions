@@ -63,7 +63,7 @@ const CARD_OPTICS: GlassOptics = {
   cursorLight: false,
   shadow: 0,
 }
-const SHADOW = '0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)'
+const SHADOW = '0 4px 16px rgba(0, 0, 0, 0.06)'
 const TINT = 0.85
 /** Dark glass: its own tint colour and cover, a soft translucent rim and a subtle outer outline. */
 const DARK = { tintColor: '#282828', tint: 0.56, borderColor: '#ffffff', borderAlpha: 0.14, outlineColor: '#000000', outlineAlpha: 0.22 }
@@ -108,7 +108,9 @@ export function GlassCard({ children, material = 'clear', tint, blur = BLUR, liv
   return (
     <div data-glass-host="" className={`${corners} ${fallback[material]} ${className}`} style={{ ...look, ...style }} {...rest}>
       {/* The glass layer must be the host's first child. */}
-      <GlassLayer material={material} tint={tint ?? TINT} blur={blur} live={live} swell={false} optics={glass} />
+      {(live || optics) && (
+        <GlassLayer material={material} tint={tint ?? TINT} blur={blur} live={live} swell={false} optics={glass} />
+      )}
       {/* The drop shadow, under the glass: an outer box-shadow never paints inside its own box. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ zIndex: -2, boxShadow: SHADOW }} />
       {children}

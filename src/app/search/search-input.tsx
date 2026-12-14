@@ -9,7 +9,7 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { useRecentSearches } from "@/hooks/use-recent-searches";
-import { GlassActionButton, GlassButton, GlassCard } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { FaIcon } from "@/components/ui/fa-icon";
 
@@ -27,7 +27,7 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
   }, [initialValue]);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: PointerEvent) {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
@@ -35,8 +35,8 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
         setIsFocused(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
+    return () => document.removeEventListener("pointerdown", handleClickOutside);
   }, []);
 
   const handleSearch = (query: string) => {
@@ -62,14 +62,29 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
   const showDropdown = isFocused && searches.length > 0;
 
   return (
-    <div className="relative w-full max-w-2xl" ref={dropdownRef}>
+    <div
+      className="relative w-full max-w-2xl"
+      ref={dropdownRef}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && showDropdown) {
+          event.preventDefault();
+          dropdownRef.current?.querySelector("input")?.focus();
+          setIsFocused(false);
+        }
+      }}
+    >
       <form onSubmit={onSubmit} className="flex items-center gap-2.5">
         <div className="min-w-0 flex-1">
           <GlassInput
             size="lg"
             type="text"
             start={<FaIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5 opacity-60" />}
-            placeholder="Search by title, actor, genre, or mood..."
+            aria-label="Search by title, actor, genre, or mood"
+            placeholder="Title or mood"
+            enterKeyHint="search"
             value={value}
             onValueChange={(next) => {
               setValue(next);
@@ -78,25 +93,23 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
               }
             }}
             onFocus={() => setIsFocused(true)}
+            onClick={() => setIsFocused(true)}
             clearLabel="Clear search"
             className="!w-full min-w-0"
           />
         </div>
 
-        <GlassActionButton
-          type="button"
+        <GlassButton
+          type="submit"
           size="lg"
           material="tinted"
-          className="bg-accent text-accent-contrast shrink-0"
-          pendingLabel="Finding"
-          successLabel="Found"
-          resetAfter={900}
+          className="bg-accent text-accent-contrast shrink-0 px-4 sm:px-6"
+          aria-busy={isPending}
           icon={<FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5" />}
           disabled={isPending}
-          onAction={() => handleSearch(value)}
         >
-          Find
-        </GlassActionButton>
+          {isPending ? "Finding…" : "Find"}
+        </GlassButton>
       </form>
 
       {/* Recent Searches Dropdown */}
@@ -110,33 +123,28 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
           <div className="px-4 py-2.5 border-b border-black/10 dark:border-white/10 text-xs font-medium text-muted">
             Recent Searches
           </div>
-          <div className="max-h-56 overflow-y-auto divide-y divide-[var(--border)]">
+          <div className="max-h-56 overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">
             {searches.map((s) => (
-              <div
-                key={s}
-                className="group flex items-center justify-between px-4 py-2.5 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                onClick={() => {
-                  setValue(s);
-                  handleSearch(s);
-                }}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <FaIcon icon={faClock} className="h-3.5 w-3.5 text-muted shrink-0" />
-                  <span className="text-sm text-default truncate">{s}</span>
-                </div>
-                <GlassButton
+              <div key={s} className="flex items-center gap-1 px-2">
+                <button
                   type="button"
-                  size="sm"
-                  material="clear"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    remove(s);
+                  className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-xl px-2 text-left hover:bg-[var(--accent-soft)]"
+                  onClick={() => {
+                    setValue(s);
+                    handleSearch(s);
                   }}
-                  className="h-7 w-7 px-0 rounded-full shrink-0"
+                >
+                  <FaIcon icon={faClock} className="h-3.5 w-3.5 shrink-0 text-muted" />
+                  <span className="truncate text-sm text-default">{s}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(s)}
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-[var(--accent-soft)]"
                   aria-label={`Remove ${s}`}
                 >
-                  <FaIcon icon={faXmark} className="h-3 w-3" />
-                </GlassButton>
+                  <FaIcon icon={faXmark} className="size-3.5" />
+                </button>
               </div>
             ))}
           </div>

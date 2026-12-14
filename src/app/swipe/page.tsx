@@ -27,6 +27,7 @@ import {
 } from "@/components/liquid-glass";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { FaIcon } from "@/components/ui/fa-icon";
+import SwipeLoading from "./loading";
 import { cn } from "@/lib/utils";
 
 function mediaKey(item: { id: number; mediaType?: string }) {
@@ -103,6 +104,7 @@ export default function SwipePage() {
   const handleSwipeAction = useCallback(
     (item: any, direction: "like" | "dislike") => {
       const key = mediaKey(item);
+      if (sessionSwipedRef.current.has(key)) return;
       sessionSwipedRef.current.add(key);
       setSwipeCount((prev) => prev + 1);
 
@@ -135,6 +137,8 @@ export default function SwipePage() {
     const active = deck[0];
     if (!active || !isSignedIn) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [role="dialog"], [role="menu"]')) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         handleSwipeAction(active, "dislike");
@@ -148,26 +152,12 @@ export default function SwipePage() {
   }, [deck, isSignedIn, handleSwipeAction]);
 
   if (!isLoaded || loading) {
-    return (
-      <div className="relative mx-auto max-w-md px-4 py-8 flex flex-col min-h-[75vh] justify-between">
-        <div className="flex items-center justify-between text-xs text-muted mb-4">
-          <div className="skeleton h-4 w-24 rounded-md" />
-          <div className="skeleton h-4 w-32 rounded-md" />
-        </div>
-        <div className="relative flex-1 flex items-center justify-center min-h-[460px]">
-          <div className="skeleton aspect-[2/3] w-full max-w-[340px] rounded-3xl" />
-        </div>
-        <div className="flex items-center justify-center gap-6 mt-6">
-          <div className="skeleton h-14 w-14 rounded-full" />
-          <div className="skeleton h-14 w-14 rounded-full" />
-        </div>
-      </div>
-    );
+    return <SwipeLoading />;
   }
 
   if (!isSignedIn) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
+      <div className="flex min-h-[70dvh] flex-col items-center justify-center p-6 text-center">
         <GlassCard
           material="clear"
           className="p-8 rounded-3xl max-w-sm w-full space-y-6 flex flex-col items-center"
@@ -208,15 +198,15 @@ export default function SwipePage() {
         <span className="font-semibold uppercase tracking-wider text-[11px]">
           Swipe Discovery
         </span>
-        <span>{swipeCount} swiped · ← / → keys</span>
+        <span>{swipeCount} swiped<span className="hidden sm:inline"> · ← / → keys</span></span>
       </div>
 
       {/* Card Stack container */}
-      <div className="relative flex-1 flex items-center justify-center min-h-[410px] sm:min-h-[500px]">
+      <div className="relative flex-1 flex items-center justify-center min-h-[var(--swipe-height)]">
         {nextCard && (
           <div
             aria-hidden
-            className="absolute w-full max-w-[330px] sm:max-w-[360px] h-[410px] sm:h-[500px] overflow-hidden rounded-3xl border border-default bg-surface scale-[0.94] translate-y-3 opacity-60 pointer-events-none"
+            className="absolute w-full max-w-[330px] sm:max-w-[360px] h-[var(--swipe-height)] overflow-hidden rounded-3xl border border-default bg-surface scale-[0.94] translate-y-3 opacity-60 pointer-events-none"
           >
             {nextPoster && (
               <Image src={nextPoster} alt="" fill className="object-cover" />
@@ -299,7 +289,7 @@ function SwipeCard({
   onSwipe: (dir: "like" | "dislike") => void;
 }) {
   const x = useMotionValue(0);
-  const y = useMotionValue(0);
+
 
   const rotate = useTransform(x, [-200, 200], [-20, 20]);
   const opacity = useTransform(x, [-180, 0, 180], [0.6, 1, 0.6]);
@@ -319,17 +309,18 @@ function SwipeCard({
 
   return (
     <motion.div
-      style={{ x, y, rotate, opacity }}
-      drag
+      style={{ x, rotate, opacity }}
+      drag="x"
       dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
       dragElastic={0.65}
+      dragTransition={{ bounceStiffness: 380, bounceDamping: 34 }}
       onDragEnd={handleDragEnd}
       whileDrag={{ scale: 1.03, cursor: "grabbing" }}
       className={cn(
-        "absolute w-full max-w-[330px] sm:max-w-[360px] h-[410px] sm:h-[500px] overflow-hidden rounded-3xl cursor-grab",
+        "absolute w-full max-w-[330px] sm:max-w-[360px] h-[var(--swipe-height)] overflow-hidden rounded-3xl cursor-grab touch-pan-y",
         "border border-default bg-surface shadow-elevated select-none"
       )}
-      exit={{ scale: 0.85, opacity: 0, transition: { duration: 0.2 } }}
+      exit={{ scale: 0.88, opacity: 0, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
     >
       {/* Background Poster */}
       <div className="absolute inset-0 z-0 bg-subtle">
@@ -337,6 +328,8 @@ function SwipeCard({
           <Image
             src={poster}
             alt={item.title}
+            draggable={false}
+            sizes="(max-width: 390px) 90vw, 360px"
             fill
             className="object-cover"
             priority

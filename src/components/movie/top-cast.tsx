@@ -34,7 +34,7 @@ export function TopCast({ credits }: TopCastProps) {
             key={actor.id}
             className="w-28 sm:w-32 flex-shrink-0 group space-y-2"
           >
-            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-subtle ring-1 ring-black/[0.06] dark:ring-white/[0.1] group-hover:ring-accent/50 transition-all shadow-card">
+            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-subtle ring-1 ring-black/10 dark:ring-white/15 group-hover:ring-accent/50 transition-[box-shadow,border-color] duration-200 shadow-card">
               {actor.profile_path ? (
                 <Image
                   src={`https://image.tmdb.org/t/p/w185${actor.profile_path}`}

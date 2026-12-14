@@ -284,7 +284,7 @@ async function SearchResultsLoader({
             <Link
               key={sample}
               href={`/search?q=${encodeURIComponent(sample)}`}
-              className="rounded-full border border-default bg-subtle hover:border-accent/50 hover:text-accent px-3.5 py-1.5 text-xs font-medium text-soft transition-colors"
+              className="inline-flex min-h-11 items-center rounded-full border border-default bg-subtle hover:border-accent/50 hover:text-accent px-3.5 py-1.5 text-xs font-medium text-soft transition-colors"
             >
               {sample}
             </Link>
@@ -308,7 +308,7 @@ async function SearchResultsLoader({
       {aiExplanation && (
         <GlassCard
           material="clear"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-accent w-fit"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-accent w-fit max-w-full break-words"
         >
           <FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5 shrink-0" />
           <span>{aiExplanation}</span>

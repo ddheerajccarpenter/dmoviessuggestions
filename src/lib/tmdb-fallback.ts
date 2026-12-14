@@ -116,7 +116,7 @@ export const FALLBACK_CATALOG: FallbackItem[] = [
     overview:
       "The story of J. Robert Oppenheimer's role in the development of the atomic bomb during World War II.",
     posterPath: "/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
-    backdropPath: "/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg",
+    backdropPath: null,
     releaseDate: "2023-07-19",
     year: "2023",
     voteAverage: 8.1,
@@ -176,7 +176,7 @@ export const FALLBACK_CATALOG: FallbackItem[] = [
     overview:
       "An aging Chinese immigrant is swept up in an insane adventure, where she alone can save what's important to her by connecting with the lives she could have led.",
     posterPath: "/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg",
-    backdropPath: "/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg",
+    backdropPath: null,
     releaseDate: "2022-03-24",
     year: "2022",
     voteAverage: 7.8,
@@ -196,7 +196,7 @@ export const FALLBACK_CATALOG: FallbackItem[] = [
     overview:
       "Taking place after alien crafts land around the world, an expert linguist is recruited by the military to determine whether they come in peace or are a threat.",
     posterPath: "/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg",
-    backdropPath: "/xJHokMbljvjADYdit5fK5VQsXEG.jpg",
+    backdropPath: null,
     releaseDate: "2016-11-10",
     year: "2016",
     voteAverage: 7.9,
@@ -256,7 +256,7 @@ export const FALLBACK_CATALOG: FallbackItem[] = [
     overview:
       "Mia, an aspiring actress, serves lattes to movie stars in between auditions and Sebastian, a jazz musician, scrapes by playing cocktail party gigs in dingy bars.",
     posterPath: "/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",
-    backdropPath: "/kXfqcdQKsToO0OUXHcrrNCHDBzO.jpg",
+    backdropPath: null,
     releaseDate: "2016-11-29",
     year: "2016",
     voteAverage: 7.9,
@@ -296,7 +296,7 @@ export const FALLBACK_CATALOG: FallbackItem[] = [
     overview:
       "Joel Barish, heartbroken that his girlfriend underwent a procedure to erase him from her memory, decides to do the same.",
     posterPath: "/5MwkWH9tYHv3mV9OdYTMR5qreIz.jpg",
-    backdropPath: "/hZkgoQYus5vegHoetLkCJzb17zJ.jpg",
+    backdropPath: null,
     releaseDate: "2004-03-19",
     year: "2004",
     voteAverage: 8.1,
@@ -316,7 +316,7 @@ export const FALLBACK_CATALOG: FallbackItem[] = [
     overview:
       "Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and given a prognosis of only two years left to live.",
     posterPath: "/ggFHVNu6YYI5L9pCfOacjizRGt.jpg",
-    backdropPath: "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+    backdropPath: null,
     releaseDate: "2008-01-20",
     year: "2008",
     voteAverage: 8.9,
@@ -338,7 +338,7 @@ export const FALLBACK_CATALOG: FallbackItem[] = [
     overview:
       "Twenty years after modern civilization has been destroyed, Joel, a hardened survivor, is hired to smuggle Ellie, a 14-year-old girl, out of an oppressive quarantine zone.",
     posterPath: "/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg",
-    backdropPath: "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+    backdropPath: null,
     releaseDate: "2023-01-15",
     year: "2023",
     voteAverage: 8.6,
@@ -360,7 +360,7 @@ export const FALLBACK_CATALOG: FallbackItem[] = [
     overview:
       "A missing child causes four families to help each other for answers. What they could not imagine is that this mystery would be connected to innumerable other secrets of the small town.",
     posterPath: "/apbrbWs8M9lyOpJYU5WXrpFbk1Z.jpg",
-    backdropPath: "/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg",
+    backdropPath: null,
     releaseDate: "2017-12-01",
     year: "2017",
     voteAverage: 8.4,

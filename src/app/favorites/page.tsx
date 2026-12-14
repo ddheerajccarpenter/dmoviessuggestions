@@ -89,7 +89,7 @@ async function FavoritesLoader() {
             href={href}
             className="group block focus-ring"
           >
-            <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl ring-1 ring-black/[0.06] dark:ring-white/[0.06] group-hover:ring-accent/40 transition-all duration-300">
+            <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl ring-1 ring-black/10 dark:ring-white/15 group-hover:ring-accent/45 transition-[box-shadow,border-color] duration-200 shadow-card">
               {img ? (
                 <Image
                   src={img}

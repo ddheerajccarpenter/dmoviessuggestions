@@ -1,17 +1,22 @@
 import Link from "next/link";
-import Image from "next/image";
+import { MediaImage } from "@/components/ui/media-image";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
 import type { MediaItem } from "@/types/movie";
-import { posterUrl } from "@/lib/image";
+import { backdropUrl, posterUrl } from "@/lib/image";
 import { cn } from "@/lib/utils";
+
+export type MovieCardItem = Pick<
+  MediaItem,
+  "id" | "mediaType" | "title" | "year" | "posterPath" | "backdropPath" | "voteAverage"
+>;
 
 export function MovieCard({
   item,
   className,
   priority = false,
 }: {
-  item: MediaItem;
+  item: MovieCardItem;
   className?: string;
   priority?: boolean;
 }) {
@@ -19,10 +24,10 @@ export function MovieCard({
   const href = item.mediaType === "tv" ? `/series/${item.id}` : `/movies/${item.id}`;
 
   return (
-    <Link href={href} className="block focus-ring group">
+    <Link href={href} prefetch={false} className="block focus-ring group">
       <article
         className={cn(
-          "relative w-full cursor-pointer gpu-layer",
+          "relative w-full cursor-pointer",
           "transition-transform duration-200 ease-[var(--ease-liquid-out)]",
           "hover:-translate-y-0.5",
           className
@@ -38,11 +43,12 @@ export function MovieCard({
           )}
         >
           {img ? (
-            <Image
+            <MediaImage
               src={img}
-              alt={item.title}
+              fallbackSrc={backdropUrl(item.backdropPath, "sm")}
+              alt=""
               fill
-              sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 215px"
+              sizes="(max-width: 639px) 45vw, (max-width: 767px) 175px, (max-width: 1023px) 195px, 215px"
               priority={priority}
               className={cn(
                 "object-cover transition-transform duration-300 ease-[var(--ease-liquid-out)]",
@@ -63,7 +69,7 @@ export function MovieCard({
 
           {/* Series pill indicator */}
           {item.mediaType === "tv" && (
-            <div className="absolute top-2 left-2 z-10 rounded-full bg-black/60 border border-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/95 backdrop-blur-md">
+            <div className="absolute top-2 left-2 z-10 rounded-full bg-black/60 border border-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/95">
               Series
             </div>
           )}
@@ -74,7 +80,7 @@ export function MovieCard({
               className={cn(
                 "absolute top-2 right-2 z-10 flex items-center gap-1 tabular-nums",
                 "px-2 py-0.5 rounded-full text-[11px] font-semibold",
-                "bg-black/65 text-white border border-white/15 backdrop-blur-md shadow-sm"
+                "bg-black/65 text-white border border-white/15 shadow-sm"
               )}
             >
               <FaIcon icon={faStar} className="h-2.5 w-2.5 text-amber-400" />

@@ -62,10 +62,11 @@ const QUICK_PILLS = [
 export function DiscoveryStrip() {
   return (
     <LiquidReveal className="mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8 xl:px-12 -mt-2 sm:-mt-3">
-      <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto scrollbar-none py-1.5">
+      <div className="scroll-rail flex items-center gap-2 overflow-x-auto py-1.5 scrollbar-none sm:gap-2.5">
         {QUICK_PILLS.map((pill) => (
           <GlassButton
             key={pill.href}
+            pull={false}
             asChild
             size="sm"
             material={"primary" in pill && pill.primary ? "tinted" : "clear"}
@@ -73,11 +74,11 @@ export function DiscoveryStrip() {
             iconPosition="start"
             className={
               "primary" in pill && pill.primary
-                ? "shrink-0 bg-accent text-accent-contrast font-semibold"
-                : "shrink-0 text-default"
+                ? "min-h-11 shrink-0 bg-accent text-accent-contrast font-semibold"
+                : "min-h-11 shrink-0 text-default"
             }
           >
-            <Link href={pill.href}>{pill.label}</Link>
+            <Link href={pill.href} prefetch={false}>{pill.label}</Link>
           </GlassButton>
         ))}
       </div>

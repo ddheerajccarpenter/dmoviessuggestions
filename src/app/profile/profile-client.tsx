@@ -128,7 +128,7 @@ export function ProfileClient({
                   </div>
                   <div className="h-2 w-full bg-subtle rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-accent rounded-full transition-all duration-500 ease-out"
+                      className="h-full bg-accent rounded-full transition-[width] duration-300 ease-out"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

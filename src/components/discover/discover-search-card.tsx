@@ -16,7 +16,7 @@ export function DiscoverSearchCard() {
     >
       <GlassCard
         material="clear"
-        className="flex items-center justify-between gap-4 p-5 rounded-3xl transition-transform duration-200 group-hover:-translate-y-0.5"
+        className="flex h-full items-center justify-between gap-3 p-4 sm:p-5 rounded-3xl transition-transform duration-200 group-hover:-translate-y-0.5"
       >
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-subtle text-soft shrink-0">
@@ -24,16 +24,16 @@ export function DiscoverSearchCard() {
           </div>
           <div className="min-w-0">
             <p className="text-sm font-bold text-default group-hover:text-accent transition-colors">
-              Natural Language AI Search
+              Search by description
             </p>
-            <p className="text-xs text-muted truncate">
-              Search titles, plot twists, vibes, or similar movies instantly
+            <p className="text-xs leading-relaxed text-muted">
+              Find a title or describe a mood.
             </p>
           </div>
         </div>
         <FaIcon
           icon={faArrowRight}
-          className="h-3.5 w-3.5 text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all"
+          className="h-3.5 w-3.5 text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-[transform,color] duration-150 ease-out"
         />
       </GlassCard>
     </button>

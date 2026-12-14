@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
+import { MediaImage } from "@/components/ui/media-image";
 import {
   faArrowUpRightFromSquare,
   faCalendar,
@@ -160,9 +160,10 @@ export function MediaDetailView({
       <BannerGlassEdge>
         <section className="relative w-full min-h-[410px] sm:min-h-[470px] lg:min-h-[540px] flex flex-col justify-between overflow-hidden">
           {backdrop ? (
-            <Image
+            <MediaImage
               src={backdrop}
-              alt={media.title}
+              fallbackSrc={posterUrl(media.posterPath, "lg")}
+              alt=""
               fill
               priority
               sizes="(max-width: 1536px) 100vw, 1500px"
@@ -191,8 +192,8 @@ export function MediaDetailView({
             <div className="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-7">
               {/* Poster (visible on both mobile & desktop) */}
               {poster && (
-                <div className="relative w-24 sm:w-36 md:w-44 aspect-[2/3] flex-shrink-0 overflow-hidden rounded-2xl shadow-elevated ring-1 ring-white/25 bg-neutral-900 liquid-rise">
-                  <Image
+                <div className="relative w-24 text-white sm:w-36 md:w-44 aspect-[2/3] flex-shrink-0 overflow-hidden rounded-2xl shadow-elevated ring-1 ring-white/25 bg-neutral-900 liquid-rise">
+                  <MediaImage
                     src={poster}
                     alt={media.title}
                     fill
@@ -306,6 +307,7 @@ export function MediaDetailView({
                     title={media.title}
                   />
                   <WatchlistButton
+                    compact
                     mediaId={media.id}
                     mediaType={media.mediaType}
                     title={media.title}
@@ -386,7 +388,7 @@ export function MediaDetailView({
                         className="flex items-center gap-2 rounded-xl border border-default bg-subtle/50 pr-3 p-1"
                       >
                         <div className="relative h-8 w-8 overflow-hidden rounded-lg shrink-0">
-                          <Image
+                          <MediaImage
                             src={`https://image.tmdb.org/t/p/original${p.logo_path}`}
                             alt={p.provider_name}
                             fill
