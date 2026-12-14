@@ -9,6 +9,7 @@ import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { GlassButton } from "@/components/liquid-glass";
+import { LiquidReveal } from "@/components/ui/liquid-reveal";
 
 export function RecentlyViewedRow() {
   const { items, removeItem, clear } = useRecentlyViewed();
@@ -27,7 +28,8 @@ export function RecentlyViewedRow() {
   };
 
   return (
-    <section className="fade-in-up">
+    <LiquidReveal>
+      <section>
       <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
         {/* Header with Clear All */}
         <div className="mb-3.5 flex items-end justify-between">
@@ -91,9 +93,9 @@ export function RecentlyViewedRow() {
                 <Link href={href} className="block focus-ring">
                   <div
                     className={cn(
-                      "relative aspect-[2/3] w-full overflow-hidden rounded-xl shadow-card",
-                      "ring-1 ring-black/[0.06] dark:ring-white/[0.06]",
-                      "group-hover:ring-accent/40 group-hover:shadow-elevated transition-all duration-200"
+                      "relative aspect-[2/3] w-full overflow-hidden rounded-2xl shadow-card",
+                      "ring-1 ring-black/[0.08] dark:ring-white/[0.10]",
+                      "group-hover:ring-accent/45 group-hover:shadow-elevated transition-[box-shadow,border-color] duration-200"
                     )}
                   >
                     {img ? (
@@ -102,7 +104,7 @@ export function RecentlyViewedRow() {
                         alt={item.title}
                         fill
                         sizes="170px"
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="object-cover transition-transform duration-300 ease-[var(--ease-liquid-out)] group-hover:scale-[1.03]"
                       />
                     ) : (
                       <div className="w-full h-full bg-subtle flex items-center justify-center text-xs text-muted">
@@ -110,9 +112,15 @@ export function RecentlyViewedRow() {
                       </div>
                     )}
 
+                    {/* Optical glass inner edge */}
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/25 dark:ring-white/15"
+                    />
+
                     {/* Rating */}
                     {item.voteAverage != null && item.voteAverage > 0 && (
-                      <div className="absolute top-2 right-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/75 text-white text-xs font-semibold backdrop-blur-sm">
+                      <div className="absolute top-2 right-2 z-10 flex items-center gap-1 tabular-nums px-2 py-0.5 rounded-full bg-black/65 border border-white/15 text-white text-[11px] font-semibold backdrop-blur-md">
                         <FaIcon icon={faStar} className="h-2.5 w-2.5 text-amber-400" />
                         {item.voteAverage.toFixed(1)}
                       </div>
@@ -131,6 +139,7 @@ export function RecentlyViewedRow() {
           })}
         </div>
       </div>
-    </section>
+      </section>
+    </LiquidReveal>
   );
 }

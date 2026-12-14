@@ -7,6 +7,7 @@ import type { MediaItem } from "@/types/movie";
 import { MovieCard } from "./movie-card";
 import { MovieRowSkeleton } from "./skeletons";
 import { GlassButton } from "@/components/liquid-glass";
+import { LiquidReveal } from "@/components/ui/liquid-reveal";
 import { cn } from "@/lib/utils";
 
 export function MovieRow({
@@ -37,58 +38,60 @@ export function MovieRow({
   if (!items.length) return null;
 
   return (
-    <section
-      className="group/row relative row-contain"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      {/* Header */}
-      <div className="mb-3.5 flex items-end justify-between px-4 sm:px-6 lg:px-8 xl:px-12 mx-auto max-w-page">
-        <div>
-          <h2 className="text-xl font-bold text-default tracking-tight sm:text-2xl">
-            {title}
-          </h2>
-          {subtitle && (
-            <p className="text-xs sm:text-sm text-muted mt-0.5">{subtitle}</p>
-          )}
-        </div>
-        <span className="text-xs text-faint hidden sm:inline font-medium">
-          {items.length} titles
-        </span>
-      </div>
-
-      {/* Scroller Container */}
-      <div className="relative mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
-        <ScrollButton
-          dir="left"
-          visible={hovered}
-          onClick={() => scrollBy("left")}
-        />
-
-        <div
-          ref={scrollerRef}
-          className={cn(
-            "scroll-rail scrollbar-none flex snap-x snap-mandatory gap-3.5 sm:gap-4 overflow-x-auto",
-            "pb-4 pt-1"
-          )}
-        >
-          {items.map((item, i) => (
-            <div
-              key={`${item.mediaType}-${item.id}`}
-              className="w-[145px] flex-shrink-0 snap-start sm:w-[175px] md:w-[195px] lg:w-[215px]"
-            >
-              <MovieCard item={item} priority={i < 5} />
-            </div>
-          ))}
+    <LiquidReveal>
+      <section
+        className="group/row relative row-contain"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
+        {/* Header */}
+        <div className="mb-3.5 flex items-end justify-between px-4 sm:px-6 lg:px-8 xl:px-12 mx-auto max-w-page">
+          <div>
+            <h2 className="text-xl font-bold text-default tracking-tight sm:text-2xl">
+              {title}
+            </h2>
+            {subtitle && (
+              <p className="text-xs sm:text-sm text-muted mt-0.5">{subtitle}</p>
+            )}
+          </div>
+          <span className="text-xs text-faint hidden sm:inline font-medium tabular-nums">
+            {items.length} titles
+          </span>
         </div>
 
-        <ScrollButton
-          dir="right"
-          visible={hovered}
-          onClick={() => scrollBy("right")}
-        />
-      </div>
-    </section>
+        {/* Scroller Container */}
+        <div className="relative mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
+          <ScrollButton
+            dir="left"
+            visible={hovered}
+            onClick={() => scrollBy("left")}
+          />
+
+          <div
+            ref={scrollerRef}
+            className={cn(
+              "scroll-rail scrollbar-none flex snap-x snap-mandatory gap-3.5 sm:gap-4 overflow-x-auto",
+              "pb-4 pt-1"
+            )}
+          >
+            {items.map((item, i) => (
+              <div
+                key={`${item.mediaType}-${item.id}`}
+                className="w-[145px] flex-shrink-0 snap-start sm:w-[175px] md:w-[195px] lg:w-[215px]"
+              >
+                <MovieCard item={item} priority={i < 5} />
+              </div>
+            ))}
+          </div>
+
+          <ScrollButton
+            dir="right"
+            visible={hovered}
+            onClick={() => scrollBy("right")}
+          />
+        </div>
+      </section>
+    </LiquidReveal>
   );
 }
 

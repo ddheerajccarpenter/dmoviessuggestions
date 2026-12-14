@@ -20,7 +20,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <GlobalSearchProvider>
             <GlassStyles />
             {children}
-            <GlassToaster side="top" align="end" title="Notifications" />
+            <GlassToaster side="top" align="end" offset={84} title="Notifications" />
           </GlobalSearchProvider>
         </ThemeProvider>
       </AuthProvider>

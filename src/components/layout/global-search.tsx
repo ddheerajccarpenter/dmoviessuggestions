@@ -10,14 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Dialog,
-  DialogBackdrop,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-} from "@ui-sdk/react/dialog";
+import { usePathname, useRouter } from "next/navigation";
 import {
   faBookmark,
   faClock,
@@ -25,6 +18,7 @@ import {
   faFilm,
   faFire,
   faLayerGroup,
+  faMagnifyingGlass,
   faTv,
   faUsers,
   faWandMagicSparkles,
@@ -41,12 +35,14 @@ import { useRecentSearches } from "@/hooks/use-recent-searches";
 
 type SearchContextValue = {
   isOpen: boolean;
+  defaultLayer: string | null;
   openSearch: (initialLayer?: string | null) => void;
   closeSearch: () => void;
 };
 
 const GlobalSearchContext = createContext<SearchContextValue>({
   isOpen: false,
+  defaultLayer: null,
   openSearch: () => {},
   closeSearch: () => {},
 });
@@ -148,25 +144,21 @@ const SUGGESTION_CHIPS = [
 ];
 
 export function GlobalSearchProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [defaultLayer, setDefaultLayer] = useState<string | null>(null);
-  const [activeLayer, setActiveLayer] = useState<string | null>(null);
-  const [queryText, setQueryText] = useState("");
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { searches, push } = useRecentSearches();
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
 
   const openSearch = useCallback((initialLayer: string | null = null) => {
     setDefaultLayer(initialLayer);
-    setActiveLayer(initialLayer);
-    setQueryText("");
     setIsOpen(true);
   }, []);
 
   const closeSearch = useCallback(() => {
     setIsOpen(false);
-    setActiveLayer(null);
-    setQueryText("");
   }, []);
 
   // Global keyboard shortcuts: Cmd+K / Ctrl+K or `/` outside form fields
@@ -198,28 +190,76 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openSearch]);
 
-  // Autofocus the GlassSearch input immediately when opened
+  const value = useMemo(
+    () => ({ isOpen, defaultLayer, openSearch, closeSearch }),
+    [isOpen, defaultLayer, openSearch, closeSearch]
+  );
+
+  return (
+    <GlobalSearchContext.Provider value={value}>
+      {children}
+      {/* Subtle full-page blur veil behind TopNav while searching */}
+      {isOpen && (
+        <div
+          aria-hidden
+          onClick={closeSearch}
+          className="fixed inset-0 z-40 bg-black/15 dark:bg-black/35 backdrop-blur-[6px] transition-opacity duration-200 animate-[glass-fade_.18s_ease-out]"
+        />
+      )}
+    </GlobalSearchContext.Provider>
+  );
+}
+
+/**
+ * In-place pop-up Liquid Glass search anchored right inside TopNav at the Search button's position.
+ */
+export function TopNavSearchSlot() {
+  const router = useRouter();
+  const { isOpen, defaultLayer, openSearch, closeSearch } = useGlobalSearch();
+  const [queryText, setQueryText] = useState("");
+  const [activeLayer, setActiveLayer] = useState<string | null>(defaultLayer);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { searches, push } = useRecentSearches();
+
   useEffect(() => {
-    if (!isOpen) return;
+    setActiveLayer(defaultLayer);
+  }, [defaultLayer]);
+
+  // Autofocus the GlassSearch input when opened; reset text on close
+  useEffect(() => {
+    if (!isOpen) {
+      setQueryText("");
+      setActiveLayer(null);
+      return;
+    }
     const id = requestAnimationFrame(() => {
-      const input = containerRef.current?.querySelector<HTMLInputElement>(
-        "input"
-      );
+      const input = slotRef.current?.querySelector<HTMLInputElement>("input");
       input?.focus();
     });
     return () => cancelAnimationFrame(id);
   }, [isOpen]);
 
+  // Escape closes if GlassSearch didn't already clear its query/layer
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        closeSearch();
+        requestAnimationFrame(() => triggerRef.current?.focus());
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, closeSearch]);
+
   const navigateAndClose = useCallback(
     (href: string, searchQueryToRecord?: string) => {
-      if (searchQueryToRecord) {
-        push(searchQueryToRecord);
-      }
-      setIsOpen(false);
-      setQueryText("");
+      if (searchQueryToRecord) push(searchQueryToRecord);
+      closeSearch();
       router.push(href);
     },
-    [push, router]
+    [push, closeSearch, router]
   );
 
   const layers = useMemo<GlassSearchLayer[]>(
@@ -360,131 +400,128 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
     [navigateAndClose]
   );
 
-  const value = useMemo(
-    () => ({ isOpen, openSearch, closeSearch }),
-    [isOpen, openSearch, closeSearch]
-  );
-
   return (
-    <GlobalSearchContext.Provider value={value}>
-      {children}
+    <div ref={slotRef} className="relative flex items-center">
+      <GlassButton
+        ref={triggerRef}
+        type="button"
+        size="sm"
+        material="clear"
+        onClick={() => (isOpen ? closeSearch() : openSearch())}
+        aria-expanded={isOpen}
+        aria-label="Open instant search"
+        className="h-9 sm:w-auto w-9 px-0 sm:px-3.5 rounded-full gap-2"
+      >
+        <FaIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline text-xs font-medium text-muted">
+          Search
+        </span>
+        <kbd className="hidden md:inline-flex items-center rounded-md border border-black/10 dark:border-white/15 px-1.5 py-0.5 text-[10px] font-mono text-muted">
+          ⌘K
+        </kbd>
+      </GlassButton>
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen} modal="trap-focus">
-        <DialogBackdrop className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-md transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-        <DialogContent
-          className="fixed inset-0 z-[71] flex flex-col items-center pt-[9vh] sm:pt-[13vh] px-4 outline-none pointer-events-none"
+      {/* Anchored in-place Liquid Glass popup (at exact Search position on sm+, top row on mobile) */}
+      {isOpen && (
+        <div
+          className="fixed inset-x-3 top-[calc(0.5rem+env(safe-area-inset-top))] sm:inset-x-auto sm:absolute sm:-top-1.5 sm:right-0 z-[70] sm:w-[min(30rem,calc(100vw-11rem))] lg:w-[32rem] origin-top-right space-y-2.5 liquid-drop-in"
+          role="dialog"
           aria-label="Instant search"
         >
-          <div
-            ref={containerRef}
-            className="pointer-events-auto w-full max-w-xl space-y-4 transition-all duration-200"
-          >
-            <div className="flex items-center justify-between px-1">
-              <DialogTitle className="text-xs font-semibold uppercase tracking-wider text-white/80 flex items-center gap-2">
-                <FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5 text-amber-300" />
-                Instant Liquid Glass Search
-              </DialogTitle>
-              <DialogClose
-                render={
-                  <GlassButton
-                    type="button"
-                    size="sm"
-                    material="clear"
-                    className="h-8 w-8 px-0 rounded-full text-white bg-black/35 border-white/20 hover:bg-black/55"
-                    aria-label="Close search"
-                  >
-                    <FaIcon icon={faXmark} className="h-3.5 w-3.5" />
-                  </GlassButton>
-                }
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <GlassSearch
+                key={`search-${defaultLayer || "all"}`}
+                label="Search movies, series, and moods"
+                placeholder="Search movies, series, vibes, or moods..."
+                layers={layers}
+                defaultLayer={defaultLayer}
+                onLayerChange={setActiveLayer}
+                arrive
+                tempo="quick"
+                layersAfter={800}
+                onQueryChange={setQueryText}
+                onAction={handleAction}
+                empty="No matching titles — try AI Vibe or another keyword."
+                className="w-full"
               />
             </div>
 
-            <GlassSearch
-              key={isOpen ? `open-${defaultLayer || "all"}` : "closed"}
-              label="Search movies, series, and moods"
-              placeholder="Search movies, series, vibes, or pages..."
-              layers={layers}
-              defaultLayer={defaultLayer}
-              onLayerChange={setActiveLayer}
-              arrive
-              tempo="quick"
-              layersAfter={900}
-              onQueryChange={setQueryText}
-              onAction={handleAction}
-              empty="No matching titles — try AI Vibe or another keyword."
-              className="w-full"
-            />
+            <GlassButton
+              type="button"
+              size="sm"
+              material="clear"
+              onClick={closeSearch}
+              aria-label="Close search"
+              className="h-12 w-12 px-0 rounded-full shrink-0"
+            >
+              <FaIcon icon={faXmark} className="h-4 w-4" />
+            </GlassButton>
+          </div>
 
-            {/* Quick suggestions & recent searches when input and layer filter are empty */}
-            {queryText.trim() === "" && activeLayer === null && (
-              <GlassCard
-                material="clear"
-                tint={0.74}
-                blur={12}
-                className="rounded-3xl p-4 sm:p-5 space-y-4 border border-white/20"
-              >
-                {searches.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
-                      <FaIcon icon={faClock} className="h-3 w-3" />
-                      Recent Searches
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {searches.slice(0, 5).map((term) => (
-                        <GlassButton
-                          key={term}
-                          type="button"
-                          size="sm"
-                          material="clear"
-                          onClick={() =>
-                            navigateAndClose(
-                              `/search?q=${encodeURIComponent(term)}`,
-                              term
-                            )
-                          }
-                          className="h-7 px-3 text-xs rounded-full"
-                        >
-                          {term}
-                        </GlassButton>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Try Asking
+          {queryText.trim() === "" && activeLayer === null && (
+            <GlassCard
+              material="clear"
+              tint={0.8}
+              blur={14}
+              className="rounded-3xl p-4 space-y-3 border border-black/10 dark:border-white/15 shadow-elevated"
+            >
+              {searches.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                    <FaIcon icon={faClock} className="h-3 w-3" />
+                    Recent
                   </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {SUGGESTION_CHIPS.map((sample) => (
+                    {searches.slice(0, 5).map((term) => (
                       <GlassButton
-                        key={sample}
+                        key={term}
                         type="button"
                         size="sm"
                         material="clear"
                         onClick={() =>
                           navigateAndClose(
-                            `/search?q=${encodeURIComponent(sample)}`,
-                            sample
+                            `/search?q=${encodeURIComponent(term)}`,
+                            term
                           )
                         }
                         className="h-7 px-3 text-xs rounded-full"
                       >
-                        {sample}
+                        {term}
                       </GlassButton>
                     ))}
                   </div>
                 </div>
+              )}
 
-                <div className="flex items-center justify-between pt-2 border-t border-black/10 dark:border-white/10 text-[11px] text-muted">
-                  <span>Tip: Pause a moment to filter by Movies, Series, or AI Vibe</span>
-                  <span className="hidden sm:inline font-mono">Esc to close</span>
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Popular Prompts
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {SUGGESTION_CHIPS.map((sample) => (
+                    <GlassButton
+                      key={sample}
+                      type="button"
+                      size="sm"
+                      material="clear"
+                      onClick={() =>
+                        navigateAndClose(
+                          `/search?q=${encodeURIComponent(sample)}`,
+                          sample
+                        )
+                      }
+                      className="h-7 px-3 text-xs rounded-full"
+                    >
+                      {sample}
+                    </GlassButton>
+                  ))}
                 </div>
-              </GlassCard>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-    </GlobalSearchContext.Provider>
+              </div>
+            </GlassCard>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

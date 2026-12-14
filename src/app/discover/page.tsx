@@ -22,6 +22,7 @@ import {
 import { DiscoverSearchCard } from "@/components/discover/discover-search-card";
 import { GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { LiquidReveal } from "@/components/ui/liquid-reveal";
 
 const MOODS = [
   { name: "Mind Blowing", icon: faWandMagicSparkles },
@@ -111,6 +112,7 @@ export default function DiscoverPage() {
       </div>
 
       {/* Mood */}
+      <LiquidReveal>
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-default">
           How are you feeling?
@@ -138,8 +140,10 @@ export default function DiscoverPage() {
           ))}
         </div>
       </section>
+      </LiquidReveal>
 
       {/* Situation */}
+      <LiquidReveal>
       <section className="space-y-4">
         <h2 className="text-lg font-semibold text-default">
           What&apos;s the situation?
@@ -169,8 +173,10 @@ export default function DiscoverPage() {
           ))}
         </div>
       </section>
+      </LiquidReveal>
 
       {/* Runtime & Era */}
+      <LiquidReveal>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
         <section className="space-y-4">
           <h2 className="text-lg font-semibold text-default">How much time?</h2>
@@ -228,8 +234,10 @@ export default function DiscoverPage() {
           </div>
         </section>
       </div>
+      </LiquidReveal>
 
       {/* Language */}
+      <LiquidReveal>
       <section className="space-y-4 pb-4">
         <h2 className="text-lg font-semibold text-default">
           Language &amp; Region
@@ -257,6 +265,7 @@ export default function DiscoverPage() {
           ))}
         </div>
       </section>
+      </LiquidReveal>
     </div>
   );
 }

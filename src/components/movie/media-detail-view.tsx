@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import {
   faArrowUpRightFromSquare,
@@ -9,6 +10,8 @@ import {
   faTv,
 } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { BannerGlassEdge } from "@/components/ui/banner-glass-edge";
+import { LiquidReveal } from "@/components/ui/liquid-reveal";
 import { backdropUrl, posterUrl } from "@/lib/image";
 import type { MediaItem } from "@/types/movie";
 import type { WatchOffers } from "@/lib/tmdb";
@@ -153,162 +156,174 @@ export function MediaDetailView({
         voteAverage={media.voteAverage}
       />
 
-      {/* Cinematic Hero */}
-      <section className="relative w-full min-h-[410px] sm:min-h-[470px] lg:min-h-[540px] flex flex-col justify-between overflow-hidden">
-        {backdrop ? (
-          <Image
-            src={backdrop}
-            alt={media.title}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-top sm:object-center"
+      {/* Cinematic Hero inside Liquid Glass Edge Frame */}
+      <BannerGlassEdge>
+        <section className="relative w-full min-h-[410px] sm:min-h-[470px] lg:min-h-[540px] flex flex-col justify-between overflow-hidden">
+          {backdrop ? (
+            <Image
+              src={backdrop}
+              alt={media.title}
+              fill
+              priority
+              sizes="(max-width: 1536px) 100vw, 1500px"
+              className="object-cover object-top sm:object-center"
+            />
+          ) : (
+            <div className="absolute inset-0 bg-neutral-950" />
+          )}
+
+          {/* Cinematic dark gradient scrims for crisp readability in both themes */}
+          <div
+            className="absolute inset-0 z-[1] pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(to top, rgba(13,11,9,0.94) 0%, rgba(13,11,9,0.68) 38%, rgba(13,11,9,0.34) 68%, rgba(13,11,9,0.14) 100%), linear-gradient(to right, rgba(13,11,9,0.90) 0%, rgba(13,11,9,0.54) 45%, transparent 82%)",
+            }}
           />
-        ) : (
-          <div className="absolute inset-0 bg-neutral-950" />
-        )}
 
-        {/* Cinematic dark gradient scrims for crisp readability in both themes */}
-        <div
-          className="absolute inset-0 z-[1] pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(to top, rgba(13,11,9,0.97) 0%, rgba(13,11,9,0.78) 38%, rgba(13,11,9,0.42) 68%, rgba(13,11,9,0.22) 100%), linear-gradient(to right, rgba(13,11,9,0.92) 0%, rgba(13,11,9,0.58) 45%, transparent 82%)",
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-8 z-[1] pointer-events-none"
-          style={{
-            background: "linear-gradient(to top, var(--bg) 0%, transparent 100%)",
-          }}
-        />
+          {/* Top Back Navigation */}
+          <div className="relative z-[3] w-full px-5 sm:px-8 pt-5 sm:pt-7">
+            <DetailBackButton />
+          </div>
 
-        {/* Top Back Navigation */}
-        <div className="relative z-[3] mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8 xl:px-12 pt-4 sm:pt-6">
-          <DetailBackButton />
-        </div>
+          {/* Hero Foreground Content */}
+          <div className="relative z-[3] w-full px-5 sm:px-8 pb-7 sm:pb-10 pt-10">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-7">
+              {/* Poster (visible on both mobile & desktop) */}
+              {poster && (
+                <div className="relative w-24 sm:w-36 md:w-44 aspect-[2/3] flex-shrink-0 overflow-hidden rounded-2xl shadow-elevated ring-1 ring-white/25 bg-neutral-900 liquid-rise">
+                  <Image
+                    src={poster}
+                    alt={media.title}
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 96px, 176px"
+                    className="object-cover"
+                  />
+                </div>
+              )}
 
-        {/* Hero Foreground Content */}
-        <div className="relative z-[3] mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8 xl:px-12 pb-8 sm:pb-12 pt-10">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-7">
-            {/* Poster (visible on both mobile & desktop) */}
-            {poster && (
-              <div className="relative w-24 sm:w-36 md:w-44 aspect-[2/3] flex-shrink-0 overflow-hidden rounded-2xl shadow-elevated ring-1 ring-white/20 bg-neutral-900">
-                <Image
-                  src={poster}
-                  alt={media.title}
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 96px, 176px"
-                  className="object-cover"
-                />
-              </div>
-            )}
+              <div className="flex-1 min-w-0 space-y-3.5">
+                {/* Eyebrow pills + Genres */}
+                <div
+                  className="flex flex-wrap items-center gap-2 liquid-rise"
+                  style={{ "--d": "0.03s" } as CSSProperties}
+                >
+                  <GlassBadge className="bg-amber-500/90 text-black text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    {media.mediaType === "tv" ? "TV Series" : "Film"}
+                  </GlassBadge>
+                  {media.status && (
+                    <span className="rounded-full bg-white/12 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-medium text-white/85 ring-1 ring-white/15">
+                      {media.status}
+                    </span>
+                  )}
+                  {media.genres.slice(0, 3).map((g) => (
+                    <span
+                      key={g}
+                      className="rounded-full bg-white/10 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-medium text-white/90 ring-1 ring-white/15"
+                    >
+                      {g}
+                    </span>
+                  ))}
+                </div>
 
-            <div className="flex-1 min-w-0 space-y-3.5">
-              {/* Eyebrow pills + Genres */}
-              <div className="flex flex-wrap items-center gap-2">
-                <GlassBadge className="bg-amber-500/90 text-black text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-                  {media.mediaType === "tv" ? "TV Series" : "Film"}
-                </GlassBadge>
-                {media.status && (
-                  <span className="rounded-full bg-white/12 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-medium text-white/85 ring-1 ring-white/15">
-                    {media.status}
-                  </span>
-                )}
-                {media.genres.slice(0, 3).map((g) => (
-                  <span
-                    key={g}
-                    className="rounded-full bg-white/10 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-medium text-white/90 ring-1 ring-white/15"
+                {/* Title + Tagline */}
+                <div className="space-y-1.5">
+                  <h1
+                    className="text-2xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.08] tracking-tight drop-shadow-sm liquid-wipe"
+                    style={{ "--d": "0.05s" } as CSSProperties}
                   >
-                    {g}
-                  </span>
-                ))}
-              </div>
+                    {media.title}
+                  </h1>
+                  {media.tagline && (
+                    <p
+                      className="text-white/75 text-sm sm:text-base liquid-rise"
+                      style={{ "--d": "0.09s" } as CSSProperties}
+                    >
+                      &ldquo;{media.tagline}&rdquo;
+                    </p>
+                  )}
+                </div>
 
-              {/* Title + Tagline */}
-              <div className="space-y-1.5">
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.08] tracking-tight drop-shadow-sm">
-                  {media.title}
-                </h1>
-                {media.tagline && (
-                  <p className="italic text-white/75 text-sm sm:text-base">
-                    &ldquo;{media.tagline}&rdquo;
-                  </p>
-                )}
-              </div>
-
-              {/* Meta Stats */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm font-medium text-white/85">
-                {media.voteAverage != null && media.voteAverage > 0 && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 ring-1 ring-white/15">
-                    <FaIcon icon={faStar} className="h-3.5 w-3.5 text-amber-400" />
-                    <span className="font-bold text-white">
-                      {media.voteAverage.toFixed(1)}
-                    </span>
-                    {media.voteCount != null && media.voteCount > 0 && (
-                      <span className="text-[11px] text-white/60">
-                        ({media.voteCount.toLocaleString()})
+                {/* Meta Stats */}
+                <div
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm font-medium text-white/85 tabular-nums liquid-rise"
+                  style={{ "--d": "0.12s" } as CSSProperties}
+                >
+                  {media.voteAverage != null && media.voteAverage > 0 && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 ring-1 ring-white/15">
+                      <FaIcon icon={faStar} className="h-3.5 w-3.5 text-amber-400" />
+                      <span className="font-bold text-white">
+                        {media.voteAverage.toFixed(1)}
                       </span>
-                    )}
-                  </span>
-                )}
-                {media.year && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <FaIcon icon={faCalendar} className="h-3.5 w-3.5 text-white/70" />
-                    {media.year}
-                  </span>
-                )}
-                {media.mediaType === "tv" && media.seasons ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <FaIcon icon={faLayerGroup} className="h-3.5 w-3.5 text-white/70" />
-                    {media.seasons} {media.seasons === 1 ? "Season" : "Seasons"}
-                    {media.episodes ? ` · ${media.episodes} eps` : ""}
-                  </span>
-                ) : (
-                  formattedRuntime && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <FaIcon icon={faClock} className="h-3.5 w-3.5 text-white/70" />
-                      {formattedRuntime}
+                      {media.voteCount != null && media.voteCount > 0 && (
+                        <span className="text-[11px] text-white/60">
+                          ({media.voteCount.toLocaleString()})
+                        </span>
+                      )}
                     </span>
-                  )
-                )}
-                {languageLabel && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <FaIcon icon={faGlobe} className="h-3.5 w-3.5 text-white/70" />
-                    {languageLabel}
-                  </span>
-                )}
-                {(media.director || media.creator) && (
-                  <span className="text-white/75">
-                    {media.director ? `Dir. ${media.director}` : `By ${media.creator}`}
-                  </span>
-                )}
-              </div>
+                  )}
+                  {media.year && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <FaIcon icon={faCalendar} className="h-3.5 w-3.5 text-white/70" />
+                      {media.year}
+                    </span>
+                  )}
+                  {media.mediaType === "tv" && media.seasons ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <FaIcon icon={faLayerGroup} className="h-3.5 w-3.5 text-white/70" />
+                      {media.seasons} {media.seasons === 1 ? "Season" : "Seasons"}
+                      {media.episodes ? ` · ${media.episodes} eps` : ""}
+                    </span>
+                  ) : (
+                    formattedRuntime && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <FaIcon icon={faClock} className="h-3.5 w-3.5 text-white/70" />
+                        {formattedRuntime}
+                      </span>
+                    )
+                  )}
+                  {languageLabel && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <FaIcon icon={faGlobe} className="h-3.5 w-3.5 text-white/70" />
+                      {languageLabel}
+                    </span>
+                  )}
+                  {(media.director || media.creator) && (
+                    <span className="text-white/75">
+                      {media.director ? `Dir. ${media.director}` : `By ${media.creator}`}
+                    </span>
+                  )}
+                </div>
 
-              {/* Action Bar */}
-              <div className="pt-1.5 flex flex-wrap items-center gap-2.5 sm:gap-3">
-                <DetailActionButtons
-                  hasTrailer={Boolean(trailer)}
-                  title={media.title}
-                />
-                <WatchlistButton
-                  mediaId={media.id}
-                  mediaType={media.mediaType}
-                  title={media.title}
-                  posterPath={media.posterPath}
-                  releaseDate={media.releaseDate}
-                  voteAverage={media.voteAverage}
-                  className="bg-white/14 !text-white data-[glass-tone=light]:!text-white border-white/25 hover:bg-white/22"
-                />
+                {/* Action Bar */}
+                <div
+                  className="pt-1.5 flex flex-wrap items-center gap-2.5 sm:gap-3 liquid-rise"
+                  style={{ "--d": "0.18s" } as CSSProperties}
+                >
+                  <DetailActionButtons
+                    hasTrailer={Boolean(trailer)}
+                    title={media.title}
+                  />
+                  <WatchlistButton
+                    mediaId={media.id}
+                    mediaType={media.mediaType}
+                    title={media.title}
+                    posterPath={media.posterPath}
+                    releaseDate={media.releaseDate}
+                    voteAverage={media.voteAverage}
+                    className="bg-white/14 !text-white data-[glass-tone=light]:!text-white border-white/25 hover:bg-white/22"
+                  />
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </BannerGlassEdge>
 
       {/* Main Content Grid (aligned with TopNav & MovieRow) */}
-      <section className="mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8 xl:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <LiquidReveal>
+        <section className="mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8 xl:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Main Column */}
         <div className="lg:col-span-8 space-y-10 min-w-0">
           {/* Synopsis */}
@@ -428,6 +443,7 @@ export function MediaDetailView({
           </GlassCard>
         </aside>
       </section>
+      </LiquidReveal>
 
       {/* More Like This */}
       {similar.length > 0 && (

@@ -23,18 +23,18 @@ export function MovieCard({
       <article
         className={cn(
           "relative w-full cursor-pointer gpu-layer",
-          "transition-transform duration-200 ease-out",
-          "hover:-translate-y-1",
+          "transition-transform duration-200 ease-[var(--ease-liquid-out)]",
+          "hover:-translate-y-0.5",
           className
         )}
       >
-        {/* Poster */}
+        {/* Poster with optical glass inner edge rim */}
         <div
           className={cn(
             "relative aspect-[2/3] w-full overflow-hidden",
-            "bg-subtle rounded-xl shadow-card",
-            "ring-1 ring-black/[0.06] dark:ring-white/[0.06]",
-            "group-hover:ring-accent/40 group-hover:shadow-elevated transition-all duration-200"
+            "bg-subtle rounded-2xl shadow-card",
+            "ring-1 ring-black/[0.08] dark:ring-white/[0.10]",
+            "group-hover:ring-accent/45 group-hover:shadow-elevated transition-[box-shadow,border-color] duration-200"
           )}
         >
           {img ? (
@@ -42,10 +42,10 @@ export function MovieCard({
               src={img}
               alt={item.title}
               fill
-              sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
+              sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 215px"
               priority={priority}
               className={cn(
-                "object-cover transition-transform duration-300 ease-out",
+                "object-cover transition-transform duration-300 ease-[var(--ease-liquid-out)]",
                 "group-hover:scale-[1.03]"
               )}
             />
@@ -55,13 +55,26 @@ export function MovieCard({
             </div>
           )}
 
-          {/* Rating badge */}
+          {/* Subtle frosted glass inner edge bezel */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/25 dark:ring-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+          />
+
+          {/* Series pill indicator */}
+          {item.mediaType === "tv" && (
+            <div className="absolute top-2 left-2 z-10 rounded-full bg-black/60 border border-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/95 backdrop-blur-md">
+              Series
+            </div>
+          )}
+
+          {/* Frosted rating pill */}
           {item.voteAverage != null && item.voteAverage > 0 && (
             <div
               className={cn(
-                "absolute top-2 right-2 z-10 flex items-center gap-1",
-                "px-1.5 py-0.5 rounded-md text-xs font-semibold",
-                "bg-black/75 text-white backdrop-blur-sm shadow-sm"
+                "absolute top-2 right-2 z-10 flex items-center gap-1 tabular-nums",
+                "px-2 py-0.5 rounded-full text-[11px] font-semibold",
+                "bg-black/65 text-white border border-white/15 backdrop-blur-md shadow-sm"
               )}
             >
               <FaIcon icon={faStar} className="h-2.5 w-2.5 text-amber-400" />
@@ -72,10 +85,10 @@ export function MovieCard({
 
         {/* Card footer */}
         <div className="mt-2.5 space-y-0.5 px-0.5">
-          <h3 className="truncate text-sm font-medium text-default leading-snug">
+          <h3 className="truncate text-sm font-medium text-default leading-snug group-hover:text-accent transition-colors duration-150">
             {item.title}
           </h3>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted tabular-nums">
             {item.year ?? (item.mediaType === "tv" ? "TV Series" : "")}
           </p>
         </div>

@@ -26,6 +26,9 @@
   --breakpoint-page: 1536px;
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-liquid-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-liquid-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-liquid-css: cubic-bezier(0.25, 0.1, 0.25, 1);
   --radius-card: 12px;
   --radius-lg: 16px;
   --radius-sm: 8px;
@@ -217,7 +220,7 @@
   will-change: opacity;
 }
 
-/* ─── FADE IN ────────────────────────────────────── */
+/* ─── LIQUID GLASS WEBSITE MOTIONS ───────────────── */
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -230,8 +233,87 @@
 }
 
 .fade-in-up {
-  animation: fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-in 0.34s var(--ease-liquid-out) both;
   will-change: transform, opacity;
+}
+
+/* Signature optical blur rise-in from liquidglass.onemorethink.dev */
+@keyframes liquid-rise-in {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(var(--rise, 14px));
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+.liquid-rise {
+  animation: liquid-rise-in 0.56s var(--ease-liquid-out) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* Editorial gradient wipe-in from liquidglass.onemorethink.dev */
+@keyframes liquid-wipe-in {
+  0% {
+    opacity: 0.2;
+    -webkit-mask-position: 0 150%;
+    mask-position: 0 150%;
+  }
+  100% {
+    opacity: 1;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+.liquid-wipe {
+  animation: liquid-wipe-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+  -webkit-mask-image: linear-gradient(#000 35%, rgba(0, 0, 0, 0.85) 60%, transparent);
+  mask-image: linear-gradient(#000 35%, rgba(0, 0, 0, 0.85) 60%, transparent);
+  -webkit-mask-size: 100% 360%;
+  mask-size: 100% 360%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+@keyframes liquid-drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.liquid-drop-in {
+  animation: liquid-drop-in 0.24s var(--ease-liquid-out) both;
+}
+
+/* Lighter blur & quicker settle on mobile devices for 60fps scrolling */
+@media (max-width: 639px) {
+  @keyframes liquid-rise-in {
+    0% {
+      opacity: 0;
+      filter: blur(3px);
+      transform: translateY(var(--rise, 10px));
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translateY(0);
+    }
+  }
+
+  .liquid-rise {
+    animation-duration: 0.42s;
+  }
 }
 
 /* ─── REDUCED MOTION ─────────────────────────────── */
@@ -243,10 +325,16 @@
     scroll-behavior: auto !important;
   }
 
-  .fade-in-up {
+  .fade-in-up,
+  .liquid-rise,
+  .liquid-wipe,
+  .liquid-drop-in {
     animation: none;
     opacity: 1;
+    filter: none;
     transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 

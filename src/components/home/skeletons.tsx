@@ -1,7 +1,7 @@
 export function MovieCardSkeleton() {
   return (
     <div className="w-[145px] flex-shrink-0 sm:w-[175px] md:w-[195px] lg:w-[215px]">
-      <div className="skeleton aspect-[2/3] w-full rounded-xl" />
+      <div className="skeleton aspect-[2/3] w-full rounded-2xl" />
       <div className="skeleton mt-2.5 h-3.5 w-3/4 rounded" />
       <div className="skeleton mt-1.5 h-3 w-1/3 rounded" />
     </div>
@@ -27,8 +27,8 @@ export function MovieRowSkeleton() {
 
 export function HeroSkeleton() {
   return (
-    <div className="w-full">
-      <div className="skeleton h-[440px] sm:h-[500px] lg:h-[580px] w-full" />
+    <div className="mx-auto w-full max-w-page px-3 sm:px-6 lg:px-8 xl:px-12 pt-3 sm:pt-5">
+      <div className="skeleton h-[440px] sm:h-[505px] lg:h-[576px] w-full rounded-[28px] sm:rounded-[36px]" />
     </div>
   );
 }

@@ -1,6 +1,13 @@
 import { Suspense } from "react";
-import { Hero, MovieRow, MovieRowSkeleton } from "@/components/home";
+import {
+  CollectionsSpotlight,
+  DiscoveryStrip,
+  Hero,
+  MovieRow,
+  MovieRowSkeleton,
+} from "@/components/home";
 import { RecentlyViewedRow } from "@/components/home/recently-viewed-row";
+import { getCollections } from "@/lib/actions";
 import {
   getTrending,
   getPopularMovies,
@@ -67,13 +74,18 @@ async function HiddenGemsSection() {
 }
 
 export async function HomeContent() {
-  const trending = await getTrending("week");
+  const [trending, collections] = await Promise.all([
+    getTrending("week"),
+    getCollections().catch(() => []),
+  ]);
   const heroSlides = buildHeroFast(trending);
   const offline = isTmdbOfflineMode();
 
   return (
-    <div className="flex flex-col gap-10 pb-8 sm:gap-12">
+    <div className="flex flex-col gap-9 pb-10 sm:gap-12">
       <Hero slides={heroSlides} />
+
+      <DiscoveryStrip />
 
       {offline && (
         <div className="mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8 xl:px-12 -mt-4">
@@ -90,13 +102,15 @@ export async function HomeContent() {
 
       <MovieRow
         title="Trending Now"
-        subtitle="What everyone's watching this week"
+        subtitle="What everyone is watching this week"
         items={trending}
       />
 
       <Suspense fallback={<MovieRowSkeleton />}>
         <PopularSection />
       </Suspense>
+
+      <CollectionsSpotlight collections={collections} />
 
       <Suspense fallback={<MovieRowSkeleton />}>
         <NewReleasesSection />
