@@ -98,12 +98,13 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
         >
           <SearchInputLoader searchParams={searchParams} />
         </Suspense>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="scroll-rail scrollbar-none flex items-center gap-2 overflow-x-auto py-1 sm:flex-wrap">
           {EXAMPLE_QUERIES.map((sample) => (
             <Link
               key={sample}
               href={`/search?q=${encodeURIComponent(sample)}`}
-              className="rounded-full border border-default bg-subtle/60 hover:bg-accent-soft hover:border-accent/40 hover:text-accent px-3 py-1 text-xs font-medium text-muted transition-colors"
+              prefetch={false}
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-default bg-subtle px-3.5 text-xs font-medium text-soft transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
             >
               {sample}
             </Link>
@@ -276,23 +277,13 @@ async function SearchResultsLoader({
             No results found
           </h3>
           <p className="text-sm text-muted">
-            Try one of these natural queries or browse by mood in Discover.
+            Try a shorter title or browse by mood in Discover.
           </p>
-        </div>
-        <div className="flex flex-wrap justify-center gap-2 max-w-md pt-1">
-          {EXAMPLE_QUERIES.map((sample) => (
-            <Link
-              key={sample}
-              href={`/search?q=${encodeURIComponent(sample)}`}
-              className="inline-flex min-h-11 items-center rounded-full border border-default bg-subtle hover:border-accent/50 hover:text-accent px-3.5 py-1.5 text-xs font-medium text-soft transition-colors"
-            >
-              {sample}
-            </Link>
-          ))}
         </div>
         <GlassButton
           asChild
           size="sm"
+          className="min-h-11"
           material="clear"
           icon={<FaIcon icon={faCompass} className="h-3.5 w-3.5" />}
           iconPosition="start"

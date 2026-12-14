@@ -399,6 +399,10 @@ function SearchPanel() {
   );
 
   const suggestions = !term && scope !== "explore";
+  const recent = searches.slice(0, 5);
+  const popular = SUGGESTION_CHIPS.filter(
+    (sample) => !recent.some((entry) => entry.toLowerCase() === sample.toLowerCase())
+  );
   const message = matches?.failed
     ? "Suggestions unavailable. Try again or use full search."
     : loading
@@ -468,7 +472,7 @@ function SearchPanel() {
       <div className="min-h-0 overflow-y-auto overscroll-contain">
         {suggestions && (
           <div className="space-y-4 p-4">
-            {[{ label: "Recent", terms: searches.slice(0, 5) }, { label: "Popular prompts", terms: SUGGESTION_CHIPS }].map(({ label, terms }) =>
+            {[{ label: "Recent", terms: recent }, { label: "Popular prompts", terms: popular }].map(({ label, terms }) =>
               terms.length > 0 && (
                 <div key={label} className="space-y-2">
                   <p className="flex items-center gap-1.5 text-sm font-semibold">
