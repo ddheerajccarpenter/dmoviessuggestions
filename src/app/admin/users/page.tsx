@@ -5,6 +5,7 @@ import { faShieldHalved, faUserCheck } from "@fortawesome/free-solid-svg-icons";
 import { UserCheck } from "./user-check";
 import { GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 
 async function getUsers() {
   try {
@@ -47,10 +48,10 @@ async function UsersLoader() {
             Manage roles and permissions for all users.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-muted font-medium bg-subtle px-3 py-1.5 rounded-full border border-default">
+        <GlassPill material="clear" tint={0.6} className="gap-1.5 text-xs text-muted font-medium px-3 py-1.5">
           <FaIcon icon={faUserCheck} className="h-3.5 w-3.5 text-accent" />
           <span>{users.length} Users</span>
-        </div>
+        </GlassPill>
       </div>
 
       <div className="overflow-x-auto">
@@ -95,16 +96,17 @@ async function UsersLoader() {
                     {u.email || "No email"}
                   </td>
                   <td className="py-3 px-4">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    <GlassPill
+                      material={u.role === "admin" ? "tinted" : "clear"}
+                      className={`gap-1 px-2.5 py-0.5 text-[10px] font-bold ${
                         u.role === "admin"
-                          ? "bg-amber-500/15 text-amber-500 border border-amber-500/25"
-                          : "bg-subtle text-muted border border-default"
+                          ? "bg-amber-500/20 text-amber-500"
+                          : "text-muted"
                       }`}
                     >
                       {u.role === "admin" && <FaIcon icon={faShieldHalved} className="h-2.5 w-2.5" />}
                       {u.role || "user"}
-                    </span>
+                    </GlassPill>
                   </td>
                   <td className="py-3 px-4 text-muted">{joinedDate}</td>
                   <td className="py-3 px-4 text-right">

@@ -102,40 +102,6 @@
     padding: 0 calc(0.5rem + env(safe-area-inset-right)) calc(0.75rem + env(safe-area-inset-bottom)) calc(0.5rem + env(safe-area-inset-left));
   }
 
-  .nav-glass {
-    background: color-mix(in srgb, var(--bg-elevated) 85%, transparent);
-    border: 1px solid var(--border);
-    box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 5px 20px rgb(0 0 0 / 9%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
-  }
-
-  .nav-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 9999px;
-    background: color-mix(in srgb, var(--text) 5%, transparent);
-    cursor: pointer;
-    transition: transform 150ms var(--ease-liquid-out), background-color 150ms;
-  }
-  @media (hover: hover) {
-    .nav-action:hover { background-color: var(--surface-hover); }
-  }
-  .nav-action:active { transform: scale(0.95); }
-
-  .search-panel {
-    --search-inset: calc(env(safe-area-inset-top) + clamp(0.5rem, var(--visible-height, 100dvh) * 0.1 - 2rem, 4rem));
-    top: calc(var(--visible-top, 0px) + var(--search-inset));
-    max-height: min(34rem, calc(var(--visible-height, 100dvh) - var(--search-inset) - 0.75rem - env(safe-area-inset-bottom)));
-    background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-  }
-
   @media (min-width: 40rem) {
     .site-header { padding-top: calc(0.75rem + env(safe-area-inset-top)); }
   }
@@ -420,16 +386,6 @@
 .hero-shade {
   background: linear-gradient(to top, rgb(10 9 8 / 94%), rgb(10 9 8 / 62%) 44%, transparent 95%);
 }
-.hero-control {
-  display: grid;
-  place-items: center;
-  height: 2.75rem;
-  width: 2.75rem;
-  cursor: pointer;
-  border-radius: 50%;
-}
-.hero-control:focus-visible { outline-color: white; }
-.hero-control:active { background-color: rgb(255 255 255 / 18%); }
 
 @media (min-width: 40rem) {
   .hero-frame { min-height: clamp(26rem, 57svh, 35rem); }
@@ -437,9 +393,6 @@
     background: linear-gradient(to top, rgb(13 11 9 / 86%), transparent 76%),
                 linear-gradient(to right, rgb(13 11 9 / 78%), transparent 82%);
   }
-}
-@media (hover: hover) {
-  .hero-control:hover { background-color: rgb(255 255 255 / 15%); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -477,7 +430,6 @@
 }
 
 .skeleton { max-inline-size: 100%; }
-.site-dock .nav-glass { overflow: clip; isolation: isolate; }
 .site-dock a[aria-busy="true"]::after {
   content: "";
   position: absolute;
@@ -501,7 +453,7 @@
 [data-glass-panel] [role="menuitem"] { min-height: 44px; }
 @media (prefers-reduced-motion: no-preference) {
   [data-glass-panel] { animation: panel-in 160ms var(--ease-liquid-out); }
-  :is(button, a)[data-glass-host], .site-dock a { transition: scale 220ms cubic-bezier(.2,.9,.35,1.35), color 150ms, background-color 150ms; }
+  :is(button, a)[data-glass-host], .site-dock a { transition: scale 180ms var(--ease-liquid-out), color 150ms, background-color 150ms; }
   :is(button, a)[data-glass-host]:active:not(:disabled), .site-dock a:active { scale: .965; transition-duration: 65ms; }
   .profile-tabs [aria-checked="true"] svg, .bookmark-confirm { animation: confirm-pop 260ms ease-out; }
 }

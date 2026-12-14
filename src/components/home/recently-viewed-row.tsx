@@ -9,6 +9,7 @@ import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { GlassButton } from "@/components/liquid-glass";
+import { GlassPill } from "@/components/ui/glass-pill";
 import { LiquidReveal } from "@/components/ui/liquid-reveal";
 
 export function RecentlyViewedRow() {
@@ -120,10 +121,14 @@ export function RecentlyViewedRow() {
 
                     {/* Rating */}
                     {item.voteAverage != null && item.voteAverage > 0 && (
-                      <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 tabular-nums px-2 py-0.5 rounded-full bg-black/65 border border-white/15 text-white text-[11px] font-semibold backdrop-blur-md">
-                        <FaIcon icon={faStar} className="size-3.5 text-amber-400" />
+                      <GlassPill
+                        smoked
+                        blur={6}
+                        className="absolute bottom-2 right-2 z-10 gap-1 tabular-nums px-2 py-0.5 text-[11px] font-semibold"
+                      >
+                        <FaIcon icon={faStar} className="size-3 text-amber-400" />
                         {item.voteAverage.toFixed(1)}
-                      </div>
+                      </GlassPill>
                     )}
                   </div>
 

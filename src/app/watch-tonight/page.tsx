@@ -17,10 +17,10 @@ import { getWatchTonightRecommendations } from "@/lib/actions";
 import { posterUrl } from "@/lib/image";
 import { WatchlistButton } from "@/components/movie/watchlist-button";
 import {
-  GlassBadge,
   GlassButton,
   GlassCard,
 } from "@/components/liquid-glass";
+import { GlassPill } from "@/components/ui/glass-pill";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
@@ -195,11 +195,12 @@ export default function WatchTonightPage() {
                 fill
                 className="object-cover"
               />
-              <div className="absolute top-3 right-3">
-                <GlassBadge className="bg-amber-500 text-black text-xs font-bold px-3 py-1 rounded-full">
-                  {`${topMatch.matchScore}% Match`}
-                </GlassBadge>
-              </div>
+              <GlassPill
+                material="tinted"
+                className="absolute top-3 right-3 bg-amber-500 text-black text-xs font-bold px-3 py-1 shadow-sm"
+              >
+                {topMatch.matchScore}% Match
+              </GlassPill>
             </div>
 
             {/* Movie Info */}
@@ -227,7 +228,10 @@ export default function WatchTonightPage() {
               </div>
 
               {/* AI reasoning */}
-              <div className="p-4 rounded-2xl bg-accent-soft border border-accent/20 space-y-1.5">
+              <GlassCard
+                material="tinted"
+                className="p-4 rounded-2xl bg-accent-soft space-y-1.5"
+              >
                 <h4 className="text-xs font-semibold text-accent flex items-center gap-1.5">
                   <FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5" /> Why we
                   picked this for you
@@ -235,7 +239,7 @@ export default function WatchTonightPage() {
                 <p className="text-sm leading-relaxed text-soft italic">
                   &ldquo;{topMatch.reasoning}&rdquo;
                 </p>
-              </div>
+              </GlassCard>
 
               <div className="space-y-1.5">
                 <h4 className="text-xs font-semibold text-muted">Overview</h4>
@@ -307,24 +311,33 @@ export default function WatchTonightPage() {
                         <h4 className="text-sm font-semibold text-default truncate">
                           {movie.title}
                         </h4>
-                        <span className="text-[11px] font-bold text-accent shrink-0 bg-accent-soft px-2 py-0.5 rounded-full">
+                        <GlassPill
+                          material="tinted"
+                          className="text-[11px] font-bold text-accent shrink-0 bg-accent-soft px-2.5 py-0.5"
+                        >
                           {movie.matchScore}%
-                        </span>
+                        </GlassPill>
                       </div>
                       <p className="text-xs text-muted line-clamp-2 italic">
                         &ldquo;{movie.reasoning}&rdquo;
                       </p>
                     </div>
-                    <Link
-                      href={
-                        movie.mediaType === "tv"
-                          ? `/series/${movie.id}`
-                          : `/movies/${movie.id}`
-                      }
-                      className="text-xs font-medium text-accent hover:underline mt-1.5 self-start"
+                    <GlassButton
+                      asChild
+                      size="sm"
+                      material="clear"
+                      className="mt-2 w-fit"
                     >
-                      View details
-                    </Link>
+                      <Link
+                        href={
+                          movie.mediaType === "tv"
+                            ? `/series/${movie.id}`
+                            : `/movies/${movie.id}`
+                        }
+                      >
+                        View details
+                      </Link>
+                    </GlassButton>
                   </div>
                 </GlassCard>
               ))}
@@ -359,12 +372,14 @@ export default function WatchTonightPage() {
       {Object.keys(answers).length > 0 && (
         <div className="flex flex-wrap gap-1.5 mt-4">
           {Object.entries(answers).map(([k, v]) => (
-            <span
+            <GlassPill
               key={k}
-              className="rounded-full border border-default bg-subtle/60 px-2.5 py-0.5 text-[11px] font-medium text-soft"
+              material="clear"
+              tint={0.62}
+              className="px-2.5 py-0.5 text-[11px] font-medium text-soft"
             >
               {v === "intl" ? "International" : v}
-            </span>
+            </GlassPill>
           ))}
         </div>
       )}

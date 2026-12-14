@@ -21,11 +21,11 @@ export function DetailBackButton() {
     <GlassButton
       type="button"
       size="sm"
-      material="clear"
+      material="tinted"
       onClick={handleBack}
       icon={<FaIcon icon={faArrowLeft} className="h-3.5 w-3.5" />}
       iconPosition="start"
-      className="bg-black/45 text-white border-white/15 hover:bg-black/60 backdrop-blur-md"
+      className="bg-black/55 text-white border border-white/20 hover:bg-black/70 backdrop-blur-md"
     >
       Back
     </GlassButton>
@@ -83,12 +83,12 @@ export function DetailActionButtons({
       )}
       <GlassButton
         type="button"
-        material="clear"
+        material="tinted"
         onClick={handleShare}
         aria-label={`Share ${title}`}
         icon={<FaIcon icon={faShareNodes} className="h-3.5 w-3.5" />}
         iconPosition="start"
-        className="bg-white/12 text-white border-white/20 hover:bg-white/20"
+        className="bg-black/50 text-white border border-white/20 hover:bg-black/65"
       >
         Share
       </GlassButton>

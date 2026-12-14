@@ -31,12 +31,12 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   GlassActionButton,
-  GlassBadge,
   GlassButton,
   GlassButtonGroup,
   GlassButtonGroupItem,
   GlassCard,
 } from "@/components/liquid-glass";
+import { GlassPill } from "@/components/ui/glass-pill";
 import {
   GlassDialog,
   GlassDialogClose,
@@ -46,6 +46,7 @@ import {
   GlassDialogTitle,
   createConfirm,
 } from "@/components/liquid-glass/glass-dialog";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
@@ -426,28 +427,41 @@ export function RoomWorkspaceClient({
 
       <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8 fade-in-up">
         {offline && (
-          <p role="alert" className="text-sm">Room updates paused. <button className="min-h-11 underline" onClick={() => void refreshRoom(true, true)}>Retry</button></p>
+          <div role="alert" className="flex items-center gap-2 text-sm">
+            <span>Room updates paused.</span>
+            <GlassButton size="sm" material="clear" onClick={() => void refreshRoom(true, true)}>
+              Retry
+            </GlassButton>
+          </div>
         )}
         {manualCopy && (
-          <label className="block text-sm">
-            Select and copy this invitation
-            <input readOnly value={manualCopy} autoFocus onFocus={e => e.target.select()} className="mt-2 block min-h-11 w-full rounded-xl bg-subtle px-3" />
+          <label className="block text-sm space-y-2">
+            <span>Select and copy this invitation</span>
+            <GlassInput
+              size="md"
+              clearable={false}
+              readOnly
+              value={manualCopy}
+              autoFocus
+              onFocus={(e: React.FocusEvent<HTMLInputElement>) =>
+                e.currentTarget.select()
+              }
+              className="!w-full"
+            />
           </label>
         )}
         {/* Header Info */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-default">
           <div className="min-w-0 max-w-full space-y-1.5 [overflow-wrap:anywhere]">
             <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/rooms"
-                aria-label="Back to rooms"
-                className="grid size-11 place-items-center text-soft hover:text-default transition-colors rounded-md p-1 focus-ring"
-              >
-                <FaIcon icon={faArrowLeft} className="h-3.5 w-3.5" />
-              </Link>
-              <GlassBadge className="bg-amber-500 text-black text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">
+              <GlassButton asChild size="sm" material="clear" className="size-11 px-0" aria-label="Back to rooms">
+                <Link href="/rooms">
+                  <FaIcon icon={faArrowLeft} className="h-3.5 w-3.5" />
+                </Link>
+              </GlassButton>
+              <GlassPill material="tinted" className="bg-amber-500 text-black text-[10px] font-bold px-2.5 py-0.5 uppercase">
                 {room.status}
-              </GlassBadge>
+              </GlassPill>
               <span className="text-muted text-xs">• Code: {room.code}</span>
             </div>
             <h1 className="font-display text-3xl font-extrabold text-default tracking-tight">
@@ -506,7 +520,7 @@ export function RoomWorkspaceClient({
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-subtle border border-default max-w-sm mx-auto flex items-center justify-between">
+                <GlassCard material="clear" tint={0.65} className="p-4 rounded-2xl max-w-sm mx-auto flex items-center justify-between">
                   <span className="text-sm font-bold tracking-widest text-default uppercase">
                     {room.code}
                   </span>
@@ -519,7 +533,7 @@ export function RoomWorkspaceClient({
                   >
                     <FaIcon icon={copiedCode ? faCheck : faCopy} className="h-3.5 w-3.5" />
                   </GlassButton>
-                </div>
+                </GlassCard>
 
                 {isHost ? (
                   <GlassActionButton
@@ -549,9 +563,9 @@ export function RoomWorkspaceClient({
                     material="clear"
                     className="p-8 rounded-3xl text-center space-y-6 max-w-xl mx-auto"
                   >
-                    <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-subtle border border-default text-default">
+                    <GlassPill material="clear" tint={0.65} className="mx-auto h-14 w-14 text-default">
                       <FaIcon icon={faCheck} className="h-6 w-6" />
-                    </div>
+                    </GlassPill>
                     <div className="space-y-2">
                       <h2 className="text-xl font-bold text-default">
                         Preferences Submitted
@@ -841,9 +855,9 @@ export function RoomWorkspaceClient({
                             className="rounded-3xl p-4 sm:p-5 flex flex-row gap-4 sm:gap-5 relative overflow-hidden items-start"
                           >
                             <div className="hidden sm:block absolute top-4 right-4">
-                              <GlassBadge className="bg-amber-500 text-black text-xs font-bold px-3 py-1 rounded-full">
-                                {`${item.matchScore}% Match`}
-                              </GlassBadge>
+                              <GlassPill material="tinted" className="bg-amber-500 text-black text-xs font-bold px-3 py-1">
+                                {item.matchScore}% Match
+                              </GlassPill>
                             </div>
 
                             <Link
@@ -874,9 +888,9 @@ export function RoomWorkspaceClient({
                                   <h3 className="text-base font-bold text-default truncate sm:pr-28">
                                     {item.title}
                                   </h3>
-                                  <GlassBadge className="sm:hidden bg-amber-500 text-black text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
-                                    {`${item.matchScore}%`}
-                                  </GlassBadge>
+                                  <GlassPill material="tinted" className="sm:hidden bg-amber-500 text-black text-[10px] font-bold px-2 py-0.5 shrink-0">
+                                    {item.matchScore}%
+                                  </GlassPill>
                                 </div>
                                 <p className="text-xs text-muted">
                                   {item.year ? `${item.year} · ` : ""}
@@ -1103,16 +1117,18 @@ export function RoomWorkspaceClient({
                 const isMemberHost = room.created_by === member.user_id;
 
                 return (
-                  <div
+                  <GlassCard
                     key={member.id}
-                    className="flex items-center justify-between p-2.5 rounded-2xl bg-subtle/60 border border-default"
+                    material="clear"
+                    tint={0.55}
+                    className="flex items-center justify-between p-2.5 rounded-2xl"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="h-8 w-8 rounded-full bg-accent/10 border border-accent/15 flex items-center justify-center text-accent text-xs font-bold flex-shrink-0">
+                      <GlassPill material="tinted" className="h-8 w-8 bg-accent/15 text-accent text-xs font-bold shrink-0">
                         {profile?.email?.charAt(0).toUpperCase() || (
                           <FaIcon icon={faUser} className="h-3.5 w-3.5" />
                         )}
-                      </div>
+                      </GlassPill>
                       <div className="min-w-0">
                         <span className="text-xs font-bold text-default truncate block max-w-[150px]">
                           {profile?.email?.split("@")[0] || "Guest User"}
@@ -1148,7 +1164,7 @@ export function RoomWorkspaceClient({
                         votes cast
                       </span>
                     )}
-                  </div>
+                  </GlassCard>
                 );
               })}
             </GlassCard>

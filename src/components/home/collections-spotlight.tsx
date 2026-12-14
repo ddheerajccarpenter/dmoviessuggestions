@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { faArrowRight, faLayerGroup } from "@fortawesome/free-solid-svg-icons";
-import { GlassCard } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 import { LiquidReveal } from "@/components/ui/liquid-reveal";
 
 type CollectionSummary = {
@@ -29,13 +30,16 @@ export function CollectionsSpotlight({
             Hand-picked themes when you want something intentional
           </p>
         </div>
-        <Link
-          href="/collections"
-          className="text-xs sm:text-sm font-medium text-accent hover:underline inline-flex items-center gap-1.5 shrink-0"
+        <GlassButton
+          asChild
+          size="sm"
+          material="clear"
+          icon={<FaIcon icon={faArrowRight} className="h-3 w-3" />}
+          iconPosition="end"
+          className="shrink-0"
         >
-          <span>All collections</span>
-          <FaIcon icon={faArrowRight} className="h-3 w-3" />
-        </Link>
+          <Link href="/collections">All collections</Link>
+        </GlassButton>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -53,9 +57,12 @@ export function CollectionsSpotlight({
             >
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-accent-soft text-accent shrink-0">
+                  <GlassPill
+                    material="tinted"
+                    className="h-8 w-8 rounded-xl bg-accent-soft text-accent shrink-0"
+                  >
                     <FaIcon icon={faLayerGroup} className="h-3.5 w-3.5" />
-                  </div>
+                  </GlassPill>
                   <h3 className="text-base font-semibold text-default leading-snug group-hover:text-accent transition-colors">
                     {col.name}
                   </h3>

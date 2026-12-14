@@ -16,6 +16,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 import { cn } from "@/lib/utils";
 
 async function getAdminStats() {
@@ -168,14 +169,12 @@ async function AdminStatsLoader() {
                 {card.value}
               </p>
             </div>
-            <div
-              className={cn(
-                "grid h-11 w-11 place-items-center rounded-2xl",
-                card.color
-              )}
+            <GlassPill
+              material="tinted"
+              className={cn("h-11 w-11 rounded-2xl", card.color)}
             >
               <FaIcon icon={card.icon} className="h-4 w-4" />
-            </div>
+            </GlassPill>
           </GlassCard>
         ))}
       </div>
@@ -189,13 +188,15 @@ async function AdminStatsLoader() {
           {stats.queries.length > 0 ? (
             <div className="space-y-2">
               {stats.queries.map((q, idx) => (
-                <div
+                <GlassCard
                   key={idx}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-subtle/60 border border-default text-xs text-soft"
+                  material="clear"
+                  tint={0.55}
+                  className="flex items-center gap-3 p-3 rounded-xl text-xs text-soft"
                 >
                   <span className="text-muted font-medium">#{idx + 1}</span>
                   <span className="text-default italic">&ldquo;{q}&rdquo;</span>
-                </div>
+                </GlassCard>
               ))}
             </div>
           ) : (

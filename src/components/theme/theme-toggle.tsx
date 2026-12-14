@@ -2,6 +2,7 @@
 
 import { faMoon, faSun } from "@fortawesome/free-solid-svg-icons";
 import { useTheme } from "./theme-provider";
+import { GlassButton } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 
@@ -64,13 +65,15 @@ export function ThemeToggle({ className }: { className?: string }) {
   const isDark = theme === "dark";
 
   return (
-    <button
+    <GlassButton
       type="button"
+      size="sm"
+      material="clear"
       role="switch"
       aria-checked={isDark}
       aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
       onClick={toggleTheme}
-      className={cn("nav-action", className)}
+      className={cn("relative h-10 w-10 px-0 rounded-full", className)}
     >
       <span className="relative grid h-4 w-4 place-items-center">
         <span
@@ -94,6 +97,6 @@ export function ThemeToggle({ className }: { className?: string }) {
           <FaIcon icon={faMoon} className="size-4" />
         </span>
       </span>
-    </button>
+    </GlassButton>
   );
 }

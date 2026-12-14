@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MediaImage } from "@/components/ui/media-image";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 import type { MediaItem } from "@/types/movie";
 import { backdropUrl, posterUrl } from "@/lib/image";
 import { cn } from "@/lib/utils";
@@ -69,23 +70,25 @@ export function MovieCard({
 
           {/* Series pill indicator */}
           {item.mediaType === "tv" && (
-            <div className="absolute top-2 left-2 z-10 rounded-full bg-black/60 border border-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/95">
+            <GlassPill
+              smoked
+              blur={6}
+              className="absolute top-2 left-2 z-10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+            >
               Series
-            </div>
+            </GlassPill>
           )}
 
           {/* Frosted rating pill */}
           {item.voteAverage != null && item.voteAverage > 0 && (
-            <div
-              className={cn(
-                "absolute top-2 right-2 z-10 flex items-center gap-1 tabular-nums",
-                "px-2 py-0.5 rounded-full text-[11px] font-semibold",
-                "bg-black/65 text-white border border-white/15 shadow-sm"
-              )}
+            <GlassPill
+              smoked
+              blur={6}
+              className="absolute top-2 right-2 z-10 gap-1 tabular-nums px-2 py-0.5 text-[11px] font-semibold"
             >
               <FaIcon icon={faStar} className="h-2.5 w-2.5 text-amber-400" />
               {item.voteAverage.toFixed(1)}
-            </div>
+            </GlassPill>
           )}
         </div>
 

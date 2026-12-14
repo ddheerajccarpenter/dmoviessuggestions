@@ -21,6 +21,7 @@ import type { MediaItem } from "@/types/movie";
 import { logPlatformEvent } from "@/lib/actions";
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 
 const EXAMPLE_QUERIES = [
   "Movies like Inception",
@@ -100,14 +101,18 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
         </Suspense>
         <div className="scroll-rail scrollbar-none flex items-center gap-2 overflow-x-auto py-1 sm:flex-wrap">
           {EXAMPLE_QUERIES.map((sample) => (
-            <Link
+            <GlassButton
               key={sample}
-              href={`/search?q=${encodeURIComponent(sample)}`}
-              prefetch={false}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-default bg-subtle px-3.5 text-xs font-medium text-soft transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
+              asChild
+              size="sm"
+              material="clear"
+              pull={false}
+              className="min-h-11 shrink-0"
             >
-              {sample}
-            </Link>
+              <Link href={`/search?q=${encodeURIComponent(sample)}`} prefetch={false}>
+                {sample}
+              </Link>
+            </GlassButton>
           ))}
         </div>
       </div>
@@ -269,9 +274,9 @@ async function SearchResultsLoader({
         material="clear"
         className="flex flex-col items-center justify-center py-16 px-6 text-center space-y-5 rounded-3xl max-w-xl mx-auto"
       >
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-subtle">
+        <GlassPill material="clear" tint={0.65} className="h-14 w-14 rounded-2xl">
           <FaIcon icon={faMagnifyingGlass} className="h-5 w-5 text-muted" />
-        </div>
+        </GlassPill>
         <div className="space-y-2 max-w-sm">
           <h3 className="text-lg font-semibold text-default">
             No results found

@@ -173,7 +173,6 @@ function ListPicker({
   return (
     <GlassPopover
       open={isOpen}
-      stable
       onOpenChange={open => {
         setIsOpen(open);
         onPickerChange?.(open);
@@ -205,9 +204,11 @@ function ListPicker({
         </GlassPopoverTitle>
 
         {failed ? (
-          <div role="alert" className="text-sm">
-            Couldn’t load your lists.
-            <button type="button" className="min-h-11 px-2 underline" onClick={() => setAttempt(n => n + 1)}>Retry</button>
+          <div role="alert" className="flex items-center justify-between gap-2 text-sm">
+            <span>Couldn’t load your lists.</span>
+            <GlassButton type="button" size="sm" material="clear" onClick={() => setAttempt(n => n + 1)}>
+              Retry
+            </GlassButton>
           </div>
         ) : loading ? (
           <div role="status" aria-label="Loading lists" className="flex h-16 items-center justify-center">

@@ -74,7 +74,6 @@ export type GlassActionSweep = {
 }
 
 export type GlassActionButtonProps = {
-  connected?: boolean
   /** The idle label; also the button's accessible name. */
   children: ReactNode
   /** Runs on press. Return a promise to stay pending until it settles. */
@@ -180,7 +179,6 @@ const Check = () => (
 )
 
 export function GlassActionButton({
-  connected = true,
   children,
   onAction,
   onActionError,
@@ -192,7 +190,7 @@ export function GlassActionButton({
   icon,
   sweep = false,
   material = 'clear',
-  size = 'lg',
+  size = 'md',
   tint,
   disabled = false,
   className = '',
@@ -215,13 +213,12 @@ export function GlassActionButton({
 
   // The label's width springs to fit the new text (the sizer holds it, unclipped).
   useEffect(() => {
-    if (connected) return
     const el = sizer.current
     if (!el) return
     const ro = new ResizeObserver(() => setLabelWidth(el.offsetWidth))
     ro.observe(el)
     return () => ro.disconnect()
-  }, [connected])
+  }, [])
 
   useEffect(() => {
     alive.current = true
@@ -293,7 +290,7 @@ export function GlassActionButton({
 
   const swap = touched ? { 'data-glass-in': '' } : {}
   // Plain text changes letter by letter: each letter is its own element, in a queue.
-  const spelled = !connected && typeof label === 'string'
+  const spelled = typeof label === 'string'
   // How long the success swell holds: the label's own entrance (the check's, if longer), then the wait.
   const entrance = !touched ? 0 : spelled ? LETTER.duration + LETTER.gap * Math.max(0, Array.from(label).length - 1) : RISE
   const swollen = Math.max(entrance, touched ? CHECK : 0) + SUCCESS_WAIT
@@ -309,10 +306,10 @@ export function GlassActionButton({
       disabled={disabled}
       onClick={(event) => run(event.currentTarget)}
       style={{ paddingRight: s.merged }}
-      className={`inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-default ${s.host} ${fallback[material]} ${className}`}
+      className={`inline-flex shrink-0 cursor-pointer items-center rounded-full font-semibold whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-default ${s.host} ${fallback[material]} ${className}`}
       {...rest}
     >
-      <GlassLayer material={material} tint={tint} droplet={connected ? 'none' : state === 'idle' ? 'apart' : 'merged'} pulse={landed} pulseHold={swollen} />
+      <GlassLayer material={material} tint={tint} droplet={state === 'idle' ? 'apart' : 'merged'} pulse={landed} pulseHold={swollen} />
       <style href="liquid-glass-letters" precedence="default">
         {LETTERS_CSS}
       </style>
@@ -336,12 +333,12 @@ export function GlassActionButton({
           </span>
         )}
       </span>
-      <span aria-hidden className={`shrink-0 transition-[width] ${ease}`} style={{ width: !connected && state === 'idle' ? s.apart - s.merged : 0 }} />
+      <span aria-hidden className={`shrink-0 transition-[width] ${ease}`} style={{ width: state === 'idle' ? s.apart - s.merged : 0 }} />
       {/* Divider for the plain CSS look; hidden once the glass draws the droplet itself. */}
-      {!connected && state === 'idle' && (
+      {state === 'idle' && (
         <span aria-hidden data-glass-fallback="" className="pointer-events-none absolute inset-y-2 w-px bg-current opacity-20" style={{ right: s.cap }} />
       )}
-      <span aria-hidden data-glass-drop="" className={`pointer-events-none absolute top-0 right-0 flex items-center justify-center transition-[translate] [&_svg]:shrink-0 ${ease} ${s.drop}`} style={{ ...BEND, translate: !connected && state === 'idle' ? undefined : `${-MERGED_SHIFT}px` }}>
+      <span aria-hidden data-glass-drop="" className={`pointer-events-none absolute top-0 right-0 flex items-center justify-center transition-[translate] [&_svg]:shrink-0 ${ease} ${s.drop}`} style={{ ...BEND, translate: state === 'idle' ? undefined : `${-MERGED_SHIFT}px` }}>
         <span key={state} className="flex" {...swap}>
           {state === 'pending' ? <Spinner /> : state === 'success' ? <Check /> : (icon ?? <Arrow />)}
         </span>

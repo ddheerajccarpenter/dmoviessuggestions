@@ -253,12 +253,14 @@ export function CollectionsManager({
                   inputClassName="font-mono"
                   required
                 />
-                <textarea
-                  placeholder="Description / Theme note"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-2xl px-3.5 py-2.5 text-[16px] sm:text-xs bg-white/65 dark:bg-white/10 backdrop-blur-md border border-black/10 dark:border-white/15 text-default placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[#3291FF] h-20 resize-none"
-                />
+                <GlassCard material="clear" tint={0.6} className="rounded-2xl p-1">
+                  <textarea
+                    placeholder="Description / Theme note"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="w-full rounded-xl bg-transparent px-3 py-2 text-[16px] sm:text-xs text-default placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[#3291FF] h-20 resize-none"
+                  />
+                </GlassCard>
                 <GlassButton
                   type="submit"
                   size="sm"
@@ -351,7 +353,7 @@ export function CollectionsManager({
 
                 {/* Preview Box */}
                 {previewItem && (
-                  <div className="flex gap-4 p-4 rounded-2xl border border-default bg-subtle/50 items-center justify-between fade-in-up">
+                  <GlassCard material="clear" tint={0.6} className="flex gap-4 p-4 rounded-2xl items-center justify-between fade-in-up">
                     <div className="flex gap-3 items-center">
                       <div className="relative w-12 h-18 rounded-lg overflow-hidden flex-shrink-0 bg-subtle">
                         <Image
@@ -393,7 +395,7 @@ export function CollectionsManager({
                     >
                       Add
                     </GlassActionButton>
-                  </div>
+                  </GlassCard>
                 )}
               </GlassCard>
 

@@ -19,7 +19,6 @@
 // (no second press, announced to screen readers) until it settles. Needs @ui-sdk/core
 // and @ui-sdk/react. COPY VERBATIM. MIT.
 
-import { cn } from '@/lib/utils'
 import { Button } from '@ui-sdk/react/button'
 import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
@@ -84,7 +83,7 @@ export function GlassButton({
   // The glass layer must be the host's first child.
   const content = (label: ReactNode) => (
     <>
-      <GlassLayer interactive material={material} tint={tint} pull={pull} />
+      <GlassLayer material={material} tint={tint} pull={pull} />
       {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
       {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
       <GlassSwap>{label}</GlassSwap>
@@ -95,12 +94,12 @@ export function GlassButton({
     const child = Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }>
     return cloneElement(
       child,
-      { ...rest, 'data-glass-host': '', 'data-glass-tempo': tempo, className: cn(classes, child.props.className, className) } as Record<string, unknown>,
+      { ...rest, 'data-glass-host': '', 'data-glass-tempo': tempo, className: `${classes} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>,
       content(child.props.children),
     )
   }
   return (
-    <Button data-glass-host="" data-glass-tempo={tempo} type={type} className={cn(classes, className)} {...rest}>
+    <Button data-glass-host="" data-glass-tempo={tempo} type={type} className={`${classes} ${className}`} {...rest}>
       {content(children)}
     </Button>
   )

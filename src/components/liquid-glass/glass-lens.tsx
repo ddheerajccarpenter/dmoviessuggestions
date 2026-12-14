@@ -13,7 +13,7 @@
 //     ))}
 //   </div>
 //
-// Contract: options carry role="radio", role="tab" or data-glass-option; the selected option contains the
+// Contract: options carry role="radio" or role="tab"; the selected option contains the
 // flat highlight element marked `data-glass-highlight`. Its background colour is the
 // lens colour and its corners are the lens's corners: `rounded-full` travels as a pill,
 // `rounded-lg` as a rounded rectangle, and the corners grow with the lens as it swells.

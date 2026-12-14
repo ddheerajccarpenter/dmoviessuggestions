@@ -9,7 +9,8 @@ import {
   createSupabaseBrowserClient,
   hasPublicSupabaseConfig,
 } from "@/lib/supabase/client";
-import { GlassButton } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { GlassPill } from "@/components/ui/glass-pill";
 import { toast } from "@/components/liquid-glass/glass-toast";
 
 function GoogleGlyph() {
@@ -96,9 +97,9 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
 
   return (
     <div className="w-full space-y-6 text-center py-2">
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-subtle border border-default">
+      <GlassPill material="clear" tint={0.65} className="mx-auto h-12 w-12 rounded-2xl">
         <FaIcon icon={faFilm} className="h-5 w-5 text-accent" />
-      </div>
+      </GlassPill>
 
       <div className="space-y-1.5">
         <h1 className="text-2xl font-bold tracking-tight text-default">
@@ -112,9 +113,9 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
       </div>
 
       {errorParam && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-500">
+        <GlassCard material="tinted" className="rounded-xl bg-red-500/15 px-4 py-2.5 text-xs text-red-500">
           Google sign-in didn’t finish. Try again or return home.
-        </div>
+        </GlassCard>
       )}
 
       <GlassButton

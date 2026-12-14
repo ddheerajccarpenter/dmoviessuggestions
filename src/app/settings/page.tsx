@@ -31,6 +31,7 @@ import {
 } from "@/components/liquid-glass/glass-dialog";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 
 export default function SettingsPage() {
   const { user, isSignedIn, isLoaded } = useSafeUser();
@@ -120,9 +121,9 @@ export default function SettingsPage() {
                   className="h-12 w-12 rounded-full object-cover"
                 />
               ) : (
-                <div className="grid h-12 w-12 place-items-center rounded-full bg-subtle">
+                <GlassPill material="clear" tint={0.65} className="h-12 w-12">
                   <FaIcon icon={faUser} className="h-5 w-5 text-muted" />
-                </div>
+                </GlassPill>
               )}
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-default truncate">

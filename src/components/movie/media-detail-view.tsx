@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { MediaImage } from "@/components/ui/media-image";
 import {
   faArrowUpRightFromSquare,
@@ -15,7 +16,8 @@ import { LiquidReveal } from "@/components/ui/liquid-reveal";
 import { backdropUrl, posterUrl } from "@/lib/image";
 import type { MediaItem } from "@/types/movie";
 import type { WatchOffers } from "@/lib/tmdb";
-import { GlassBadge, GlassCard } from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { GlassPill } from "@/components/ui/glass-pill";
 import { MovieRow } from "@/components/home";
 import { WatchlistButton } from "./watchlist-button";
 import { TrackView } from "./track-view";
@@ -210,21 +212,34 @@ export function MediaDetailView({
                   className="flex flex-wrap items-center gap-2 liquid-rise"
                   style={{ "--d": "0.03s" } as CSSProperties}
                 >
-                  <GlassBadge className="bg-amber-500/90 text-black text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                  <GlassPill
+                    material="tinted"
+                    className="bg-amber-500/95 text-black text-[11px] font-bold px-2.5 py-0.5"
+                  >
                     {media.mediaType === "tv" ? "TV Series" : "Film"}
-                  </GlassBadge>
+                  </GlassPill>
                   {media.status && (
-                    <span className="rounded-full bg-white/12 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-medium text-white/85 ring-1 ring-white/15">
+                    <GlassPill
+                      smoked
+                      blur={8}
+                      className="px-2.5 py-0.5 text-[11px] font-medium"
+                    >
                       {media.status}
-                    </span>
+                    </GlassPill>
                   )}
                   {media.genres.slice(0, 3).map((g) => (
-                    <span
+                    <GlassButton
                       key={g}
-                      className="rounded-full bg-white/10 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-medium text-white/90 ring-1 ring-white/15"
+                      asChild
+                      size="sm"
+                      material="tinted"
+                      pull={false}
+                      className="h-7 px-2.5 text-[11px] font-medium bg-black/50 text-white border border-white/20"
                     >
-                      {g}
-                    </span>
+                      <Link href={`/search?q=${encodeURIComponent(g)}`} prefetch={false}>
+                        {g}
+                      </Link>
+                    </GlassButton>
                   ))}
                 </div>
 
@@ -252,7 +267,11 @@ export function MediaDetailView({
                   style={{ "--d": "0.12s" } as CSSProperties}
                 >
                   {media.voteAverage != null && media.voteAverage > 0 && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 ring-1 ring-white/15">
+                    <GlassPill
+                      smoked
+                      blur={8}
+                      className="gap-1.5 px-2.5 py-1"
+                    >
                       <FaIcon icon={faStar} className="h-3.5 w-3.5 text-amber-400" />
                       <span className="font-bold text-white">
                         {media.voteAverage.toFixed(1)}
@@ -262,7 +281,7 @@ export function MediaDetailView({
                           ({media.voteCount.toLocaleString()})
                         </span>
                       )}
-                    </span>
+                    </GlassPill>
                   )}
                   {media.year && (
                     <span className="inline-flex items-center gap-1.5">
@@ -314,7 +333,7 @@ export function MediaDetailView({
                     posterPath={media.posterPath}
                     releaseDate={media.releaseDate}
                     voteAverage={media.voteAverage}
-                    className="bg-white/14 !text-white data-[glass-tone=light]:!text-white border-white/25 hover:bg-white/22"
+                    className="bg-black/45 text-white border-white/25 hover:bg-black/60"
                   />
                 </div>
               </div>
@@ -339,12 +358,17 @@ export function MediaDetailView({
             {media.genres.length > 0 && (
               <div className="pt-2 flex flex-wrap gap-2">
                 {media.genres.map((g) => (
-                  <span
+                  <GlassButton
                     key={g}
-                    className="rounded-full border border-default bg-subtle/60 px-3 py-1 text-xs font-medium text-soft"
+                    asChild
+                    size="sm"
+                    material="clear"
+                    className="h-8 px-3 text-xs font-medium"
                   >
-                    {g}
-                  </span>
+                    <Link href={`/search?q=${encodeURIComponent(g)}`} prefetch={false}>
+                      {g}
+                    </Link>
+                  </GlassButton>
                 ))}
               </div>
             )}
@@ -370,9 +394,9 @@ export function MediaDetailView({
                   </h3>
                 </div>
                 {watchOffers.region && (
-                  <span className="text-[11px] font-semibold text-muted rounded-full bg-subtle px-2 py-0.5">
+                  <GlassPill material="clear" tint={0.55} className="px-2.5 py-0.5 text-[11px] font-semibold text-muted">
                     {watchOffers.region}
-                  </span>
+                  </GlassPill>
                 )}
               </div>
 
@@ -383,9 +407,12 @@ export function MediaDetailView({
                   )}
                   <div className="flex flex-wrap gap-2.5">
                     {watchOffers.providers.map((p) => (
-                      <div
+                      <GlassPill
                         key={p.provider_name}
-                        className="flex items-center gap-2 rounded-xl border border-default bg-subtle/50 pr-3 p-1"
+                        material="clear"
+                        tint={0.55}
+                        blur={8}
+                        className="gap-2 rounded-xl pr-3 p-1 justify-start"
                       >
                         <div className="relative h-8 w-8 overflow-hidden rounded-lg shrink-0">
                           <MediaImage
@@ -399,19 +426,25 @@ export function MediaDetailView({
                         <span className="text-xs font-medium text-default">
                           {p.provider_name}
                         </span>
-                      </div>
+                      </GlassPill>
                     ))}
                   </div>
                   {watchOffers.link && (
-                    <a
-                      href={watchOffers.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
+                    <GlassButton
+                      asChild
+                      size="sm"
+                      material="clear"
+                      icon={<FaIcon icon={faArrowUpRightFromSquare} className="h-3 w-3" />}
+                      iconPosition="end"
                     >
-                      View all watch options
-                      <FaIcon icon={faArrowUpRightFromSquare} className="h-3 w-3" />
-                    </a>
+                      <a
+                        href={watchOffers.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View all watch options
+                      </a>
+                    </GlassButton>
                   )}
                 </div>
               ) : (

@@ -29,7 +29,6 @@ import type { GlassTempo } from './engine'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, spellLabel, useGlassPopup } from './glass-popup'
 
 export type GlassPopoverProps = PopoverProps & {
-  stable?: boolean
   /**
    * Which way the popover comes into place. `bottom` (default): the button is thrown up and the
    * popover comes up from below. `top`: the button is thrown down and it comes down from above.
@@ -71,11 +70,11 @@ const OVER = {
   edge: OVER_EDGE,
 }
 
-export function GlassPopover({ children, stable = false, from = 'bottom', tempo, ...options }: GlassPopoverProps) {
+export function GlassPopover({ children, from = 'bottom', tempo, ...options }: GlassPopoverProps) {
   const popup = useGlassPopup({ opening: 'morph', from, tempo })
   return (
     <Popover {...options}>
-      <GlassPopupContext.Provider value={stable ? null : popup}>{children}</GlassPopupContext.Provider>
+      <GlassPopupContext.Provider value={popup}>{children}</GlassPopupContext.Provider>
     </Popover>
   )
 }
@@ -91,7 +90,7 @@ export function GlassPopoverTrigger({ children, className = '', ...rest }: Glass
     >
       {popup && <GlassPopupAnchor popup={popup} />}
       {/* One element: the label goes as the glass leaves, and its text comes back letter by letter. */}
-      <span className="inline-flex items-center gap-[inherit]">{popup ? spellLabel(children) : children}</span>
+      <span className="inline-flex items-center gap-[inherit]">{spellLabel(children)}</span>
     </PopoverTrigger>
   )
 }
@@ -101,8 +100,7 @@ export function GlassPopoverContent({ children, className = '', over = 'center',
   const popup = useContext(GlassPopupContext)
   return (
     <PopoverContent
-      data-glass-popup={popup ? "" : undefined}
-      data-glass-panel={!popup ? "" : undefined}
+      data-glass-popup=""
       data-glass-skip=""
       side={over === 'center' ? 'bottom' : side}
       align={align}

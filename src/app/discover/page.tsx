@@ -22,6 +22,7 @@ import {
 import { DiscoverSearchCard } from "@/components/discover/discover-search-card";
 import { GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 import { LiquidReveal } from "@/components/ui/liquid-reveal";
 
 const MOODS = [
@@ -88,9 +89,9 @@ export default function DiscoverPage() {
               className="flex h-full items-center justify-between gap-3 p-4 sm:p-5 rounded-3xl transition-transform duration-200 group-hover:-translate-y-0.5"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent shrink-0">
+                <GlassPill material="tinted" className="h-11 w-11 rounded-2xl bg-accent-soft text-accent shrink-0">
                   <FaIcon icon={faWandMagicSparkles} className="h-4 w-4" />
-                </div>
+                </GlassPill>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-default group-hover:text-accent transition-colors">
                     Watch Tonight
@@ -159,12 +160,12 @@ export default function DiscoverPage() {
                 material="clear"
                 className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
               >
-                <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
+                <GlassPill material="clear" tint={0.65} className="h-9 w-9 rounded-lg group-hover:bg-accent-soft transition-colors shrink-0">
                   <FaIcon
                     icon={sit.icon}
                     className="h-3.5 w-3.5 text-muted group-hover:text-accent transition-colors"
                   />
-                </div>
+                </GlassPill>
                 <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
                   {sit.name}
                 </span>
@@ -191,12 +192,12 @@ export default function DiscoverPage() {
                   material="clear"
                   className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
                 >
-                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
+                  <GlassPill material="clear" tint={0.65} className="h-9 w-9 rounded-lg group-hover:bg-accent-soft transition-colors shrink-0">
                     <FaIcon
                       icon={run.icon}
                       className="h-3.5 w-3.5 text-muted group-hover:text-accent transition-colors"
                     />
-                  </div>
+                  </GlassPill>
                   <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
                     {run.name}
                   </span>
@@ -219,12 +220,12 @@ export default function DiscoverPage() {
                   material="clear"
                   className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
                 >
-                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
+                  <GlassPill material="clear" tint={0.65} className="h-9 w-9 rounded-lg group-hover:bg-accent-soft transition-colors shrink-0">
                     <FaIcon
                       icon={faFilm}
                       className="h-3.5 w-3.5 text-muted group-hover:text-accent transition-colors"
                     />
-                  </div>
+                  </GlassPill>
                   <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
                     {era.name}
                   </span>

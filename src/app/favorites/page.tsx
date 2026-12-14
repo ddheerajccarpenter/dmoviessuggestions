@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 
 export default function FavoritesPage() {
   return (
@@ -49,9 +50,9 @@ async function FavoritesLoader() {
         material="clear"
         className="flex flex-col items-center justify-center py-16 px-6 rounded-3xl text-center space-y-5 max-w-md mx-auto"
       >
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-subtle">
+        <GlassPill material="clear" tint={0.65} className="h-14 w-14 rounded-2xl">
           <FaIcon icon={faHeart} className="h-5 w-5 text-muted" />
-        </div>
+        </GlassPill>
         <div className="space-y-2">
           <h3 className="text-lg font-semibold text-default">
             No favorites yet
@@ -104,9 +105,12 @@ async function FavoritesLoader() {
                 </div>
               )}
 
-              <div className="absolute top-2 left-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-red-500/90 text-white backdrop-blur-sm">
+              <GlassPill
+                material="tinted"
+                className="absolute top-2 left-2 z-10 h-7 w-7 bg-red-500/95 text-white"
+              >
                 <FaIcon icon={faHeart} className="h-3 w-3" />
-              </div>
+              </GlassPill>
             </div>
 
             <div className="mt-2.5 space-y-0.5 px-0.5">

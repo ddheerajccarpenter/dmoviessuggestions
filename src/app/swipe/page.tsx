@@ -24,11 +24,11 @@ import { getSwipeCandidates, saveSwipeBatch } from "@/lib/actions";
 import { backdropUrl, posterUrl } from "@/lib/image";
 import { useSwipeCache } from "@/hooks/use-swipe-cache";
 import {
-  GlassBadge,
   GlassButton,
   GlassCard,
 } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 import SwipeLoading from "./loading";
 import { cn } from "@/lib/utils";
 
@@ -161,9 +161,9 @@ function SwipeSession({ userId }: { userId: string | null }) {
           material="clear"
           className="p-8 rounded-3xl max-w-sm w-full space-y-6 flex flex-col items-center"
         >
-          <div className="grid h-16 w-16 place-items-center rounded-2xl bg-accent-soft text-accent">
+          <GlassPill material="tinted" className="h-16 w-16 rounded-2xl bg-accent-soft text-accent">
             <FaIcon icon={faWandMagicSparkles} className="h-7 w-7" />
-          </div>
+          </GlassPill>
           <div className="space-y-2">
             <h2 className="text-2xl font-bold text-default">
               Build Your Taste Profile
@@ -202,8 +202,10 @@ function SwipeSession({ userId }: { userId: string | null }) {
 
       {(loadError || status === "failed") && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          {status === "failed" ? "Some choices haven’t synced." : "Couldn’t load more titles."}
-          <button className="min-h-11 underline" onClick={() => { setLoadError(false); void queue.flush(); }}>Retry</button>
+          <span>{status === "failed" ? "Some choices haven’t synced." : "Couldn’t load more titles."}</span>
+          <GlassButton size="sm" material="tinted" className="bg-accent text-accent-contrast" onClick={() => { setLoadError(false); void queue.flush(); }}>
+            Retry
+          </GlassButton>
         </div>
       )}
       {/* Card Stack container */}
@@ -238,9 +240,9 @@ function SwipeSession({ userId }: { userId: string | null }) {
               material="clear"
               className="text-center p-8 rounded-3xl space-y-4 max-w-[340px] w-full"
             >
-              <div className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent mx-auto">
-                <FaIcon icon={faWandMagicSparkles} className="h-5 w-5" />
-              </div>
+            <GlassPill material="tinted" className="h-12 w-12 bg-accent-soft text-accent mx-auto">
+              <FaIcon icon={faWandMagicSparkles} className="h-5 w-5" />
+            </GlassPill>
               <div className="space-y-1.5">
                 <h3 className="text-lg font-semibold text-default">
                   You&apos;re All Caught Up!
@@ -359,17 +361,17 @@ function SwipeCard({
         style={{ opacity: likeOpacity }}
         className="absolute top-6 left-6 z-20 rotate-[-10deg]"
       >
-        <GlassBadge className="bg-green-600 text-white font-bold text-base px-4 py-1.5 rounded-full">
+        <GlassPill material="tinted" className="bg-green-600 text-white font-bold text-base px-4 py-1.5 shadow-elevated">
           LIKE
-        </GlassBadge>
+        </GlassPill>
       </motion.div>
       <motion.div
         style={{ opacity: dislikeOpacity }}
         className="absolute top-6 right-6 z-20 rotate-[10deg]"
       >
-        <GlassBadge className="bg-red-600 text-white font-bold text-base px-4 py-1.5 rounded-full">
+        <GlassPill material="tinted" className="bg-red-600 text-white font-bold text-base px-4 py-1.5 shadow-elevated">
           PASS
-        </GlassBadge>
+        </GlassPill>
       </motion.div>
 
       {/* Gradient Scrim */}
@@ -388,17 +390,24 @@ function SwipeCard({
           {item.overview || "No description available."}
         </p>
 
-        <Link
-          href={
-            item.mediaType === "tv"
-              ? `/series/${item.id}`
-              : `/movies/${item.id}`
-          }
-          className="mt-1 flex items-center gap-1.5 text-xs font-semibold min-h-11 text-amber-300 hover:underline w-fit pt-1"
+        <GlassButton
+          asChild
+          size="sm"
+          material="tinted"
+          icon={<FaIcon icon={faCircleInfo} className="h-3.5 w-3.5 text-amber-300" />}
+          iconPosition="start"
+          className="mt-1 w-fit bg-black/60 text-amber-300 border border-white/15"
         >
-          <FaIcon icon={faCircleInfo} className="h-3.5 w-3.5" />
-          View Details
-        </Link>
+          <Link
+            href={
+              item.mediaType === "tv"
+                ? `/series/${item.id}`
+                : `/movies/${item.id}`
+            }
+          >
+            View Details
+          </Link>
+        </GlassButton>
       </div>
     </motion.div>
   );

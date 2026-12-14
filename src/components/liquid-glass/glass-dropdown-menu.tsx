@@ -37,7 +37,6 @@ import type { GlassTempo } from './engine'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, OVER_CENTER, OVER_EDGE, spellLabel, useGlassPopup } from './glass-popup'
 
 export type GlassDropdownMenuProps = MenuProps & {
-  stable?: boolean
   /**
    * The control itself unfolds into the menu (Popover's opening). `center`: the menu lies around
    * it. `edge`: from the control's own edge, growing away from it. Left out, the list swells out
@@ -67,12 +66,12 @@ export type GlassDropdownMenuContentProps = { children?: ReactNode; className?: 
 
 export type GlassDropdownMenuItemProps = { className?: string } & Omit<ComponentProps<typeof MenuItem>, 'className' | 'render'>
 
-export function GlassDropdownMenu({ children, stable = false, over, from = 'top', tempo, ...options }: GlassDropdownMenuProps) {
+export function GlassDropdownMenu({ children, over, from = 'top', tempo, ...options }: GlassDropdownMenuProps) {
   const popup = useGlassPopup({ opening: over ? 'morph' : 'stretch', from, tempo })
   return (
     <Menu {...options}>
       <OverContext.Provider value={over}>
-        <GlassPopupContext.Provider value={stable ? null : popup}>{children}</GlassPopupContext.Provider>
+        <GlassPopupContext.Provider value={popup}>{children}</GlassPopupContext.Provider>
       </OverContext.Provider>
     </Menu>
   )
@@ -82,14 +81,14 @@ export function GlassDropdownMenu({ children, stable = false, over, from = 'top'
 export function GlassDropdownMenuTrigger({ children, asChild = false, className = '', ...rest }: GlassDropdownMenuTriggerProps) {
   const popup = useContext(GlassPopupContext)
   const over = useContext(OverContext)
-  if (asChild) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} />
+  if (asChild || !popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} />
   return (
     <MenuTrigger
       data-glass-host=""
       className={`inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white/60 px-5 text-sm font-semibold whitespace-nowrap text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 [&_svg]:size-4 [&_svg]:shrink-0 ${className}`}
       {...rest}
     >
-      {popup && <GlassPopupAnchor popup={popup} />}
+      <GlassPopupAnchor popup={popup} />
       {/* One element, so the label sways with the glass when the neck pulls and snaps. With `over` the label leaves, and its text comes back letter by letter. */}
       <span className="inline-flex items-center gap-[inherit]">{over ? spellLabel(children) : children}</span>
     </MenuTrigger>
@@ -103,8 +102,7 @@ export function GlassDropdownMenuContent({ children, className = '', sideOffset,
   const centered = over === 'center'
   return (
     <MenuContent
-      data-glass-popup={popup ? "" : undefined}
-      data-glass-panel={!popup ? "" : undefined}
+      data-glass-popup=""
       data-glass-skip=""
       sideOffset={sideOffset ?? (over ? 0 : 12)}
       align={align}

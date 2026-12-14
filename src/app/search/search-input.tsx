@@ -137,14 +137,16 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
                   <FaIcon icon={faClock} className="h-3.5 w-3.5 shrink-0 text-muted" />
                   <span className="truncate text-sm text-default">{s}</span>
                 </button>
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="clear"
                   onClick={() => remove(s)}
-                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-[var(--accent-soft)]"
+                  className="h-8 w-8 px-0 rounded-full shrink-0"
                   aria-label={`Remove ${s}`}
                 >
                   <FaIcon icon={faXmark} className="size-3.5" />
-                </button>
+                </GlassButton>
               </div>
             ))}
           </div>

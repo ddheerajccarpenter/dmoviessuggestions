@@ -23,6 +23,7 @@ import {
 import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 
 const RUNTIMES_OPTIONS = ["Under 90 Minutes", "Under 2 Hours", "Any length"];
 const LANGUAGES_OPTIONS = [
@@ -214,9 +215,11 @@ export function ProfileClient({
                 </h3>
                 <div className="space-y-2.5">
                   {options.map((opt) => (
-                    <div
+                    <GlassCard
                       key={opt}
-                      className="flex items-center rounded-xl border border-default bg-subtle/40 px-3.5 py-2.5"
+                      material="clear"
+                      tint={0.55}
+                      className="flex items-center rounded-xl px-3.5 py-2.5"
                     >
                       <Checkbox
                         checked={selected.includes(opt)}
@@ -224,7 +227,7 @@ export function ProfileClient({
                         label={opt}
                         size="sm"
                       />
-                    </div>
+                    </GlassCard>
                   ))}
                 </div>
               </div>
@@ -250,9 +253,11 @@ export function ProfileClient({
                     ? `/series/${swipe.media_id}`
                     : `/movies/${swipe.media_id}`;
                 return (
-                  <div
+                  <GlassCard
                     key={swipe.id}
-                    className="flex gap-3 p-3 rounded-2xl border border-default bg-subtle/50 items-center justify-between"
+                    material="clear"
+                    tint={0.55}
+                    className="flex gap-3 p-3 rounded-2xl items-center justify-between"
                   >
                     <div className="flex gap-3 items-center min-w-0">
                       <div className="relative w-10 h-[60px] rounded-lg overflow-hidden flex-shrink-0 bg-subtle">
@@ -280,16 +285,16 @@ export function ProfileClient({
                     </div>
                     <div className="flex-shrink-0 ml-2">
                       {swipe.direction === "like" ? (
-                        <div className="grid h-7 w-7 place-items-center rounded-full bg-green-500/10 text-green-500">
+                        <GlassPill material="tinted" className="h-7 w-7 bg-green-500/15 text-green-500">
                           <FaIcon icon={faHeart} className="h-3 w-3" />
-                        </div>
+                        </GlassPill>
                       ) : (
-                        <div className="grid h-7 w-7 place-items-center rounded-full bg-subtle text-muted">
+                        <GlassPill material="clear" tint={0.65} className="h-7 w-7 text-muted">
                           <FaIcon icon={faXmark} className="h-3 w-3" />
-                        </div>
+                        </GlassPill>
                       )}
                     </div>
-                  </div>
+                  </GlassCard>
                 );
               })}
             </div>

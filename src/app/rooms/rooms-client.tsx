@@ -15,7 +15,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   GlassActionButton,
-  GlassBadge,
   GlassButton,
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -24,6 +23,7 @@ import {
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { countLabel } from "@/lib/ui-state";
 import { FaIcon } from "@/components/ui/fa-icon";
+import { GlassPill } from "@/components/ui/glass-pill";
 import { cn } from "@/lib/utils";
 
 interface PastRoom {
@@ -300,9 +300,9 @@ export function RoomsPortalClient({
                       />
                     </Link>
                   ) : (
-                    <div className="w-12 h-18 rounded-lg bg-subtle border border-default flex-shrink-0 flex items-center justify-center text-faint">
+                    <GlassPill material="clear" tint={0.65} className="w-12 h-18 rounded-lg shrink-0 text-faint">
                       <FaIcon icon={faWandMagicSparkles} className="h-4 w-4" />
-                    </div>
+                    </GlassPill>
                   )}
 
                   <div className="flex-1 min-w-0">
@@ -321,9 +321,9 @@ export function RoomsPortalClient({
                       </p>
                     ) : (
                       <div className="mt-1.5 w-fit">
-                        <GlassBadge className="bg-neutral-700 text-white text-[10px] px-2.5 py-0.5 rounded-full capitalize">
+                        <GlassPill material="tinted" className="bg-neutral-700 text-white text-[10px] px-2.5 py-0.5 capitalize font-semibold">
                           {room.status}
-                        </GlassBadge>
+                        </GlassPill>
                       </div>
                     )}
                   </div>

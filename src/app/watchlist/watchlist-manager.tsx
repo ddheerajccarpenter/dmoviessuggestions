@@ -14,6 +14,7 @@ import {
 } from "@/lib/actions";
 import { posterUrl } from "@/lib/image";
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { GlassPill } from "@/components/ui/glass-pill";
 import {
   GlassDialog,
   GlassDialogClose,
@@ -381,9 +382,9 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
                   material="clear"
                   className="flex flex-col items-center justify-center py-16 px-6 rounded-3xl text-center space-y-5"
                 >
-                  <div className="grid h-14 w-14 place-items-center rounded-2xl bg-subtle">
+                  <GlassPill material="clear" tint={0.65} className="h-14 w-14 rounded-2xl">
                     <FaIcon icon={faFilm} className="h-5 w-5 text-muted" />
-                  </div>
+                  </GlassPill>
                   <div className="space-y-2 max-w-sm">
                     <h3 className="text-lg font-semibold text-default">
                       Your list is empty

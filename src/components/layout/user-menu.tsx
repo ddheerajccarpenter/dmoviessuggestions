@@ -15,6 +15,7 @@ import {
   faUsers,
 } from "@fortawesome/free-solid-svg-icons";
 import { CacheStorage, CACHE_KEYS } from "@/lib/cache";
+import { GlassButton } from "@/components/liquid-glass";
 import {
   GlassDropdownMenu,
   GlassDropdownMenuContent,
@@ -39,10 +40,18 @@ export function UserMenu() {
   if (!isSignedIn && (pathname === "/sign-in" || pathname === "/sign-up")) return null;
   if (!isSignedIn) {
     return (
-      <Link href={signInHref} aria-label="Sign In" className="nav-action sm:w-auto sm:gap-2 sm:px-4">
-        <FaIcon icon={faUser} className="size-4" />
-        <span className="hidden text-sm font-semibold sm:inline">Sign In</span>
-      </Link>
+      <GlassButton
+        asChild
+        size="sm"
+        material="clear"
+        icon={<FaIcon icon={faUser} className="size-3.5" />}
+        iconPosition="start"
+        className="h-10 w-10 px-0 sm:w-auto sm:px-4 rounded-full"
+      >
+        <Link href={signInHref} aria-label="Sign In">
+          <span className="hidden text-sm font-semibold sm:inline">Sign In</span>
+        </Link>
+      </GlassButton>
     );
   }
 
@@ -78,7 +87,7 @@ export function UserMenu() {
   ];
 
   return (
-    <GlassDropdownMenu stable tempo="quick">
+    <GlassDropdownMenu tempo="quick">
       <GlassDropdownMenuTrigger
         aria-label="Account menu"
         className="h-11! w-11 px-0! gap-1.5 sm:w-auto sm:px-3!"

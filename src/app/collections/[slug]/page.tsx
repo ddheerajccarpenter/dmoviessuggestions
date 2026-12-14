@@ -58,7 +58,7 @@ async function CollectionLoader({ slug }: { slug: string }) {
       <GlassCard material="clear" className="p-6 sm:p-8 rounded-3xl space-y-3">
         <div className="flex items-center gap-2 text-accent text-xs font-semibold">
           <FaIcon icon={faCompass} className="h-3.5 w-3.5" />
-          <GlassBadge className="bg-amber-500 text-black text-[10px] px-2.5 py-0.5 rounded-full">
+          <GlassBadge speed={0.35} className="bg-amber-500 text-black text-[10px] px-2.5 py-0.5 rounded-full">
             Curated Collection
           </GlassBadge>
         </div>
