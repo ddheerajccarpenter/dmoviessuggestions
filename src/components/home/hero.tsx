@@ -7,6 +7,12 @@ import { Play, Star } from "lucide-react";
 import type { HeroSlide } from "@/types/movie";
 import { backdropUrl } from "@/lib/image";
 import { WatchlistButton } from "@/components/movie/watchlist-button";
+import {
+  GlassBadge,
+  GlassButton,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+} from "@/components/liquid-glass";
 import { cn } from "@/lib/utils";
 
 const AUTOPLAY_MS = 7000;
@@ -32,6 +38,10 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
 
   if (!slides.length) return null;
 
+  const current = slides[active];
+  const detailHref =
+    current.mediaType === "tv" ? `/series/${current.id}` : `/movies/${current.id}`;
+
   return (
     <section
       className="relative w-full overflow-hidden"
@@ -47,10 +57,12 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
           if (!img) return null;
           return (
             <div
-              key={slide.id}
+              key={`${slide.mediaType}-${slide.id}`}
               className={cn(
                 "absolute inset-0 transition-opacity duration-700 ease-out",
-                i === active ? "opacity-100 z-[1]" : "opacity-0 z-0 pointer-events-none"
+                i === active
+                  ? "opacity-100 z-[1]"
+                  : "opacity-0 z-0 pointer-events-none"
               )}
               aria-hidden={i !== active}
             >
@@ -66,7 +78,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
           );
         })}
 
-        {/* Gradient Scrims: Multi-stop seamless cinematic fade */}
+        {/* Gradient Scrims */}
         <div
           className="absolute inset-0 z-[2] pointer-events-none"
           style={{
@@ -80,72 +92,68 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
           <div className="mx-auto max-w-page pb-8 sm:pb-12">
             <div className="max-w-2xl">
               <div key={active} className="fade-in-up space-y-3">
-                {/* Genre tags */}
-                {slides[active].genres?.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {slides[active].genres.slice(0, 3).map((g) => (
-                      <span
-                        key={g}
-                        className="rounded-md bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm ring-1 ring-white/20"
-                      >
-                        {g}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                {/* Featured Liquid Glass Badge + Genres */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <GlassBadge
+                    speed={0.35}
+                    className="bg-amber-500/90 text-black text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+                  >
+                    Featured Pick
+                  </GlassBadge>
+                  {current.genres?.slice(0, 3).map((g) => (
+                    <span
+                      key={g}
+                      className="rounded-full bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm ring-1 ring-white/20"
+                    >
+                      {g}
+                    </span>
+                  ))}
+                </div>
 
                 {/* Title */}
                 <h1 className="text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl leading-[1.08] tracking-tight drop-shadow-md">
-                  {slides[active].title}
+                  {current.title}
                 </h1>
 
                 {/* Metadata */}
                 <div className="flex items-center gap-3.5 text-sm font-medium text-white/80">
-                  {slides[active].voteAverage != null && (
+                  {current.voteAverage != null && (
                     <span className="flex items-center gap-1 text-amber-300">
                       <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                      {slides[active].voteAverage.toFixed(1)}
+                      {current.voteAverage.toFixed(1)}
                     </span>
                   )}
-                  {slides[active].year && (
-                    <span>{slides[active].year}</span>
-                  )}
-                  {slides[active].tagline && (
+                  {current.year && <span>{current.year}</span>}
+                  {current.tagline && (
                     <span className="hidden truncate italic text-white/60 sm:inline max-w-sm">
-                      &ldquo;{slides[active].tagline}&rdquo;
+                      &ldquo;{current.tagline}&rdquo;
                     </span>
                   )}
                 </div>
 
                 {/* Overview */}
                 <p className="max-w-xl text-sm leading-relaxed text-white/75 line-clamp-2 sm:text-[15px]">
-                  {slides[active].overview}
+                  {current.overview}
                 </p>
 
                 {/* Actions */}
-                <div className="pt-2 flex items-center gap-3">
-                  <Link
-                    href={
-                      slides[active].mediaType === "tv"
-                        ? `/series/${slides[active].id}`
-                        : `/movies/${slides[active].id}`
-                    }
-                    className={cn(
-                      "focus-ring flex items-center gap-2 px-5 py-2.5 rounded-xl",
-                      "bg-white text-black font-semibold text-sm",
-                      "shadow-card transition-all duration-150 hover:bg-white/90 active:scale-95",
-                    )}
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <GlassButton
+                    asChild
+                    material="tinted"
+                    className="bg-white text-black"
+                    icon={<Play className="h-4 w-4 fill-current" />}
+                    iconPosition="start"
                   >
-                    <Play className="h-4 w-4 fill-current" />
-                    View Details
-                  </Link>
+                    <Link href={detailHref}>View Details</Link>
+                  </GlassButton>
                   <WatchlistButton
-                    mediaId={slides[active].id}
-                    mediaType={slides[active].mediaType || "movie"}
-                    title={slides[active].title}
-                    posterPath={slides[active].posterPath}
-                    releaseDate={slides[active].releaseDate || null}
-                    voteAverage={slides[active].voteAverage || null}
+                    mediaId={current.id}
+                    mediaType={current.mediaType || "movie"}
+                    title={current.title}
+                    posterPath={current.posterPath}
+                    releaseDate={current.releaseDate || null}
+                    voteAverage={current.voteAverage || null}
                   />
                 </div>
               </div>
@@ -155,21 +163,26 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
 
         {/* Slide Indicators */}
         {slides.length > 1 && (
-          <div className="absolute right-4 bottom-8 z-[3] flex gap-1.5 sm:right-8 sm:bottom-12">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                className={cn(
-                  "focus-ring h-1.5 rounded-full transition-all duration-300",
-                  i === active
-                    ? "w-7 bg-white shadow-sm"
-                    : "w-2.5 bg-white/30 hover:bg-white/60"
-                )}
-              />
-            ))}
+          <div className="absolute right-4 bottom-8 z-[3] sm:right-8 sm:bottom-12">
+            <GlassButtonGroup
+              size="sm"
+              material="clear"
+              aria-label="Hero slides"
+            >
+              {slides.map((s, i) => (
+                <GlassButtonGroupItem
+                  key={`${s.mediaType}-${s.id}`}
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  className={cn(
+                    "px-2.5 text-xs",
+                    i === active ? "text-white font-bold" : "text-white/55"
+                  )}
+                >
+                  {i + 1}
+                </GlassButtonGroupItem>
+              ))}
+            </GlassButtonGroup>
           </div>
         )}
       </div>

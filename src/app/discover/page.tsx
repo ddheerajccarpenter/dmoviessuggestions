@@ -18,7 +18,7 @@ import {
   Globe,
   Compass,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { GlassCard } from "@/components/liquid-glass";
 
 const MOODS = [
   { name: "Mind Blowing", icon: Sparkles },
@@ -78,7 +78,9 @@ export default function DiscoverPage() {
 
       {/* Mood */}
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-default">How are you feeling?</h2>
+        <h2 className="text-lg font-semibold text-default">
+          How are you feeling?
+        </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {MOODS.map((mood) => {
             const Icon = mood.icon;
@@ -86,21 +88,20 @@ export default function DiscoverPage() {
               <Link
                 key={mood.name}
                 href={`/search?mood=${encodeURIComponent(mood.name)}`}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-2.5 p-5 text-center rounded-xl",
-                  "border border-default bg-surface",
-                  "transition-all duration-200",
-                  "hover:border-accent hover:bg-accent-soft hover:shadow-soft",
-                  "group"
-                )}
+                className="group block focus-ring rounded-2xl"
               >
-                <Icon
-                  className="h-6 w-6 text-muted group-hover:text-accent transition-colors"
-                  strokeWidth={1.5}
-                />
-                <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
-                  {mood.name}
-                </span>
+                <GlassCard
+                  material="clear"
+                  className="flex flex-col items-center justify-center gap-2.5 p-5 text-center rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
+                >
+                  <Icon
+                    className="h-6 w-6 text-muted group-hover:text-accent transition-colors"
+                    strokeWidth={1.5}
+                  />
+                  <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
+                    {mood.name}
+                  </span>
+                </GlassCard>
               </Link>
             );
           })}
@@ -109,7 +110,9 @@ export default function DiscoverPage() {
 
       {/* Situation */}
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-default">What&apos;s the situation?</h2>
+        <h2 className="text-lg font-semibold text-default">
+          What&apos;s the situation?
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {SITUATIONS.map((sit) => {
             const Icon = sit.icon;
@@ -117,20 +120,19 @@ export default function DiscoverPage() {
               <Link
                 key={sit.name}
                 href={`/search?situation=${encodeURIComponent(sit.param)}`}
-                className={cn(
-                  "flex items-center gap-3 p-4 rounded-xl",
-                  "border border-default bg-surface",
-                  "transition-all duration-200",
-                  "hover:border-accent hover:bg-accent-soft hover:shadow-soft",
-                  "group"
-                )}
+                className="group block focus-ring rounded-2xl"
               >
-                <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
-                  <Icon className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
-                </div>
-                <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
-                  {sit.name}
-                </span>
+                <GlassCard
+                  material="clear"
+                  className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
+                >
+                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
+                    <Icon className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
+                  </div>
+                  <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
+                    {sit.name}
+                  </span>
+                </GlassCard>
               </Link>
             );
           })}
@@ -148,20 +150,19 @@ export default function DiscoverPage() {
                 <Link
                   key={run.name}
                   href={`/search?runtime=${encodeURIComponent(run.param)}`}
-                  className={cn(
-                    "flex items-center gap-3 p-4 rounded-xl",
-                    "border border-default bg-surface",
-                    "transition-all duration-200",
-                    "hover:border-accent hover:bg-accent-soft hover:shadow-soft",
-                    "group"
-                  )}
+                  className="group block focus-ring rounded-2xl"
                 >
-                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
-                    <Icon className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
-                  </div>
-                  <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
-                    {run.name}
-                  </span>
+                  <GlassCard
+                    material="clear"
+                    className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
+                  >
+                    <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
+                      <Icon className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
+                    </div>
+                    <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
+                      {run.name}
+                    </span>
+                  </GlassCard>
                 </Link>
               );
             })}
@@ -175,20 +176,19 @@ export default function DiscoverPage() {
               <Link
                 key={era.name}
                 href={`/search?decade=${encodeURIComponent(era.param)}`}
-                className={cn(
-                  "flex items-center gap-3 p-4 rounded-xl",
-                  "border border-default bg-surface",
-                  "transition-all duration-200",
-                  "hover:border-accent hover:bg-accent-soft hover:shadow-soft",
-                  "group"
-                )}
+                className="group block focus-ring rounded-2xl"
               >
-                <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
-                  <Film className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
-                </div>
-                <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
-                  {era.name}
-                </span>
+                <GlassCard
+                  material="clear"
+                  className="flex items-center gap-3 p-4 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5"
+                >
+                  <div className="grid h-9 w-9 place-items-center rounded-lg bg-subtle group-hover:bg-accent-soft transition-colors shrink-0">
+                    <Film className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
+                  </div>
+                  <span className="text-sm font-medium text-default group-hover:text-accent transition-colors">
+                    {era.name}
+                  </span>
+                </GlassCard>
               </Link>
             ))}
           </div>
@@ -197,24 +197,25 @@ export default function DiscoverPage() {
 
       {/* Language */}
       <section className="space-y-4 pb-4">
-        <h2 className="text-lg font-semibold text-default">Language & Region</h2>
+        <h2 className="text-lg font-semibold text-default">
+          Language & Region
+        </h2>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
           {LANGUAGES.map((lang) => (
             <Link
               key={lang.name}
               href={`/search?language=${encodeURIComponent(lang.code)}`}
-              className={cn(
-                "flex flex-col items-center justify-center gap-2 p-4 rounded-xl text-center",
-                "border border-default bg-surface",
-                "transition-all duration-200",
-                "hover:border-accent hover:bg-accent-soft hover:shadow-soft",
-                "group"
-              )}
+              className="group block focus-ring rounded-2xl"
             >
-              <Globe className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
-              <span className="text-xs font-medium text-default group-hover:text-accent transition-colors">
-                {lang.name}
-              </span>
+              <GlassCard
+                material="clear"
+                className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl text-center transition-transform duration-200 group-hover:-translate-y-0.5"
+              >
+                <Globe className="h-4 w-4 text-muted group-hover:text-accent transition-colors" />
+                <span className="text-xs font-medium text-default group-hover:text-accent transition-colors">
+                  {lang.name}
+                </span>
+              </GlassCard>
             </Link>
           ))}
         </div>

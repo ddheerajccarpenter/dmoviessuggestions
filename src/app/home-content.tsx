@@ -27,18 +27,6 @@ function buildHeroFast(candidates: MediaItem[]): HeroSlide[] {
   });
 }
 
-// Async Row Component wrappers for smooth parallel streaming
-async function TrendingSection() {
-  const items = await getTrending("week");
-  return (
-    <MovieRow
-      title="Trending Now"
-      subtitle="What everyone's watching this week"
-      items={items}
-    />
-  );
-}
-
 async function PopularSection() {
   const items = await getPopularMovies();
   return <MovieRow title="Popular This Week" items={items} />;
@@ -78,7 +66,6 @@ async function HiddenGemsSection() {
 }
 
 export async function HomeContent() {
-  // Fetch initial trending items for the hero
   const trending = await getTrending("week");
   const heroSlides = buildHeroFast(trending);
 
@@ -89,9 +76,11 @@ export async function HomeContent() {
       {/* Recently Viewed — reads from browser localStorage */}
       <RecentlyViewedRow />
 
-      <Suspense fallback={<MovieRowSkeleton />}>
-        <TrendingSection />
-      </Suspense>
+      <MovieRow
+        title="Trending Now"
+        subtitle="What everyone's watching this week"
+        items={trending}
+      />
 
       <Suspense fallback={<MovieRowSkeleton />}>
         <PopularSection />

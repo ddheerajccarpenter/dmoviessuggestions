@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { changeUserRole } from "@/lib/actions";
 import { Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 export function UserCheck({
   userId,
@@ -12,34 +13,40 @@ export function UserCheck({
   userId: string;
   initialRole: "user" | "admin";
 }) {
-  const [role, setRole] = useState(initialRole);
+  const [role, setRole] = useState<"user" | "admin">(initialRole);
   const [isPending, startTransition] = useTransition();
 
-  const handleRoleChange = (newRole: "user" | "admin") => {
+  const handleRoleChange = (next: string | null) => {
+    if (next !== "user" && next !== "admin") return;
+    if (next === role) return;
+    const prevRole = role;
+    setRole(next);
     startTransition(async () => {
       try {
-        await changeUserRole(userId, newRole);
-        setRole(newRole);
+        await changeUserRole(userId, next);
+        toast.success(`Role updated to ${next}`);
       } catch (err) {
         console.error(err);
+        setRole(prevRole);
+        toast.error("Failed to update user role");
       }
     });
   };
 
   return (
     <div className="flex items-center gap-2">
-      <select
+      <GlassSelect
+        label={<span className="sr-only">Role</span>}
         value={role}
-        onChange={(e) => handleRoleChange(e.target.value as "user" | "admin")}
+        onValueChange={handleRoleChange}
         disabled={isPending}
-        className={cn(
-          "rounded-lg px-2.5 py-1 text-xs font-semibold bg-subtle border border-default text-default focus:outline-none focus:border-strong cursor-pointer",
-          role === "admin" ? "text-accent border-accent/25 bg-accent/8" : "text-soft"
-        )}
-      >
-        <option value="user">User</option>
-        <option value="admin">Admin</option>
-      </select>
+        tempo="quick"
+        className="w-28 gap-0"
+        options={[
+          { value: "user", label: "User" },
+          { value: "admin", label: "Admin" },
+        ]}
+      />
       {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />}
     </div>
   );

@@ -84,3 +84,7 @@ CLAUDE.md
 .claude
 .gemini
 .env*
+.vinext/
+.cloudflare/
+.dev.vars
+/dist/

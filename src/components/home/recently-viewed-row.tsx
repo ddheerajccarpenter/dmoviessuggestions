@@ -7,6 +7,7 @@ import { posterUrl } from "@/lib/image";
 import { Star, X, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { GlassButton } from "@/components/liquid-glass";
 
 export function RecentlyViewedRow() {
   const { items, removeItem, clear } = useRecentlyViewed();
@@ -37,30 +38,31 @@ export function RecentlyViewedRow() {
               Continue where you left off
             </p>
           </div>
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material={showClearConfirm ? "tinted" : "clear"}
             onClick={handleClearAll}
-            className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors",
-              showClearConfirm
-                ? "bg-red-500/15 text-red-500 hover:bg-red-500/25"
-                : "text-muted hover:text-default hover:bg-surface-hover"
-            )}
+            icon={<Trash2 className="h-3.5 w-3.5" />}
+            iconPosition="start"
+            className={showClearConfirm ? "bg-red-500/80 text-white" : ""}
           >
-            <Trash2 className="h-3.5 w-3.5" />
             {showClearConfirm ? "Confirm Clear All" : "Clear All"}
-          </button>
+          </GlassButton>
         </div>
 
         {/* Scrollable row */}
         <div className="flex gap-3.5 sm:gap-4 overflow-x-auto scrollbar-none pb-4 pt-1">
           {items.map((item) => {
             const img = posterUrl(item.posterPath, "md");
-            const href = item.mediaType === "tv" ? `/series/${item.id}` : `/movies/${item.id}`;
+            const href =
+              item.mediaType === "tv"
+                ? `/series/${item.id}`
+                : `/movies/${item.id}`;
 
             return (
               <div
-                key={item.id}
+                key={`${item.mediaType}-${item.id}`}
                 className="relative flex-shrink-0 w-[130px] sm:w-[155px] md:w-[170px] group"
               >
                 {/* Remove button */}
@@ -83,10 +85,7 @@ export function RecentlyViewedRow() {
                   <X className="h-3 w-3" strokeWidth={2.5} />
                 </button>
 
-                <Link
-                  href={href}
-                  className="block focus-ring"
-                >
+                <Link href={href} className="block focus-ring">
                   <div
                     className={cn(
                       "relative aspect-[2/3] w-full overflow-hidden rounded-xl shadow-card",

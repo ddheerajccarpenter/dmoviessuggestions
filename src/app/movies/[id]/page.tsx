@@ -14,16 +14,9 @@ import { WatchlistButton } from "@/components/movie/watchlist-button";
 import { TrackView } from "@/components/movie/track-view";
 import { TopCast } from "@/components/movie/top-cast";
 import { MediaTrailer } from "@/components/movie/media-trailer";
+import { GlassCard } from "@/components/liquid-glass";
 import { logPlatformEvent } from "@/lib/actions";
 import { notFound } from "next/navigation";
-import { cn } from "@/lib/utils";
-
-export const unstable_instant = {
-  prefetch: "runtime",
-  samples: [
-    { params: { id: "27205" } }
-  ]
-};
 
 export default async function MoviePage({
   params,
@@ -31,9 +24,14 @@ export default async function MoviePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const numId = Number(id);
+  if (!Number.isInteger(numId) || numId <= 0) {
+    notFound();
+  }
+
   return (
     <Suspense fallback={<MovieDetailSkeleton />}>
-      <MovieDetailLoader id={Number(id)} />
+      <MovieDetailLoader id={numId} />
     </Suspense>
   );
 }
@@ -44,7 +42,10 @@ async function MovieDetailLoader({ id }: { id: number }) {
     notFound();
   }
 
-  logPlatformEvent("view", id, undefined, { title: movie.title, type: "movie" });
+  await logPlatformEvent("view", id, undefined, {
+    title: movie.title,
+    type: "movie",
+  });
 
   const [credits, videos, providers, similar] = await Promise.all([
     getMovieCredits(id),
@@ -86,15 +87,18 @@ async function MovieDetailLoader({ id }: { id: number }) {
 
         {/* Title overlay */}
         <div className="absolute inset-x-0 bottom-0 z-[3] px-4 sm:px-6 mx-auto max-w-page flex flex-col md:flex-row items-end gap-6 pb-8">
-          {/* Poster */}
           {poster && (
             <div className="relative w-28 sm:w-36 md:w-44 aspect-[2/3] flex-shrink-0 overflow-hidden rounded-xl shadow-elevated hidden sm:block">
-              <Image src={poster} alt={movie.title} fill className="object-cover" />
+              <Image
+                src={poster}
+                alt={movie.title}
+                fill
+                className="object-cover"
+              />
             </div>
           )}
 
           <div className="flex-1 space-y-3">
-            {/* Title */}
             <h1 className="text-3xl font-bold text-default sm:text-4xl lg:text-5xl leading-[1.1] tracking-tight">
               {movie.title}
             </h1>
@@ -105,12 +109,13 @@ async function MovieDetailLoader({ id }: { id: number }) {
               </p>
             )}
 
-            {/* Metadata */}
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
               {movie.voteAverage != null && (
                 <span className="flex items-center gap-1.5">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                  <span className="font-semibold text-default">{movie.voteAverage.toFixed(1)}</span>
+                  <span className="font-semibold text-default">
+                    {movie.voteAverage.toFixed(1)}
+                  </span>
                 </span>
               )}
               {movie.year && (
@@ -151,40 +156,34 @@ async function MovieDetailLoader({ id }: { id: number }) {
 
       {/* Main Content Grid */}
       <section className="px-4 sm:px-6 mx-auto max-w-page w-full grid grid-cols-1 lg:grid-cols-3 gap-10">
-        {/* Left column */}
         <div className="lg:col-span-2 space-y-8">
-          {/* Overview */}
-          <div className="space-y-3">
+          <GlassCard material="clear" className="p-6 rounded-2xl space-y-3">
             <h2 className="text-lg font-semibold text-default">Overview</h2>
             <p className="text-[15px] leading-relaxed text-soft">
               {movie.overview || "No overview available."}
             </p>
-          </div>
+          </GlassCard>
 
-          {/* Genres */}
           {movie.genres.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {movie.genres.map((g) => (
-                <span
+                <GlassCard
                   key={g}
-                  className="rounded-lg border border-default px-3 py-1.5 text-xs font-medium text-muted hover:border-accent hover:text-accent transition-colors cursor-default"
+                  material="clear"
+                  className="rounded-full px-3.5 py-1.5 text-xs font-medium text-muted"
                 >
                   {g}
-                </span>
+                </GlassCard>
               ))}
             </div>
           )}
 
-          {/* Trailer */}
           <MediaTrailer trailer={trailer} title={movie.title} />
-
-          {/* Cast */}
           <TopCast credits={credits} />
         </div>
 
-        {/* Right column — Streaming */}
         <div className="space-y-6">
-          <div className="p-5 rounded-xl border border-default bg-surface space-y-4">
+          <GlassCard material="clear" className="p-5 rounded-2xl space-y-4">
             <h3 className="font-semibold text-sm text-default">
               Where to Watch
             </h3>
@@ -213,11 +212,10 @@ async function MovieDetailLoader({ id }: { id: number }) {
                 No streaming data available. Check local listings.
               </p>
             )}
-          </div>
+          </GlassCard>
         </div>
       </section>
 
-      {/* Similar Movies */}
       {similar.length > 0 && (
         <MovieRow
           title="More Like This"

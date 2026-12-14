@@ -1,15 +1,14 @@
 "use client";
 
-import { useRef } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "./theme-provider";
+import { GlassButton } from "@/components/liquid-glass";
 import { cn } from "@/lib/utils";
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
-  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const toggleTheme = async (e: React.MouseEvent<HTMLButtonElement>) => {
+  const toggleTheme = async (e: React.MouseEvent<HTMLElement>) => {
     const next = theme === "dark" ? "light" : "dark";
 
     const supportsVT =
@@ -59,39 +58,36 @@ export function ThemeToggle({ className }: { className?: string }) {
   const isDark = theme === "dark";
 
   return (
-    <button
-      ref={buttonRef}
+    <GlassButton
       type="button"
+      size="sm"
+      material="clear"
       role="switch"
       aria-checked={isDark}
       aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
       onClick={toggleTheme}
-      className={cn(
-        "focus-ring relative grid h-9 w-9 place-items-center",
-        "border border-border rounded-xl bg-app text-default",
-        "transition-all duration-150 invert-on-hover",
-        "active:scale-90",
-        className
-      )}
+      className={cn("relative h-9 w-9 px-0 rounded-full", className)}
     >
-      <Sun
-        className={cn(
-          "absolute h-[16px] w-[16px] transition-all duration-400",
-          isDark
-            ? "rotate-90 scale-0 opacity-0"
-            : "rotate-0 scale-100 opacity-100"
-        )}
-        strokeWidth={2.5}
-      />
-      <Moon
-        className={cn(
-          "absolute h-[16px] w-[16px] transition-all duration-400",
-          isDark
-            ? "rotate-0 scale-100 opacity-100"
-            : "-rotate-90 scale-0 opacity-0"
-        )}
-        strokeWidth={2.5}
-      />
-    </button>
+      <span className="relative grid h-4 w-4 place-items-center">
+        <Sun
+          className={cn(
+            "absolute h-4 w-4 transition-all duration-300",
+            isDark
+              ? "rotate-90 scale-0 opacity-0"
+              : "rotate-0 scale-100 opacity-100"
+          )}
+          strokeWidth={2.25}
+        />
+        <Moon
+          className={cn(
+            "absolute h-4 w-4 transition-all duration-300",
+            isDark
+              ? "rotate-0 scale-100 opacity-100"
+              : "-rotate-90 scale-0 opacity-0"
+          )}
+          strokeWidth={2.25}
+        />
+      </span>
+    </GlassButton>
   );
 }

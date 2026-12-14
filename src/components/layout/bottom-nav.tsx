@@ -1,68 +1,64 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Compass, Home, Sparkles, Bookmark, User } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { usePathname, useRouter } from "next/navigation";
+import { Compass, Home, Sparkles, Flame, Bookmark } from "lucide-react";
+import { GlassCard, GlassTabs } from "@/components/liquid-glass";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/discover", label: "Discover", icon: Compass },
-  { href: "/watch-tonight", label: "Tonight", icon: Sparkles },
-  { href: "/watchlist", label: "Saved", icon: Bookmark },
-  { href: "/profile", label: "Account", icon: User },
+  { href: "/", label: "Home", icon: <Home className="h-4 w-4" /> },
+  { href: "/discover", label: "Discover", icon: <Compass className="h-4 w-4" /> },
+  { href: "/watch-tonight", label: "Tonight", icon: <Sparkles className="h-4 w-4" /> },
+  { href: "/swipe", label: "Swipe", icon: <Flame className="h-4 w-4" /> },
+  { href: "/watchlist", label: "Saved", icon: <Bookmark className="h-4 w-4" /> },
 ] as const;
+
+type NavHref = (typeof NAV_ITEMS)[number]["href"];
 
 export function BottomNav() {
   const pathname = usePathname();
+  const router = useRouter();
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const activeValue: NavHref | null =
+    NAV_ITEMS.find((item) =>
+      item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
+    )?.href ?? null;
 
   return (
     <nav
       aria-label="Primary"
-      className={cn(
-        "fixed inset-x-0 bottom-0 z-50 lg:hidden",
-        "border-t border-default bg-app/90 backdrop-blur-xl",
-        "pb-[env(safe-area-inset-bottom)]"
-      )}
+      className="fixed inset-x-0 bottom-0 z-50 lg:hidden px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pointer-events-none"
     >
-      <div className="mx-auto flex max-w-page items-stretch justify-around">
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = isActive(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "focus-ring group relative flex flex-1 flex-col items-center",
-                "gap-1 py-2.5 transition-colors duration-150",
-                active
-                  ? "text-accent"
-                  : "text-muted hover:text-default"
-              )}
-            >
-              {/* Active indicator dot */}
-              {active && (
-                <span className="absolute top-1 h-0.5 w-5 rounded-full bg-accent" />
-              )}
-              <Icon
-                className="h-5 w-5"
-                strokeWidth={active ? 2.25 : 1.75}
-              />
-              <span
-                className={cn(
-                  "text-[10px] font-medium tracking-wide transition-colors duration-150",
-                  active ? "text-accent" : "text-muted group-hover:text-default"
-                )}
-              >
-                {label}
-              </span>
-            </Link>
-          );
-        })}
+      <div className="mx-auto max-w-md pointer-events-auto">
+        <GlassCard
+          material="clear"
+          tint={0.72}
+          blur={10}
+          className="rounded-full p-1 shadow-elevated"
+        >
+          <GlassTabs<NavHref>
+            aria-label="Mobile navigation"
+            size="sm"
+            value={activeValue}
+            onValueChange={(href) => router.push(href)}
+            highlightClassName="bg-accent/20 dark:bg-accent/25"
+            className="w-full justify-between bg-transparent dark:bg-transparent p-0"
+            options={NAV_ITEMS.map((item) => ({
+              value: item.href,
+              label: (
+                <Link
+                  href={item.href}
+                  tabIndex={-1}
+                  className="text-[11px] font-medium"
+                >
+                  {item.label}
+                </Link>
+              ),
+              icon: item.icon,
+              "aria-label": item.label,
+            }))}
+          />
+        </GlassCard>
       </div>
     </nav>
   );

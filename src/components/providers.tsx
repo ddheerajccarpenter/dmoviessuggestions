@@ -2,6 +2,8 @@
 
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { GlassStyles } from "@/components/liquid-glass";
+import { GlassToaster } from "@/components/liquid-glass/glass-toast";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -32,7 +34,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       }}
     >
-      <ThemeProvider>{children}</ThemeProvider>
+      <ThemeProvider>
+        <GlassStyles />
+        {children}
+        <GlassToaster side="bottom" align="end" title="Notifications" />
+      </ThemeProvider>
     </ClerkProvider>
   );
 }

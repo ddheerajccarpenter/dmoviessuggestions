@@ -1,6 +1,9 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { UserCheck as UserCheckIcon, Shield } from "lucide-react";
 import { UserCheck } from "./user-check";
+import { GlassCard } from "@/components/liquid-glass";
 
 async function getUsers() {
   try {
@@ -16,12 +19,13 @@ async function getUsers() {
   }
 }
 
-import { Suspense } from "react";
-import { connection } from "next/server";
-
 export default function AdminUsersPage() {
   return (
-    <Suspense fallback={<div className="h-40 rounded-2xl bg-surface border border-default animate-pulse" />}>
+    <Suspense
+      fallback={
+        <div className="h-40 rounded-3xl bg-surface border border-default animate-pulse" />
+      }
+    >
       <UsersLoader />
     </Suspense>
   );
@@ -32,13 +36,17 @@ async function UsersLoader() {
   const users = await getUsers();
 
   return (
-    <div className="rounded-2xl border border-default bg-surface shadow-soft overflow-hidden">
+    <GlassCard material="clear" className="rounded-3xl overflow-hidden">
       <div className="p-5 border-b border-default flex items-center justify-between">
         <div>
-          <h2 className="text-base font-bold text-default">Registered Members</h2>
-          <p className="text-xs text-muted">Manage roles and permissions for all users.</p>
+          <h2 className="text-base font-bold text-default">
+            Registered Members
+          </h2>
+          <p className="text-xs text-muted">
+            Manage roles and permissions for all users.
+          </p>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-muted font-medium bg-subtle px-3 py-1.5 rounded-lg border border-default">
+        <div className="flex items-center gap-1.5 text-xs text-muted font-medium bg-subtle px-3 py-1.5 rounded-full border border-default">
           <UserCheckIcon className="h-3.5 w-3.5 text-accent" />
           <span>{users.length} Users</span>
         </div>
@@ -57,23 +65,39 @@ async function UsersLoader() {
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
             {users.map((u: any) => {
-              const joinedDate = new Date(u.created_at).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              });
+              const joinedDate = new Date(u.created_at).toLocaleDateString(
+                "en-US",
+                {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                }
+              );
+              const displayName = u.email
+                ? u.email.split("@")[0]
+                : `${u.id.slice(0, 12)}…`;
 
               return (
-                <tr key={u.id} className="hover:bg-surface-hover transition-colors">
+                <tr
+                  key={u.id}
+                  className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                >
                   <td className="py-3 px-4 font-medium text-default">
-                    <span className="truncate max-w-[120px] block">{u.full_name || "Anonymous User"}</span>
+                    <span
+                      title={u.id}
+                      className="truncate max-w-[140px] block"
+                    >
+                      {displayName}
+                    </span>
                   </td>
-                  <td className="py-3 px-4 text-soft">{u.email || "No email"}</td>
+                  <td className="py-3 px-4 text-soft">
+                    {u.email || "No email"}
+                  </td>
                   <td className="py-3 px-4">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                         u.role === "admin"
-                          ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                          ? "bg-amber-500/15 text-amber-500 border border-amber-500/25"
                           : "bg-subtle text-muted border border-default"
                       }`}
                     >
@@ -83,7 +107,12 @@ async function UsersLoader() {
                   </td>
                   <td className="py-3 px-4 text-muted">{joinedDate}</td>
                   <td className="py-3 px-4 text-right">
-                    <UserCheck userId={u.id} initialRole={u.role || "user"} />
+                    <div className="inline-flex justify-end">
+                      <UserCheck
+                        userId={u.id}
+                        initialRole={u.role || "user"}
+                      />
+                    </div>
                   </td>
                 </tr>
               );
@@ -91,6 +120,6 @@ async function UsersLoader() {
           </tbody>
         </table>
       </div>
-    </div>
+    </GlassCard>
   );
 }

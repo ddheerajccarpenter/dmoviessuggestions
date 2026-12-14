@@ -1,6 +1,6 @@
-const fs = require("fs");
-const path = require("path");
-const zlib = require("zlib");
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
 
 const SIZES = [
   { name: "icon-192.png", size: 192 },
@@ -123,7 +123,7 @@ function encodePNG(width, height, rgba) {
   ]);
 }
 
-const outDir = path.join(__dirname, "..", "public", "icons");
+const outDir = path.join(import.meta.dirname, "..", "public", "icons");
 fs.mkdirSync(outDir, { recursive: true });
 
 for (const { name, size, maskable } of SIZES) {

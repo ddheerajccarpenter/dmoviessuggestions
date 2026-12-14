@@ -13,17 +13,30 @@ import {
   Shield,
   ChevronRight,
   Loader2,
+  Palette,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { CacheStorage, CACHE_KEYS } from "@/lib/cache";
 import { clearRecentlyViewed } from "@/hooks/use-recently-viewed";
+import { useTheme } from "@/components/theme/theme-provider";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  createConfirm,
+} from "@/components/liquid-glass/glass-dialog";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 export default function SettingsPage() {
   const { user, isSignedIn, isLoaded } = useUser();
   const { signOut } = useClerk();
+  const { theme, setTheme } = useTheme();
   const router = useRouter();
-  const [clearConfirm, setClearConfirm] = useState(false);
-  const [cleared, setCleared] = useState(false);
+  const [confirmClear] = useState(() => createConfirm());
 
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
@@ -44,7 +57,6 @@ export default function SettingsPage() {
   }
 
   const handleSignOut = async () => {
-    // Clear all client state
     CacheStorage.remove(CACHE_KEYS.VIEWED);
     CacheStorage.remove(CACHE_KEYS.RECENT_SEARCHES);
     CacheStorage.remove(CACHE_KEYS.SWIPE_CACHE);
@@ -54,156 +66,186 @@ export default function SettingsPage() {
     router.push("/");
   };
 
-  const handleClearHistory = () => {
-    if (clearConfirm) {
-      clearRecentlyViewed();
-      CacheStorage.remove(CACHE_KEYS.RECENT_SEARCHES);
-      setCleared(true);
-      setClearConfirm(false);
-      setTimeout(() => setCleared(false), 3000);
-    } else {
-      setClearConfirm(true);
-      setTimeout(() => setClearConfirm(false), 4000);
-    }
+  const handleClearHistory = async () => {
+    const ok = await confirmClear();
+    if (!ok) return;
+    clearRecentlyViewed();
+    CacheStorage.remove(CACHE_KEYS.RECENT_SEARCHES);
+    toast.success("Viewing & search history cleared");
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-8">
-      {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-bold text-default">Settings</h1>
-        <p className="text-sm text-muted mt-1">
-          Manage your account and preferences
-        </p>
-      </div>
+    <>
+      <GlassDialog alert controller={confirmClear.controller}>
+        <GlassDialogContent>
+          <GlassDialogTitle>Clear Viewing History?</GlassDialogTitle>
+          <GlassDialogDescription>
+            This removes all recently viewed movies and recent search queries
+            from this browser.
+          </GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose>Cancel</GlassDialogClose>
+            <GlassDialogClose variant="destructive" value="confirm">
+              Clear History
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
 
-      {/* Account section */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
-          Account
-        </h2>
-        <div className="rounded-xl border border-default bg-surface overflow-hidden divide-y divide-[var(--border)]">
-          {/* Profile info */}
-          <div className="flex items-center gap-4 p-4">
-            {user?.imageUrl ? (
-              <img
-                src={user.imageUrl}
-                alt=""
-                className="h-12 w-12 rounded-full object-cover"
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-8">
+        <div>
+          <h1 className="text-2xl font-bold text-default">Settings</h1>
+          <p className="text-sm text-muted mt-1">
+            Manage your account and preferences
+          </p>
+        </div>
+
+        {/* Account section */}
+        <section className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Account
+          </h2>
+          <GlassCard
+            material="clear"
+            className="rounded-2xl overflow-hidden divide-y divide-[var(--border)]"
+          >
+            <div className="flex items-center gap-4 p-4">
+              {user?.imageUrl ? (
+                <img
+                  src={user.imageUrl}
+                  alt=""
+                  className="h-12 w-12 rounded-full object-cover"
+                />
+              ) : (
+                <div className="grid h-12 w-12 place-items-center rounded-full bg-subtle">
+                  <User className="h-5 w-5 text-muted" />
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-default truncate">
+                  {user?.fullName || "User"}
+                </p>
+                <p className="text-sm text-muted truncate">
+                  {user?.emailAddresses[0]?.emailAddress}
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/profile"
+              className="flex items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <User className="h-4 w-4 text-muted" />
+                <span className="text-sm text-default">Profile & Taste</span>
+              </div>
+              <ChevronRight className="h-4 w-4 text-faint" />
+            </Link>
+
+            <div className="p-4">
+              <GlassButton
+                type="button"
+                size="sm"
+                material="clear"
+                onClick={handleSignOut}
+                icon={<LogOut className="h-4 w-4 text-red-500" />}
+                iconPosition="start"
+                className="text-red-500"
+              >
+                Sign Out
+              </GlassButton>
+            </div>
+          </GlassCard>
+        </section>
+
+        {/* Appearance & Preferences */}
+        <section className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Appearance & Preferences
+          </h2>
+          <GlassCard
+            material="clear"
+            className="rounded-2xl overflow-hidden divide-y divide-[var(--border)]"
+          >
+            <div className="flex items-center justify-between p-4">
+              <div className="flex items-center gap-3">
+                <Palette className="h-4 w-4 text-muted" />
+                <div>
+                  <span className="text-sm text-default block">Dark Mode</span>
+                  <span className="text-xs text-muted">
+                    Cinema dark theme with Liquid Glass
+                  </span>
+                </div>
+              </div>
+              <Switch
+                checked={theme === "dark"}
+                onChange={(checked) => setTheme(checked ? "dark" : "light")}
+                label=""
+                size="sm"
               />
-            ) : (
-              <div className="grid h-12 w-12 place-items-center rounded-full bg-subtle">
-                <User className="h-5 w-5 text-muted" />
+            </div>
+
+            <Link
+              href="/profile?tab=pref"
+              className="flex items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <Globe className="h-4 w-4 text-muted" />
+                <div>
+                  <span className="text-sm text-default block">
+                    Watching Preferences
+                  </span>
+                  <span className="text-xs text-muted">
+                    Languages, runtimes, eras
+                  </span>
+                </div>
               </div>
-            )}
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-default truncate">
-                {user?.fullName || "User"}
-              </p>
-              <p className="text-sm text-muted truncate">
-                {user?.emailAddresses[0]?.emailAddress}
-              </p>
-            </div>
-          </div>
+              <ChevronRight className="h-4 w-4 text-faint" />
+            </Link>
+          </GlassCard>
+        </section>
 
-          {/* Profile link */}
-          <Link
-            href="/profile"
-            className="flex items-center justify-between p-4 hover:bg-surface-hover transition-colors"
+        {/* Privacy & Data section */}
+        <section className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Privacy & Data
+          </h2>
+          <GlassCard
+            material="clear"
+            className="rounded-2xl overflow-hidden divide-y divide-[var(--border)]"
           >
-            <div className="flex items-center gap-3">
-              <User className="h-4 w-4 text-muted" />
-              <span className="text-sm text-default">Profile & Taste</span>
-            </div>
-            <ChevronRight className="h-4 w-4 text-faint" />
-          </Link>
-
-          {/* Sign Out */}
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="flex w-full items-center gap-3 p-4 hover:bg-surface-hover transition-colors text-left"
-          >
-            <LogOut className="h-4 w-4 text-error" />
-            <span className="text-sm text-error font-medium">Sign Out</span>
-          </button>
-        </div>
-      </section>
-
-      {/* Preferences section */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
-          Preferences
-        </h2>
-        <div className="rounded-xl border border-default bg-surface overflow-hidden divide-y divide-[var(--border)]">
-          <Link
-            href="/profile"
-            className="flex items-center justify-between p-4 hover:bg-surface-hover transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <Globe className="h-4 w-4 text-muted" />
-              <div>
-                <span className="text-sm text-default block">Watching Preferences</span>
-                <span className="text-xs text-muted">Languages, runtimes, eras</span>
+            <button
+              type="button"
+              onClick={handleClearHistory}
+              className="flex w-full items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <Clock className="h-4 w-4 text-muted" />
+                <div>
+                  <span className="text-sm text-default block">
+                    Clear Viewing History
+                  </span>
+                  <span className="text-xs text-muted">
+                    Recently viewed movies and search history
+                  </span>
+                </div>
               </div>
-            </div>
-            <ChevronRight className="h-4 w-4 text-faint" />
-          </Link>
-        </div>
-      </section>
+              <Trash2 className="h-4 w-4 text-faint" />
+            </button>
 
-      {/* Privacy & Data section */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
-          Privacy & Data
-        </h2>
-        <div className="rounded-xl border border-default bg-surface overflow-hidden divide-y divide-[var(--border)]">
-          {/* Clear viewing history */}
-          <button
-            type="button"
-            onClick={handleClearHistory}
-            className="flex w-full items-center justify-between p-4 hover:bg-surface-hover transition-colors text-left"
-          >
-            <div className="flex items-center gap-3">
-              <Clock className="h-4 w-4 text-muted" />
+            <div className="flex items-center gap-3 p-4">
+              <Shield className="h-4 w-4 text-muted shrink-0" />
               <div>
-                <span className="text-sm text-default block">
-                  {cleared
-                    ? "History Cleared"
-                    : clearConfirm
-                    ? "Tap again to confirm"
-                    : "Clear Viewing History"}
-                </span>
+                <span className="text-sm text-default block">Your Data</span>
                 <span className="text-xs text-muted">
-                  Recently viewed movies and search history
+                  Viewing history is stored locally in your browser. Watchlist
+                  and preferences are stored securely on our servers.
                 </span>
               </div>
             </div>
-            {cleared ? (
-              <span className="text-xs font-medium text-success">Done</span>
-            ) : (
-              <Trash2
-                className={cn(
-                  "h-4 w-4",
-                  clearConfirm ? "text-error" : "text-faint"
-                )}
-              />
-            )}
-          </button>
-
-          {/* Privacy info */}
-          <div className="flex items-center gap-3 p-4">
-            <Shield className="h-4 w-4 text-muted" />
-            <div>
-              <span className="text-sm text-default block">Your Data</span>
-              <span className="text-xs text-muted">
-                Viewing history is stored locally in your browser. 
-                Watchlist and preferences are stored securely on our servers.
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+          </GlassCard>
+        </section>
+      </div>
+    </>
   );
 }

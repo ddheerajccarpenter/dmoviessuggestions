@@ -1,18 +1,43 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import {
+  hasGeminiConfigured,
+  hasSupabaseAdminConfigured,
+  hasTmdbConfigured,
+} from "@/lib/env";
 import { Users, Heart, Bookmark, Search, BarChart3 } from "lucide-react";
+import { GlassCard } from "@/components/liquid-glass";
 import { cn } from "@/lib/utils";
 
 async function getAdminStats() {
+  const dbConfigured = hasSupabaseAdminConfigured();
+  if (!dbConfigured) {
+    return {
+      users: 0,
+      swipes: 0,
+      saves: 0,
+      queries: [] as string[],
+      dbHealthy: false,
+    };
+  }
+
   try {
     const [
-      { count: usersCount },
+      { count: usersCount, error: usersErr },
       { count: swipesCount },
       { count: savesCount },
       { data: recentQueries },
     ] = await Promise.all([
-      supabaseAdmin.from("profiles").select("*", { count: "exact", head: true }),
-      supabaseAdmin.from("swipe_history").select("*", { count: "exact", head: true }),
-      supabaseAdmin.from("watchlist_items").select("*", { count: "exact", head: true }),
+      supabaseAdmin
+        .from("profiles")
+        .select("*", { count: "exact", head: true }),
+      supabaseAdmin
+        .from("swipe_history")
+        .select("*", { count: "exact", head: true }),
+      supabaseAdmin
+        .from("watchlist_items")
+        .select("*", { count: "exact", head: true }),
       supabaseAdmin
         .from("platform_analytics")
         .select("query, created_at")
@@ -26,29 +51,28 @@ async function getAdminStats() {
       swipes: swipesCount || 0,
       saves: savesCount || 0,
       queries: (recentQueries || []).map((q: any) => q.query).filter(Boolean),
+      dbHealthy: !usersErr,
     };
   } catch (err) {
-    console.error("[admin] Stats fetch failed, returning mock values", err);
+    console.error("[admin] Stats fetch failed:", err);
     return {
-      users: 1,
-      swipes: 42,
-      saves: 8,
-      queries: ["Sci-Fi under 2 hours", "Christopher Nolan masterpieces", "date night comedy"],
+      users: 0,
+      swipes: 0,
+      saves: 0,
+      queries: [] as string[],
+      dbHealthy: false,
     };
   }
 }
-
-import { Suspense } from "react";
-import { connection } from "next/server";
 
 export default function AdminDashboardPage() {
   return (
     <Suspense
       fallback={
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 animate-pulse">
-          <div className="h-24 rounded-2xl bg-surface border border-default" />
-          <div className="h-24 rounded-2xl bg-surface border border-default" />
-          <div className="h-24 rounded-2xl bg-surface border border-default" />
+          <div className="h-24 rounded-3xl bg-surface border border-default" />
+          <div className="h-24 rounded-3xl bg-surface border border-default" />
+          <div className="h-24 rounded-3xl bg-surface border border-default" />
         </div>
       }
     >
@@ -60,11 +84,55 @@ export default function AdminDashboardPage() {
 async function AdminStatsLoader() {
   await connection();
   const stats = await getAdminStats();
+  const tmdbOk = hasTmdbConfigured();
+  const geminiOk = hasGeminiConfigured();
 
   const cards = [
-    { label: "Total Members", value: stats.users, icon: Users, color: "text-default bg-subtle" },
-    { label: "Total Swipes Logged", value: stats.swipes, icon: Heart, color: "text-emerald-500 bg-emerald-500/10" },
-    { label: "Saved Recommendations", value: stats.saves, icon: Bookmark, color: "text-amber-500 bg-amber-500/10" },
+    {
+      label: "Total Members",
+      value: stats.users,
+      icon: Users,
+      color: "text-default bg-subtle",
+    },
+    {
+      label: "Total Swipes Logged",
+      value: stats.swipes,
+      icon: Heart,
+      color: "text-emerald-500 bg-emerald-500/10",
+    },
+    {
+      label: "Saved Recommendations",
+      value: stats.saves,
+      icon: Bookmark,
+      color: "text-amber-500 bg-amber-500/10",
+    },
+  ];
+
+  const statusItems = [
+    {
+      label: "Vinext / Workers Runtime",
+      ok: true,
+      okText: "Operational",
+      badText: "Offline",
+    },
+    {
+      label: "Supabase Database",
+      ok: stats.dbHealthy,
+      okText: "Connected",
+      badText: "Disconnected",
+    },
+    {
+      label: "TMDB Catalog API",
+      ok: tmdbOk,
+      okText: "Configured",
+      badText: "Missing Key",
+    },
+    {
+      label: "Gemini AI Engine",
+      ok: geminiOk,
+      okText: "Connected",
+      badText: "Fallback Mode",
+    },
   ];
 
   return (
@@ -74,25 +142,35 @@ async function AdminStatsLoader() {
         {cards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <GlassCard
               key={card.label}
-              className="flex items-center justify-between p-5 sm:p-6 rounded-xl border border-default bg-surface shadow-soft"
+              material="clear"
+              className="flex items-center justify-between p-5 sm:p-6 rounded-3xl"
             >
               <div className="space-y-1">
-                <span className="text-xs font-medium text-muted">{card.label}</span>
-                <p className="text-2xl sm:text-3xl font-bold text-default tracking-tight">{card.value}</p>
+                <span className="text-xs font-medium text-muted">
+                  {card.label}
+                </span>
+                <p className="text-2xl sm:text-3xl font-bold text-default tracking-tight">
+                  {card.value}
+                </p>
               </div>
-              <div className={cn("grid h-11 w-11 place-items-center rounded-xl", card.color)}>
+              <div
+                className={cn(
+                  "grid h-11 w-11 place-items-center rounded-2xl",
+                  card.color
+                )}
+              >
                 <Icon className="h-5 w-5" />
               </div>
-            </div>
+            </GlassCard>
           );
         })}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
         {/* Recent Search Queries */}
-        <section className="p-5 sm:p-6 rounded-xl border border-default bg-surface shadow-soft space-y-4">
+        <GlassCard material="clear" className="p-5 sm:p-6 rounded-3xl space-y-4">
           <h2 className="text-sm font-semibold text-muted flex items-center gap-1.5">
             <Search className="h-4 w-4" /> Trending Search Queries
           </h2>
@@ -101,7 +179,7 @@ async function AdminStatsLoader() {
               {stats.queries.map((q, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-subtle border border-default text-xs text-soft"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-subtle/60 border border-default text-xs text-soft"
                 >
                   <span className="text-muted font-medium">#{idx + 1}</span>
                   <span className="text-default italic">&ldquo;{q}&rdquo;</span>
@@ -109,36 +187,45 @@ async function AdminStatsLoader() {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-muted py-6 text-center">No search query logs yet.</p>
+            <p className="text-xs text-muted py-6 text-center">
+              No search query logs yet.
+            </p>
           )}
-        </section>
+        </GlassCard>
 
-        {/* System Settings & Actions */}
-        <section className="p-5 sm:p-6 rounded-xl border border-default bg-surface shadow-soft space-y-4">
+        {/* System Status */}
+        <GlassCard material="clear" className="p-5 sm:p-6 rounded-3xl space-y-4">
           <h2 className="text-sm font-semibold text-muted flex items-center gap-1.5">
             <BarChart3 className="h-4 w-4" /> System Status
           </h2>
           <div className="space-y-3 text-xs text-soft">
-            <div className="flex justify-between items-center py-2 border-b border-default">
-              <span>Next.js API Layer</span>
-              <span className="text-emerald-500 flex items-center gap-1.5 font-medium">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Operational
-              </span>
-            </div>
-            <div className="flex justify-between items-center py-2 border-b border-default">
-              <span>Database Server</span>
-              <span className="text-emerald-500 flex items-center gap-1.5 font-medium">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Operational
-              </span>
-            </div>
-            <div className="flex justify-between items-center py-2">
-              <span>Gemini AI Engine</span>
-              <span className="text-emerald-500 flex items-center gap-1.5 font-medium">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Connected
-              </span>
-            </div>
+            {statusItems.map((item, idx) => (
+              <div
+                key={item.label}
+                className={cn(
+                  "flex justify-between items-center py-2",
+                  idx < statusItems.length - 1 && "border-b border-default"
+                )}
+              >
+                <span>{item.label}</span>
+                <span
+                  className={cn(
+                    "flex items-center gap-1.5 font-medium",
+                    item.ok ? "text-emerald-500" : "text-amber-500"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full",
+                      item.ok ? "bg-emerald-500" : "bg-amber-500"
+                    )}
+                  />
+                  {item.ok ? item.okText : item.badText}
+                </span>
+              </div>
+            ))}
           </div>
-        </section>
+        </GlassCard>
       </div>
     </div>
   );

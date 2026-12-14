@@ -3,14 +3,8 @@ import { notFound } from "next/navigation";
 import { getCollectionBySlug } from "@/lib/actions";
 import { MovieCard } from "@/components/home/movie-card";
 import { Compass } from "lucide-react";
+import { GlassBadge, GlassCard } from "@/components/liquid-glass";
 import type { MediaItem } from "@/types/movie";
-
-export const unstable_instant = {
-  prefetch: "runtime",
-  samples: [
-    { params: { slug: "christopher-nolan-masterpieces" } }
-  ]
-};
 
 export default async function CollectionDetailPage({
   params,
@@ -31,41 +25,52 @@ async function CollectionLoader({ slug }: { slug: string }) {
     notFound();
   }
 
-  const items: MediaItem[] = (collection.collection_items || []).map((item: any) => ({
-    id: item.media_id,
-    mediaType: item.media_type,
-    title: item.title,
-    posterPath: item.poster_path,
-    releaseDate: item.release_date,
-    voteAverage: item.vote_average ? Number(item.vote_average) : null,
-    year: item.release_date ? item.release_date.split("-")[0] : undefined,
-  }));
+  const items: MediaItem[] = (collection.collection_items || []).map(
+    (item: any) => ({
+      id: item.media_id,
+      mediaType: item.media_type,
+      title: item.title,
+      overview: "",
+      posterPath: item.poster_path,
+      backdropPath: null,
+      releaseDate: item.release_date,
+      voteAverage: item.vote_average ? Number(item.vote_average) : null,
+      voteCount: null,
+      year: item.release_date ? item.release_date.split("-")[0] : null,
+    })
+  );
 
   return (
-    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8 animate-fade-in">
-      <div className="space-y-2 pb-6 border-b border-default">
-        <div className="flex items-center gap-1.5 text-accent text-xs font-semibold">
+    <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8 fade-in-up">
+      <GlassCard material="clear" className="p-6 sm:p-8 rounded-3xl space-y-3">
+        <div className="flex items-center gap-2 text-accent text-xs font-semibold">
           <Compass className="h-3.5 w-3.5" />
-          <span>Curated Collection</span>
+          <GlassBadge className="bg-amber-500 text-black text-[10px] px-2.5 py-0.5 rounded-full">
+            Curated Collection
+          </GlassBadge>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-default tracking-tight">
           {collection.name}
         </h1>
         <p className="text-sm leading-relaxed text-soft max-w-2xl">
-          {collection.description || "Browse these handpicked titles selected for this collection."}
+          {collection.description ||
+            "Browse these handpicked titles selected for this collection."}
         </p>
-      </div>
+      </GlassCard>
 
       {items.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-4 gap-y-6">
           {items.map((item) => (
-            <MovieCard key={item.id} item={item} />
+            <MovieCard key={`${item.mediaType}-${item.id}`} item={item} />
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 text-muted text-sm">
+        <GlassCard
+          material="clear"
+          className="text-center py-16 rounded-3xl text-muted text-sm"
+        >
           No items have been added to this collection yet.
-        </div>
+        </GlassCard>
       )}
     </div>
   );

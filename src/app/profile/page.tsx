@@ -3,31 +3,46 @@ import { redirect } from "next/navigation";
 import { getProfile, getSwipeHistory } from "@/lib/actions";
 import { ProfileClient } from "./profile-client";
 import Link from "next/link";
-import { Settings, LogOut } from "lucide-react";
-
+import { Settings } from "lucide-react";
 import { Suspense } from "react";
 import { connection } from "next/server";
-
+import { GlassButton } from "@/components/liquid-glass";
 import ProfileLoading from "./loading";
 
-export default function ProfilePage() {
+type ProfileTab = "taste" | "pref" | "history";
+
+export default function ProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   return (
     <Suspense fallback={<ProfileLoading />}>
-      <ProfileLoader />
+      <ProfileLoader searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ProfileLoader() {
+async function ProfileLoader({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   await connection();
   const { userId } = await auth();
   if (!userId) {
     redirect("/sign-in");
   }
 
-  const user = await currentUser();
-  const profile = await getProfile();
-  const history = await getSwipeHistory();
+  const [params, user, profile, history] = await Promise.all([
+    searchParams,
+    currentUser(),
+    getProfile(),
+    getSwipeHistory(),
+  ]);
+
+  const initialTab: ProfileTab =
+    params.tab === "pref" || params.tab === "history" ? params.tab : "taste";
 
   return (
     <div className="mx-auto max-w-page px-4 py-8 sm:px-6 space-y-8">
@@ -51,17 +66,23 @@ async function ProfileLoader() {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          <Link
-            href="/settings"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-muted hover:text-default hover:bg-surface-hover transition-colors border border-default"
+          <GlassButton
+            asChild
+            size="sm"
+            material="clear"
+            icon={<Settings className="h-4 w-4" />}
+            iconPosition="start"
           >
-            <Settings className="h-4 w-4" />
-            Settings
-          </Link>
+            <Link href="/settings">Settings</Link>
+          </GlassButton>
         </div>
       </div>
 
-      <ProfileClient profile={profile} initialHistory={history} />
+      <ProfileClient
+        profile={profile}
+        initialHistory={history}
+        initialTab={initialTab}
+      />
     </div>
   );
 }

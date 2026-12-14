@@ -5,8 +5,6 @@ const isProtectedRoute = createRouteMatcher([
   "/watchlist(.*)",
   "/favorites(.*)",
   "/settings(.*)",
-  "/preferences(.*)",
-  "/history(.*)",
   "/swipe(.*)",
   "/rooms(.*)",
 ]);
@@ -24,8 +22,8 @@ const handler = clerkMiddleware(async (auth, req) => {
   }
 });
 
-export function proxy(req: any, event: any) {
-  return handler(req, event);
+export function proxy(req: unknown, event: unknown) {
+  return (handler as (r: unknown, e: unknown) => unknown)(req, event);
 }
 
 export default proxy;

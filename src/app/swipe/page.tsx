@@ -1,32 +1,49 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
-import { motion, useMotionValue, useTransform, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useTransform,
+  AnimatePresence,
+} from "framer-motion";
 import { X, Sparkles, Info, Heart, ArrowRight } from "lucide-react";
 import { getSwipeCandidates, saveSwipe } from "@/lib/actions";
 import { posterUrl } from "@/lib/image";
 import { useSwipeCache } from "@/hooks/use-swipe-cache";
+import {
+  GlassBadge,
+  GlassButton,
+  GlassCard,
+} from "@/components/liquid-glass";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { cn } from "@/lib/utils";
 
+function mediaKey(item: { id: number; mediaType?: string }) {
+  return `${item.mediaType || "movie"}:${item.id}`;
+}
+
 export default function SwipePage() {
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn, isLoaded, userId } = useAuth();
   const { getCachedDeck, saveDeck } = useSwipeCache();
   const [deck, setDeck] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [swipeCount, setSwipeCount] = useState(0);
-  const [isPending, startTransition] = useTransition();
+
+  const sessionSwipedRef = useRef<Set<string>>(new Set());
+  const fetchingMoreRef = useRef(false);
 
   useEffect(() => {
     if (!isLoaded) return;
-    if (!isSignedIn) {
+    if (!isSignedIn || !userId) {
       setLoading(false);
       return;
     }
 
-    const cached = getCachedDeck();
+    const cached = getCachedDeck(userId);
     if (cached && cached.length > 0) {
       setDeck(cached);
       setLoading(false);
@@ -34,53 +51,73 @@ export default function SwipePage() {
       getSwipeCandidates()
         .then((items) => {
           setDeck(items);
-          saveDeck(items);
+          saveDeck(items, userId);
+        })
+        .catch(() => {
+          toast.error("Could not load swipe candidates");
         })
         .finally(() => setLoading(false));
     }
-  }, [isSignedIn, isLoaded, getCachedDeck, saveDeck]);
+  }, [isSignedIn, isLoaded, userId, getCachedDeck, saveDeck]);
 
-  const loadMoreCandidates = async () => {
-    try {
-      const items = await getSwipeCandidates();
-      setDeck((prev) => {
-        const newDeck = [...prev, ...items];
-        saveDeck(newDeck);
-        return newDeck;
-      });
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  const loadMoreCandidates = useCallback(
+    async (currentDeck: any[]) => {
+      if (fetchingMoreRef.current || !userId) return;
+      fetchingMoreRef.current = true;
 
-  const handleSwipeAction = (item: any, direction: "like" | "dislike") => {
-    if (isPending) return;
-
-    setSwipeCount((prev) => prev + 1);
-
-    startTransition(async () => {
       try {
-        await saveSwipe(
-          item.id,
-          item.mediaType || "movie",
-          item.title,
-          item.posterPath,
-          item.genreIds || [],
-          direction
-        );
+        const excludeKeys = [
+          ...currentDeck.map(mediaKey),
+          ...Array.from(sessionSwipedRef.current),
+        ];
+        const items = await getSwipeCandidates(excludeKeys);
+        if (items.length === 0) return;
+
+        setDeck((prev) => {
+          const existingKeys = new Set([
+            ...prev.map(mediaKey),
+            ...Array.from(sessionSwipedRef.current),
+          ]);
+          const fresh = items.filter((item) => !existingKeys.has(mediaKey(item)));
+          if (fresh.length === 0) return prev;
+          const newDeck = [...prev, ...fresh];
+          saveDeck(newDeck, userId);
+          return newDeck;
+        });
       } catch (err) {
         console.error(err);
+      } finally {
+        fetchingMoreRef.current = false;
       }
-    });
+    },
+    [saveDeck, userId]
+  );
+
+  const handleSwipeAction = (item: any, direction: "like" | "dislike") => {
+    const key = mediaKey(item);
+    sessionSwipedRef.current.add(key);
+    setSwipeCount((prev) => prev + 1);
 
     setDeck((prev) => {
-      const nextDeck = prev.slice(1);
-      saveDeck(nextDeck);
+      const nextDeck = prev.filter((card) => mediaKey(card) !== key);
+      saveDeck(nextDeck, userId);
 
       if (nextDeck.length < 5) {
-        loadMoreCandidates();
+        void loadMoreCandidates(nextDeck);
       }
       return nextDeck;
+    });
+
+    void saveSwipe(
+      item.id,
+      item.mediaType || "movie",
+      item.title,
+      item.posterPath,
+      item.genreIds || [],
+      direction
+    ).catch((err) => {
+      console.error(err);
+      toast.error("Failed to save swipe");
     });
   };
 
@@ -92,7 +129,7 @@ export default function SwipePage() {
           <div className="skeleton h-4 w-32 rounded-md" />
         </div>
         <div className="relative flex-1 flex items-center justify-center min-h-[460px]">
-          <div className="skeleton aspect-[2/3] w-full max-w-[340px] rounded-2xl" />
+          <div className="skeleton aspect-[2/3] w-full max-w-[340px] rounded-3xl" />
         </div>
         <div className="flex items-center justify-center gap-6 mt-6">
           <div className="skeleton h-14 w-14 rounded-full" />
@@ -104,23 +141,32 @@ export default function SwipePage() {
 
   if (!isSignedIn) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center space-y-6">
-        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-accent-soft text-accent">
-          <Sparkles className="h-8 w-8 fill-current" />
-        </div>
-        <div className="space-y-2 max-w-sm">
-          <h2 className="text-2xl font-bold text-default">Build Your Taste Profile</h2>
-          <p className="text-sm text-muted leading-relaxed">
-            Sign in to swipe on movies. Your likes and passes will automatically train your personalized AI recommendations.
-          </p>
-        </div>
-        <Link
-          href="/sign-in"
-          className="flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-accent-contrast text-sm font-semibold hover:opacity-90 active:scale-95 transition-all shadow-soft"
+      <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
+        <GlassCard
+          material="clear"
+          className="p-8 rounded-3xl max-w-sm w-full space-y-6 flex flex-col items-center"
         >
-          Sign In to Continue
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+          <div className="grid h-16 w-16 place-items-center rounded-2xl bg-accent-soft text-accent">
+            <Sparkles className="h-8 w-8 fill-current" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold text-default">
+              Build Your Taste Profile
+            </h2>
+            <p className="text-sm text-muted leading-relaxed">
+              Sign in to swipe on movies. Your likes and passes will
+              automatically train your personalized AI recommendations.
+            </p>
+          </div>
+          <GlassButton
+            asChild
+            material="tinted"
+            className="bg-accent text-accent-contrast"
+            icon={<ArrowRight className="h-4 w-4" />}
+          >
+            <Link href="/sign-in">Sign In to Continue</Link>
+          </GlassButton>
+        </GlassCard>
       </div>
     );
   }
@@ -131,7 +177,9 @@ export default function SwipePage() {
     <div className="relative mx-auto max-w-md px-4 py-6 sm:py-8 flex flex-col min-h-[80vh] justify-between">
       {/* Top Session Stat */}
       <div className="flex items-center justify-between text-xs text-muted mb-4 px-1">
-        <span className="font-semibold uppercase tracking-wider text-[11px]">Swipe Discovery</span>
+        <span className="font-semibold uppercase tracking-wider text-[11px]">
+          Swipe Discovery
+        </span>
         <span>{swipeCount} swiped this session</span>
       </div>
 
@@ -140,28 +188,36 @@ export default function SwipePage() {
         <AnimatePresence>
           {activeCard ? (
             <SwipeCard
-              key={activeCard.id}
+              key={mediaKey(activeCard)}
               item={activeCard}
               onSwipe={(dir) => handleSwipeAction(activeCard, dir)}
             />
           ) : (
-            <div className="text-center p-8 rounded-2xl border border-default bg-surface space-y-4 shadow-card max-w-[340px] w-full">
+            <GlassCard
+              material="clear"
+              className="text-center p-8 rounded-3xl space-y-4 max-w-[340px] w-full"
+            >
               <div className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent mx-auto">
                 <Sparkles className="h-6 w-6 fill-current" />
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-lg font-semibold text-default">You&apos;re All Caught Up!</h3>
+                <h3 className="text-lg font-semibold text-default">
+                  You&apos;re All Caught Up!
+                </h3>
                 <p className="text-xs text-muted leading-relaxed">
-                  You&apos;ve swiped through all currently featured titles. Check out your updated taste signature in your profile.
+                  You&apos;ve swiped through all currently featured titles. Check
+                  out your updated taste signature in your profile.
                 </p>
               </div>
-              <Link
-                href="/profile"
-                className="inline-block rounded-lg px-4 py-2 text-xs font-semibold bg-accent text-accent-contrast hover:opacity-90 transition-opacity"
+              <GlassButton
+                asChild
+                size="sm"
+                material="tinted"
+                className="bg-accent text-accent-contrast"
               >
-                View Taste Profile
-              </Link>
-            </div>
+                <Link href="/profile">View Taste Profile</Link>
+              </GlassButton>
+            </GlassCard>
           )}
         </AnimatePresence>
       </div>
@@ -169,30 +225,40 @@ export default function SwipePage() {
       {/* Swipe Action Buttons */}
       {activeCard && (
         <div className="flex items-center justify-center gap-8 mt-6 pb-2">
-          <button
+          <GlassButton
             type="button"
+            material="clear"
+            size="xl"
             onClick={() => handleSwipeAction(activeCard, "dislike")}
-            className="grid h-14 w-14 place-items-center rounded-full border border-default bg-surface text-muted hover:text-error hover:border-error/40 hover:bg-red-500/10 active:scale-90 transition-all shadow-card"
+            className="h-14 w-14 px-0 rounded-full text-red-500"
             aria-label="Dislike"
           >
             <X className="h-6 w-6" strokeWidth={2.2} />
-          </button>
-          
-          <button
+          </GlassButton>
+
+          <GlassButton
             type="button"
+            material="tinted"
+            size="xl"
             onClick={() => handleSwipeAction(activeCard, "like")}
-            className="grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-contrast hover:opacity-90 active:scale-90 transition-all shadow-card"
+            className="h-14 w-14 px-0 rounded-full bg-accent text-accent-contrast"
             aria-label="Like"
           >
             <Heart className="h-6 w-6 fill-current" />
-          </button>
+          </GlassButton>
         </div>
       )}
     </div>
   );
 }
 
-function SwipeCard({ item, onSwipe }: { item: any; onSwipe: (dir: "like" | "dislike") => void }) {
+function SwipeCard({
+  item,
+  onSwipe,
+}: {
+  item: any;
+  onSwipe: (dir: "like" | "dislike") => void;
+}) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
@@ -221,7 +287,7 @@ function SwipeCard({ item, onSwipe }: { item: any; onSwipe: (dir: "like" | "disl
       onDragEnd={handleDragEnd}
       whileDrag={{ scale: 1.03, cursor: "grabbing" }}
       className={cn(
-        "absolute w-full max-w-[340px] sm:max-w-[360px] h-[480px] sm:h-[520px] overflow-hidden rounded-2xl cursor-grab",
+        "absolute w-full max-w-[340px] sm:max-w-[360px] h-[480px] sm:h-[520px] overflow-hidden rounded-3xl cursor-grab",
         "border border-default bg-surface shadow-elevated select-none"
       )}
       exit={{ scale: 0.85, opacity: 0, transition: { duration: 0.2 } }}
@@ -229,7 +295,13 @@ function SwipeCard({ item, onSwipe }: { item: any; onSwipe: (dir: "like" | "disl
       {/* Background Poster */}
       <div className="absolute inset-0 z-0 bg-subtle">
         {poster ? (
-          <Image src={poster} alt={item.title} fill className="object-cover" priority />
+          <Image
+            src={poster}
+            alt={item.title}
+            fill
+            className="object-cover"
+            priority
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-xs text-muted">
             No Poster
@@ -240,15 +312,19 @@ function SwipeCard({ item, onSwipe }: { item: any; onSwipe: (dir: "like" | "disl
       {/* Swipe Indicators */}
       <motion.div
         style={{ opacity: likeOpacity }}
-        className="absolute top-6 left-6 z-20 rounded-xl bg-green-600 text-white font-bold text-lg tracking-wider px-3.5 py-1.5 rotate-[-10deg] shadow-elevated"
+        className="absolute top-6 left-6 z-20 rotate-[-10deg]"
       >
-        LIKE
+        <GlassBadge className="bg-green-600 text-white font-bold text-base px-4 py-1.5 rounded-full">
+          LIKE
+        </GlassBadge>
       </motion.div>
       <motion.div
         style={{ opacity: dislikeOpacity }}
-        className="absolute top-6 right-6 z-20 rounded-xl bg-red-600 text-white font-bold text-lg tracking-wider px-3.5 py-1.5 rotate-[10deg] shadow-elevated"
+        className="absolute top-6 right-6 z-20 rotate-[10deg]"
       >
-        PASS
+        <GlassBadge className="bg-red-600 text-white font-bold text-base px-4 py-1.5 rounded-full">
+          PASS
+        </GlassBadge>
       </motion.div>
 
       {/* Gradient Scrim */}
@@ -260,15 +336,19 @@ function SwipeCard({ item, onSwipe }: { item: any; onSwipe: (dir: "like" | "disl
           {item.title}
         </h3>
         <p className="text-xs font-medium text-white/70">
-          {item.year ?? ""} {item.year ? "·" : ""} {item.mediaType === "tv" ? "TV Series" : "Movie"}
+          {item.year ?? ""} {item.year ? "·" : ""}{" "}
+          {item.mediaType === "tv" ? "TV Series" : "Movie"}
         </p>
         <p className="text-xs text-white/80 line-clamp-2 leading-relaxed">
           {item.overview || "No description available."}
         </p>
 
-        {/* Detail Link */}
         <Link
-          href={item.mediaType === "tv" ? `/series/${item.id}` : `/movies/${item.id}`}
+          href={
+            item.mediaType === "tv"
+              ? `/series/${item.id}`
+              : `/movies/${item.id}`
+          }
           className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline w-fit pt-1"
         >
           <Info className="h-3.5 w-3.5" />

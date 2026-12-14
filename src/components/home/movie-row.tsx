@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { MediaItem } from "@/types/movie";
 import { MovieCard } from "./movie-card";
 import { MovieRowSkeleton } from "./skeletons";
+import { GlassButton } from "@/components/liquid-glass";
 import { cn } from "@/lib/utils";
 
 export function MovieRow({
@@ -72,7 +73,7 @@ export function MovieRow({
         >
           {items.map((item, i) => (
             <div
-              key={item.id}
+              key={`${item.mediaType}-${item.id}`}
               className="w-[145px] flex-shrink-0 snap-start sm:w-[175px] md:w-[195px] lg:w-[215px]"
             >
               <MovieCard item={item} priority={i < 5} />
@@ -97,28 +98,29 @@ function ScrollButton({
 }: {
   dir: "left" | "right";
   visible: boolean;
-  onClick: (e: MouseEvent<HTMLButtonElement>) => void;
+  onClick: (e: MouseEvent<HTMLElement>) => void;
 }) {
   const Icon = dir === "left" ? ChevronLeft : ChevronRight;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`Scroll ${dir}`}
+    <div
       className={cn(
-        "focus-ring absolute top-[42%] z-20 hidden -translate-y-1/2",
-        "grid h-11 w-11 place-items-center gpu-layer",
-        "rounded-full bg-elevated/95 backdrop-blur-md text-default shadow-elevated border border-default",
-        "transition-all duration-200",
+        "absolute top-[42%] z-20 hidden -translate-y-1/2 lg:block transition-all duration-200",
         dir === "left" ? "left-2 sm:left-4" : "right-2 sm:right-4",
-        "lg:grid",
         visible
           ? "opacity-100 scale-100"
-          : "opacity-0 scale-90 pointer-events-none",
-        "hover:bg-surface-hover hover:scale-105 active:scale-95"
+          : "opacity-0 scale-90 pointer-events-none"
       )}
     >
-      <Icon className="h-5 w-5" strokeWidth={2.5} />
-    </button>
+      <GlassButton
+        type="button"
+        material="clear"
+        size="md"
+        onClick={onClick}
+        aria-label={`Scroll ${dir}`}
+        className="h-11 w-11 px-0 rounded-full"
+      >
+        <Icon className="h-5 w-5" strokeWidth={2.5} />
+      </GlassButton>
+    </div>
   );
 }

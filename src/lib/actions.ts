@@ -1,9 +1,20 @@
 "use server";
 
+import { cache } from "react";
+import { after } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
+import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "./supabase";
 import { getOrCreateProfile } from "./profile-sync";
-import { revalidatePath } from "next/cache";
+import { generateWatchTonightBatchReasoning } from "./gemini";
+import {
+  discoverMedia,
+  getMovieDetail,
+  getPopularMovies,
+  getTopRatedMovies,
+  getTrending,
+  mapGenresForMediaType,
+} from "./tmdb";
 
 const GENRE_MAP: Record<number, string> = {
   28: "Action",
@@ -20,12 +31,11 @@ const GENRE_MAP: Record<number, string> = {
   10402: "Music",
   9648: "Mystery",
   10749: "Romance",
-  878: "Sci-Fi", // shortened for visual elegance
+  878: "Sci-Fi",
   10770: "TV Movie",
   53: "Thriller",
   10752: "War",
   37: "Western",
-
   10759: "Action & Adventure",
   10762: "Kids",
   10763: "News",
@@ -36,14 +46,45 @@ const GENRE_MAP: Record<number, string> = {
   10768: "War & Politics",
 };
 
-export async function getProfile() {
+function scheduleAnalytics(
+  eventType: string,
+  userId: string | null,
+  mediaId?: number,
+  query?: string,
+  metadata: Record<string, unknown> = {}
+) {
+  const task = async () => {
+    const { error } = await supabaseAdmin.from("platform_analytics").insert({
+      event_type: eventType,
+      user_id: userId,
+      media_id: mediaId,
+      query,
+      metadata,
+    });
+    if (error) {
+      console.error("[analytics] Event log failed:", error);
+    }
+  };
+
+  try {
+    after(task);
+  } catch {
+    void task();
+  }
+}
+
+const getProfileCached = cache(async () => {
   const { userId } = await auth();
   if (!userId) return null;
 
-  const user = await currentUser();
-  const email = user?.emailAddresses[0]?.emailAddress;
+  return await getOrCreateProfile(userId, async () => {
+    const user = await currentUser();
+    return user?.emailAddresses[0]?.emailAddress;
+  });
+});
 
-  return await getOrCreateProfile(userId, email);
+export async function getProfile() {
+  return await getProfileCached();
 }
 
 export async function getWatchlists() {
@@ -68,11 +109,16 @@ export async function createWatchlist(name: string) {
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
 
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error("Watchlist name cannot be empty");
+
+  await getProfileCached();
+
   const { data, error } = await supabaseAdmin
     .from("watchlists")
     .insert({
       user_id: userId,
-      name,
+      name: trimmed,
       is_default: false,
     })
     .select()
@@ -101,6 +147,17 @@ export async function toggleWatchlistItem(
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
 
+  const { data: ownedWatchlist, error: ownerErr } = await supabaseAdmin
+    .from("watchlists")
+    .select("id")
+    .eq("id", watchlistId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (ownerErr || !ownedWatchlist) {
+    throw new Error("Watchlist not found or unauthorized");
+  }
+
   const { data: existing, error: fetchErr } = await supabaseAdmin
     .from("watchlist_items")
     .select("id")
@@ -114,7 +171,6 @@ export async function toggleWatchlistItem(
   }
 
   if (existing) {
-
     const { error: deleteErr } = await supabaseAdmin
       .from("watchlist_items")
       .delete()
@@ -125,7 +181,6 @@ export async function toggleWatchlistItem(
       throw new Error(deleteErr.message);
     }
   } else {
-
     const { error: insertErr } = await supabaseAdmin
       .from("watchlist_items")
       .insert({
@@ -143,7 +198,7 @@ export async function toggleWatchlistItem(
       throw new Error(insertErr.message);
     }
 
-    await logPlatformEvent("save", media.mediaId, undefined, {
+    scheduleAnalytics("save", userId, media.mediaId, undefined, {
       title: media.title,
       type: media.mediaType,
     });
@@ -155,14 +210,18 @@ export async function toggleWatchlistItem(
   return { success: true, added: !existing };
 }
 
-export async function getWatchlistsContainingItem(mediaId: number, mediaType: "movie" | "tv") {
+export async function getWatchlistsContainingItem(
+  mediaId: number,
+  mediaType: "movie" | "tv"
+) {
   const { userId } = await auth();
   if (!userId) return [];
 
   const { data, error } = await supabaseAdmin
     .from("watchlists")
     .select("id, name, watchlist_items(media_id, media_type)")
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
 
   if (error) {
     console.error("[actions] getWatchlistsContainingItem error:", error);
@@ -173,7 +232,8 @@ export async function getWatchlistsContainingItem(mediaId: number, mediaType: "m
     id: wl.id,
     name: wl.name,
     contains: wl.watchlist_items.some(
-      (item: any) => item.media_id === mediaId && item.media_type === mediaType
+      (item: { media_id: number; media_type: string }) =>
+        item.media_id === mediaId && item.media_type === mediaType
     ),
   }));
 }
@@ -188,6 +248,8 @@ export async function saveSwipe(
 ) {
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
+
+  await getProfileCached();
 
   const { error: swipeErr } = await supabaseAdmin.from("swipe_history").insert({
     user_id: userId,
@@ -219,7 +281,7 @@ export async function saveSwipe(
     const genreCounts: Record<string, number> = {};
     let totalGenres = 0;
 
-    likedSwipes.forEach((swipe: any) => {
+    likedSwipes.forEach((swipe: { genre_ids?: number[] | null }) => {
       const ids = swipe.genre_ids || [];
       ids.forEach((id: number) => {
         const name = GENRE_MAP[id];
@@ -232,7 +294,10 @@ export async function saveSwipe(
 
     if (totalGenres > 0) {
       Object.entries(genreCounts).forEach(([genre, count]) => {
-        tasteProfile[genre] = Math.round((count / likedSwipes.length) * 100);
+        tasteProfile[genre] = Math.min(
+          100,
+          Math.round((count / likedSwipes.length) * 100)
+        );
       });
     }
   }
@@ -246,13 +311,14 @@ export async function saveSwipe(
     console.error("[actions] Update taste profile error:", profileErr);
   }
 
-  await logPlatformEvent("swipe", mediaId, undefined, {
+  scheduleAnalytics("swipe", userId, mediaId, undefined, {
     title,
     direction,
     type: mediaType,
   });
 
   revalidatePath("/profile");
+  revalidatePath("/favorites");
   return { success: true, tasteProfile };
 }
 
@@ -293,7 +359,6 @@ export async function updatePreferences(preferences: {
   }
 
   revalidatePath("/profile");
-  revalidatePath("/preferences");
   return { success: true };
 }
 
@@ -301,21 +366,10 @@ export async function logPlatformEvent(
   eventType: string,
   mediaId?: number,
   query?: string,
-  metadata: any = {}
+  metadata: Record<string, unknown> = {}
 ) {
   const { userId } = await auth().catch(() => ({ userId: null }));
-
-  const { error } = await supabaseAdmin.from("platform_analytics").insert({
-    event_type: eventType,
-    user_id: userId,
-    media_id: mediaId,
-    query,
-    metadata,
-  });
-
-  if (error) {
-    console.error("[analytics] Event log failed:", error);
-  }
+  scheduleAnalytics(eventType, userId, mediaId, query, metadata);
 }
 
 export async function getWatchTonightRecommendations(answers: {
@@ -325,16 +379,13 @@ export async function getWatchTonightRecommendations(answers: {
   runtime: string;
   group: string;
 }) {
-  const { discoverMedia } = await import("./tmdb");
-  const { generateWatchTonightReasoning } = await import("./gemini");
-
   const typeParam = answers.type === "Series" ? "tv" : "movie";
-  const tmdbParams: Record<string, any> = {
+  const tmdbParams: Record<string, string | number | boolean> = {
     sort_by: "popularity.desc",
   };
 
   if (answers.language === "intl") {
-    tmdbParams.without_original_languages = "en";
+    tmdbParams.without_original_language = "en";
   } else {
     const langCodes: Record<string, string> = {
       English: "en",
@@ -366,36 +417,50 @@ export async function getWatchTonightRecommendations(answers: {
     Intense: [28, 80, 53],
   };
 
-  const genres = moodGenreMap[answers.mood];
-  if (genres) {
-    tmdbParams.with_genres = genres.join(",");
+  const rawGenres = moodGenreMap[answers.mood];
+  if (rawGenres) {
+    const mapped = mapGenresForMediaType(rawGenres, typeParam);
+    tmdbParams.with_genres = mapped.join("|");
   }
 
   try {
+    let candidates = await discoverMedia(typeParam, tmdbParams);
 
-    const candidates = await discoverMedia(typeParam, tmdbParams);
+    if (candidates.length === 0 && tmdbParams["with_runtime.lte"]) {
+      const relaxed = { ...tmdbParams };
+      delete relaxed["with_runtime.lte"];
+      candidates = await discoverMedia(typeParam, relaxed);
+    }
+
     if (candidates.length === 0) return [];
 
     const subset = candidates.slice(0, 3);
-    const recommendations = await Promise.all(
-      subset.map(async (movie) => {
-        const evalResult = await generateWatchTonightReasoning(
-          movie.title,
-          movie.overview || "",
-          answers
-        );
+    const reasoningMap = await generateWatchTonightBatchReasoning(
+      subset.map((m) => ({
+        id: m.id,
+        title: m.title,
+        overview: m.overview || "",
+      })),
+      answers
+    );
+
+    const recommendations = subset
+      .map((movie) => {
+        const evalResult = reasoningMap.get(movie.id) ?? {
+          matchScore: 86,
+          reasoning: `Recommended for your ${answers.mood.toLowerCase()} mood.`,
+        };
         return {
           ...movie,
           matchScore: evalResult.matchScore,
           reasoning: evalResult.reasoning,
         };
       })
-    );
-
-    recommendations.sort((a, b) => b.matchScore - a.matchScore);
+      .sort((a, b) => b.matchScore - a.matchScore);
 
     if (recommendations.length > 0) {
-      await logPlatformEvent("recommend", recommendations[0].id, undefined, {
+      const { userId } = await auth().catch(() => ({ userId: null }));
+      scheduleAnalytics("recommend", userId, recommendations[0].id, undefined, {
         title: recommendations[0].title,
         answers,
       });
@@ -408,33 +473,37 @@ export async function getWatchTonightRecommendations(answers: {
   }
 }
 
-export async function getSwipeCandidates() {
+export async function getSwipeCandidates(excludeKeys: string[] = []) {
   const { userId } = await auth();
   if (!userId) return [];
 
-  const { data: swiped, error } = await supabaseAdmin
-    .from("swipe_history")
-    .select("media_id")
-    .eq("user_id", userId);
+  const [{ data: swiped, error }, trending, popular1, topRated] =
+    await Promise.all([
+      supabaseAdmin
+        .from("swipe_history")
+        .select("media_id, media_type")
+        .eq("user_id", userId),
+      getTrending("week"),
+      getPopularMovies(1),
+      getTopRatedMovies(1),
+    ]);
 
   if (error) {
     console.error("[actions] getSwipeCandidates swiped query error:", error);
   }
 
-  const swipedIds = new Set((swiped || []).map((s: any) => s.media_id));
+  const excluded = new Set<string>(excludeKeys);
+  (swiped || []).forEach((s: { media_id: number; media_type?: string }) => {
+    excluded.add(`${s.media_type || "movie"}:${s.media_id}`);
+  });
 
-  const { getTrending, getPopularMovies } = await import("./tmdb");
-  const [trending, popular] = await Promise.all([
-    getTrending("week"),
-    getPopularMovies(),
-  ]);
-
-  const combined = [...trending, ...popular];
-  const candidatesMap = new Map<number, any>();
+  const combined = [...trending, ...popular1, ...topRated];
+  const candidatesMap = new Map<string, (typeof combined)[number]>();
 
   combined.forEach((item) => {
-    if (!swipedIds.has(item.id)) {
-      candidatesMap.set(item.id, item);
+    const key = `${item.mediaType}:${item.id}`;
+    if (!excluded.has(key) && !candidatesMap.has(key)) {
+      candidatesMap.set(key, item);
     }
   });
 
@@ -449,7 +518,8 @@ export async function deleteWatchlist(watchlistId: string) {
     .from("watchlists")
     .delete()
     .eq("id", watchlistId)
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .eq("is_default", false);
 
   if (error) {
     console.error("[actions] deleteWatchlist error:", error);
@@ -472,21 +542,24 @@ export async function getCollections() {
         id: "seed-nolan",
         slug: "christopher-nolan-masterpieces",
         name: "Christopher Nolan Masterpieces",
-        description: "Vibrant, high-concept cinema that challenges the perception of time, space, and human memory.",
+        description:
+          "Vibrant, high-concept cinema that challenges the perception of time, space, and human memory.",
         is_featured: true,
       },
       {
         id: "seed-datenight",
         slug: "cozy-date-night",
         name: "Cozy Date Night",
-        description: "Charming, heartwarming stories perfect for sharing with someone special on the couch.",
+        description:
+          "Charming, heartwarming stories perfect for sharing with someone special on the couch.",
         is_featured: true,
       },
       {
         id: "seed-scifi",
         slug: "mind-bending-scifi",
         name: "Mind-Bending Sci-Fi",
-        description: "Mind-expanding science fiction that questions reality, consciousness, and the future of human existence.",
+        description:
+          "Mind-expanding science fiction that questions reality, consciousness, and the future of human existence.",
         is_featured: true,
       },
     ];
@@ -503,43 +576,52 @@ export async function getCollectionBySlug(slug: string) {
     .maybeSingle();
 
   if (error || !collection) {
-    const seedCollections: Record<string, any> = {
+    const seedCollections: Record<
+      string,
+      { name: string; description: string; movieIds: number[] }
+    > = {
       "christopher-nolan-masterpieces": {
         name: "Christopher Nolan Masterpieces",
-        description: "Vibrant, high-concept cinema that challenges the perception of time, space, and human memory.",
-        items: [
-          { media_id: 27205, media_type: "movie", title: "Inception", poster_path: "/oYu2v012asWR553g07JW6qXzwuC.jpg", release_date: "2010-07-15", vote_average: 8.4 },
-          { media_id: 157336, media_type: "movie", title: "Interstellar", poster_path: "/gEU2Qv6Gg27bYv2arwOIvSBdj5n.jpg", release_date: "2014-11-05", vote_average: 8.4 },
-          { media_id: 155, media_type: "movie", title: "The Dark Knight", poster_path: "/qJ2tWw3nIMwIBrjHGw2chn6J1Xb.jpg", release_date: "2008-07-16", vote_average: 8.5 },
-        ],
+        description:
+          "Vibrant, high-concept cinema that challenges the perception of time, space, and human memory.",
+        movieIds: [27205, 157336, 155, 1124, 872585],
       },
       "cozy-date-night": {
         name: "Cozy Date Night",
-        description: "Charming, heartwarming stories perfect for sharing with someone special on the couch.",
-        items: [
-          { media_id: 122906, media_type: "movie", title: "About Time", poster_path: "/l7628009Os1N178iUjH1PP779Sp.jpg", release_date: "2013-09-04", vote_average: 7.9 },
-          { media_id: 313369, media_type: "movie", title: "La La Land", poster_path: "/uC6TTUh4NI6ACENan1x5Upqgqwb.jpg", release_date: "2016-11-29", vote_average: 7.9 },
-        ],
+        description:
+          "Charming, heartwarming stories perfect for sharing with someone special on the couch.",
+        movieIds: [122906, 313369, 38, 194],
       },
       "mind-bending-scifi": {
         name: "Mind-Bending Sci-Fi",
-        description: "Mind-expanding science fiction that questions reality, consciousness, and the future of human existence.",
-        items: [
-          { media_id: 27205, media_type: "movie", title: "Inception", poster_path: "/oYu2v012asWR553g07JW6qXzwuC.jpg", release_date: "2010-07-15", vote_average: 8.4 },
-          { media_id: 157336, media_type: "movie", title: "Interstellar", poster_path: "/gEU2Qv6Gg27bYv2arwOIvSBdj5n.jpg", release_date: "2014-11-05", vote_average: 8.4 },
-          { media_id: 329865, media_type: "movie", title: "Arrival", poster_path: "/x2JSz321151627918237912.jpg", release_date: "2016-11-10", vote_average: 7.6 },
-        ],
+        description:
+          "Mind-expanding science fiction that questions reality, consciousness, and the future of human existence.",
+        movieIds: [27205, 157336, 329865, 603, 545611],
       },
     };
 
     const seed = seedCollections[slug];
     if (seed) {
+      const details = await Promise.all(
+        seed.movieIds.map((id) => getMovieDetail(id))
+      );
+      const items = details
+        .filter((d): d is NonNullable<typeof d> => d !== null)
+        .map((m) => ({
+          media_id: m.id,
+          media_type: "movie" as const,
+          title: m.title,
+          poster_path: m.posterPath,
+          release_date: m.releaseDate,
+          vote_average: m.voteAverage,
+        }));
+
       return {
         id: `seed-${slug}`,
         slug,
         name: seed.name,
         description: seed.description,
-        collection_items: seed.items,
+        collection_items: items,
       };
     }
 
@@ -549,8 +631,11 @@ export async function getCollectionBySlug(slug: string) {
   return collection;
 }
 
-export async function changeUserRole(userId: string, newRole: "user" | "admin") {
-  const adminProfile = await getProfile();
+export async function changeUserRole(
+  userId: string,
+  newRole: "user" | "admin"
+) {
+  const adminProfile = await getProfileCached();
   if (!adminProfile || adminProfile.role !== "admin") {
     throw new Error("Unauthorized");
   }
@@ -569,8 +654,12 @@ export async function changeUserRole(userId: string, newRole: "user" | "admin") 
   return { success: true };
 }
 
-export async function createCollection(name: string, description: string, slug: string) {
-  const adminProfile = await getProfile();
+export async function createCollection(
+  name: string,
+  description: string,
+  slug: string
+) {
+  const adminProfile = await getProfileCached();
   if (!adminProfile || adminProfile.role !== "admin") {
     throw new Error("Unauthorized");
   }
@@ -592,15 +681,12 @@ export async function createCollection(name: string, description: string, slug: 
 }
 
 export async function deleteCollection(id: string) {
-  const adminProfile = await getProfile();
+  const adminProfile = await getProfileCached();
   if (!adminProfile || adminProfile.role !== "admin") {
     throw new Error("Unauthorized");
   }
 
-  const { error } = await supabaseAdmin
-    .from("collections")
-    .delete()
-    .eq("id", id);
+  const { error } = await supabaseAdmin.from("collections").delete().eq("id", id);
 
   if (error) {
     console.error("[actions] deleteCollection error:", error);
@@ -623,20 +709,24 @@ export async function addCollectionItem(
     voteAverage: number | null;
   }
 ) {
-  const adminProfile = await getProfile();
+  const adminProfile = await getProfileCached();
   if (!adminProfile || adminProfile.role !== "admin") {
     throw new Error("Unauthorized");
   }
 
-  const { error } = await supabaseAdmin.from("collection_items").insert({
-    collection_id: collectionId,
-    media_id: media.mediaId,
-    media_type: media.mediaType,
-    title: media.title,
-    poster_path: media.posterPath,
-    release_date: media.releaseDate,
-    vote_average: media.voteAverage,
-  });
+  const { data: insertedItem, error } = await supabaseAdmin
+    .from("collection_items")
+    .insert({
+      collection_id: collectionId,
+      media_id: media.mediaId,
+      media_type: media.mediaType,
+      title: media.title,
+      poster_path: media.posterPath,
+      release_date: media.releaseDate,
+      vote_average: media.voteAverage,
+    })
+    .select()
+    .single();
 
   if (error) {
     console.error("[actions] addCollectionItem error:", error);
@@ -653,11 +743,11 @@ export async function addCollectionItem(
     revalidatePath(`/collections/${data.slug}`);
   }
   revalidatePath("/admin/collections");
-  return { success: true };
+  return insertedItem;
 }
 
 export async function removeCollectionItem(itemId: string, collectionId: string) {
-  const adminProfile = await getProfile();
+  const adminProfile = await getProfileCached();
   if (!adminProfile || adminProfile.role !== "admin") {
     throw new Error("Unauthorized");
   }
@@ -685,13 +775,16 @@ export async function removeCollectionItem(itemId: string, collectionId: string)
   return { success: true };
 }
 
-export async function fetchMediaDetailsForAdmin(mediaId: number, mediaType: "movie" | "tv") {
-  const adminProfile = await getProfile();
+export async function fetchMediaDetailsForAdmin(
+  mediaId: number,
+  mediaType: "movie" | "tv"
+) {
+  const adminProfile = await getProfileCached();
   if (!adminProfile || adminProfile.role !== "admin") {
     throw new Error("Unauthorized");
   }
 
-  const { getMovieDetail, getSeriesDetail } = await import("./tmdb");
+  const { getSeriesDetail } = await import("./tmdb");
   if (mediaType === "movie") {
     return await getMovieDetail(mediaId);
   } else {

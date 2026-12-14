@@ -61,6 +61,7 @@ export default function RootLayout({
       className={`${inter.variable} h-full antialiased`}
     >
       <head>
+        <link rel="preconnect" href="https://image.tmdb.org" crossOrigin="anonymous" />
         {/* No-flash theme bootstrap — runs before first paint */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

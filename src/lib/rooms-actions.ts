@@ -1,10 +1,17 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { supabaseAdmin } from "./supabase";
 import { getProfile } from "./actions";
 import { revalidatePath } from "next/cache";
-import { discoverMedia, getTrending, getPopularMovies, getMovieWatchProviders, getSeriesWatchProviders, getMovieVideos, getSeriesVideos } from "./tmdb";
+import {
+  discoverMedia,
+  getPopularMovies,
+  getMovieWatchProviders,
+  getSeriesWatchProviders,
+  getMovieVideos,
+  getSeriesVideos,
+  mapGenresForMediaType,
+} from "./tmdb";
 import type { MediaItem } from "@/types/movie";
 
 const MOOD_TO_GENRES: Record<string, number[]> = {
@@ -38,7 +45,35 @@ const GENRE_NAME_MAP: Record<number, string> = {
   53: "Thriller",
   10752: "War",
   37: "Western",
+  10759: "Action & Adventure",
+  10765: "Sci-Fi & Fantasy",
+  10768: "War & Politics",
 };
+
+async function assertRoomMember(roomId: string, userId: string) {
+  const { data: membership } = await supabaseAdmin
+    .from("room_members")
+    .select("id")
+    .eq("room_id", roomId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (!membership) {
+    throw new Error("Unauthorized: not a member of this room");
+  }
+}
+
+async function assertRoomHost(roomId: string, userId: string) {
+  const { data: room } = await supabaseAdmin
+    .from("rooms")
+    .select("created_by")
+    .eq("id", roomId)
+    .maybeSingle();
+
+  if (!room || room.created_by !== userId) {
+    throw new Error("Unauthorized: only the room host can perform this action");
+  }
+}
 
 async function generateRoomCode(): Promise<string> {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -66,12 +101,15 @@ export async function createRoom(name: string, isPrivate = true) {
   const profile = await getProfile();
   if (!profile) throw new Error("Unauthorized");
 
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error("Room name cannot be empty");
+
   const code = await generateRoomCode();
 
   const { data: room, error: roomError } = await supabaseAdmin
     .from("rooms")
     .insert({
-      name,
+      name: trimmed,
       code,
       created_by: profile.id,
       is_private: isPrivate,
@@ -117,25 +155,31 @@ export async function joinRoom(code: string) {
     throw new Error("Room not found. Check the code and try again.");
   }
 
-  const { count } = await supabaseAdmin
+  const { data: existingMember } = await supabaseAdmin
     .from("room_members")
-    .select("id", { count: "exact", head: true })
-    .eq("room_id", room.id);
+    .select("id")
+    .eq("room_id", room.id)
+    .eq("user_id", profile.id)
+    .maybeSingle();
 
-  if (count && count >= 10) {
-    throw new Error("Room is full (max 10 members).");
-  }
+  if (!existingMember) {
+    const { count } = await supabaseAdmin
+      .from("room_members")
+      .select("id", { count: "exact", head: true })
+      .eq("room_id", room.id);
 
-  const { error: joinError } = await supabaseAdmin
-    .from("room_members")
-    .upsert(
-      { room_id: room.id, user_id: profile.id },
-      { onConflict: "room_id,user_id" }
-    );
+    if (count && count >= 10) {
+      throw new Error("Room is full (max 10 members).");
+    }
 
-  if (joinError) {
-    console.error("[rooms] joinRoom error:", joinError);
-    throw new Error(joinError.message);
+    const { error: joinError } = await supabaseAdmin
+      .from("room_members")
+      .insert({ room_id: room.id, user_id: profile.id });
+
+    if (joinError) {
+      console.error("[rooms] joinRoom error:", joinError);
+      throw new Error(joinError.message);
+    }
   }
 
   revalidatePath(`/rooms/${room.id}`);
@@ -173,13 +217,20 @@ export async function updateRoomStatus(
   const profile = await getProfile();
   if (!profile) throw new Error("Unauthorized");
 
-  const updates: Record<string, any> = { status };
+  await assertRoomHost(roomId, profile.id);
+
+  const updates: Record<string, unknown> = { status };
 
   if (winner) {
     updates.winner_media_id = winner.mediaId;
     updates.winner_media_type = winner.mediaType;
     updates.winner_title = winner.title;
     updates.winner_poster_path = winner.posterPath;
+  } else if (status === "waiting") {
+    updates.winner_media_id = null;
+    updates.winner_media_type = null;
+    updates.winner_title = null;
+    updates.winner_poster_path = null;
   }
 
   const { error } = await supabaseAdmin
@@ -208,22 +259,22 @@ export async function submitPreferences(
   const profile = await getProfile();
   if (!profile) throw new Error("Unauthorized");
 
-  const { error } = await supabaseAdmin
-    .from("room_preferences")
-    .upsert(
-      {
-        room_id: roomId,
-        user_id: profile.id,
-        moods: preferences.moods,
-        genres: preferences.genres,
-        languages: preferences.languages,
-        runtime: preferences.runtime,
-        movie_type: preferences.movieType,
-        submitted: true,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "room_id,user_id" }
-    );
+  await assertRoomMember(roomId, profile.id);
+
+  const { error } = await supabaseAdmin.from("room_preferences").upsert(
+    {
+      room_id: roomId,
+      user_id: profile.id,
+      moods: preferences.moods,
+      genres: preferences.genres,
+      languages: preferences.languages,
+      runtime: preferences.runtime,
+      movie_type: preferences.movieType,
+      submitted: true,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "room_id,user_id" }
+  );
 
   if (error) {
     console.error("[rooms] submitPreferences error:", error);
@@ -246,20 +297,20 @@ export async function submitSwipe(
   const profile = await getProfile();
   if (!profile) throw new Error("Unauthorized");
 
-  const { error } = await supabaseAdmin
-    .from("room_swipes")
-    .upsert(
-      {
-        room_id: roomId,
-        user_id: profile.id,
-        media_id: swipe.mediaId,
-        media_type: swipe.mediaType,
-        title: swipe.title,
-        poster_path: swipe.posterPath,
-        direction: swipe.direction,
-      },
-      { onConflict: "room_id,user_id,media_id" }
-    );
+  await assertRoomMember(roomId, profile.id);
+
+  const { error } = await supabaseAdmin.from("room_swipes").upsert(
+    {
+      room_id: roomId,
+      user_id: profile.id,
+      media_id: swipe.mediaId,
+      media_type: swipe.mediaType,
+      title: swipe.title,
+      poster_path: swipe.posterPath,
+      direction: swipe.direction,
+    },
+    { onConflict: "room_id,user_id,media_id,media_type" }
+  );
 
   if (error) {
     console.error("[rooms] submitSwipe error:", error);
@@ -270,23 +321,25 @@ export async function submitSwipe(
 export async function submitVote(
   roomId: string,
   mediaId: number,
-  vote: "watch" | "maybe" | "skip"
+  vote: "watch" | "maybe" | "skip",
+  mediaType: "movie" | "tv" = "movie"
 ) {
   const profile = await getProfile();
   if (!profile) throw new Error("Unauthorized");
 
-  const { error } = await supabaseAdmin
-    .from("room_votes")
-    .upsert(
-      {
-        room_id: roomId,
-        user_id: profile.id,
-        media_id: mediaId,
-        vote,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "room_id,user_id,media_id" }
-    );
+  await assertRoomMember(roomId, profile.id);
+
+  const { error } = await supabaseAdmin.from("room_votes").upsert(
+    {
+      room_id: roomId,
+      user_id: profile.id,
+      media_id: mediaId,
+      media_type: mediaType,
+      vote,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "room_id,user_id,media_id,media_type" }
+  );
 
   if (error) {
     console.error("[rooms] submitVote error:", error);
@@ -324,6 +377,9 @@ export async function getPastRooms() {
 }
 
 export async function getRoomDetails(roomId: string) {
+  const profile = await getProfile();
+  if (!profile) return null;
+
   const { data: room, error: roomError } = await supabaseAdmin
     .from("rooms")
     .select("*")
@@ -332,41 +388,59 @@ export async function getRoomDetails(roomId: string) {
 
   if (roomError || !room) return null;
 
-  const { data: members } = await supabaseAdmin
-    .from("room_members")
-    .select("*, profiles(*)")
-    .eq("room_id", roomId);
+  const [
+    { data: members },
+    { data: preferences },
+    { data: votes },
+    { count: swipesCount },
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("room_members")
+      .select("*, profiles(*)")
+      .eq("room_id", roomId),
+    supabaseAdmin
+      .from("room_preferences")
+      .select("user_id, submitted, updated_at")
+      .eq("room_id", roomId),
+    supabaseAdmin.from("room_votes").select("*").eq("room_id", roomId),
+    supabaseAdmin
+      .from("room_swipes")
+      .select("id", { count: "exact", head: true })
+      .eq("room_id", roomId),
+  ]);
 
-  const { data: preferences } = await supabaseAdmin
-    .from("room_preferences")
-    .select("user_id, submitted")
-    .eq("room_id", roomId);
+  const memberList = members || [];
+  const isMember = memberList.some((m) => m.user_id === profile.id);
+  if (!isMember) return null;
 
-  const { data: votes } = await supabaseAdmin
-    .from("room_votes")
-    .select("*")
-    .eq("room_id", roomId);
+  const latestPrefUpdate = (preferences || [])
+    .map((p) => p.updated_at || "")
+    .sort()
+    .pop();
 
   return {
     room,
-    members: members || [],
+    members: memberList,
     preferences: preferences || [],
     votes: votes || [],
+    revisionKey: `${room.status}:${latestPrefUpdate || ""}:${swipesCount || 0}`,
   };
 }
 
 export async function getRoomRecommendations(roomId: string) {
+  const profile = await getProfile();
+  if (!profile) return [];
 
-  const details = await getRoomDetails(roomId);
-  if (!details) return [];
+  await assertRoomMember(roomId, profile.id);
 
-  const { room, members } = details;
-
-  const { data: prefs } = await supabaseAdmin
-    .from("room_preferences")
-    .select("*")
-    .eq("room_id", roomId)
-    .eq("submitted", true);
+  const [{ data: prefs }, { data: swipes }] = await Promise.all([
+    supabaseAdmin
+      .from("room_preferences")
+      .select("*")
+      .eq("room_id", roomId)
+      .eq("submitted", true),
+    supabaseAdmin.from("room_swipes").select("*").eq("room_id", roomId),
+  ]);
 
   if (!prefs || prefs.length === 0) return [];
 
@@ -381,7 +455,6 @@ export async function getRoomRecommendations(roomId: string) {
   let tvCount = 0;
 
   prefs.forEach((p) => {
-
     p.genres?.forEach((g: number) => {
       genreCounts[g] = (genreCounts[g] || 0) + 1;
     });
@@ -408,37 +481,53 @@ export async function getRoomRecommendations(roomId: string) {
     .sort((a, b) => b[1] - a[1])
     .map((x) => Number(x[0]));
 
-  const primaryGenre = sortedGenres[0] || 28;
-
   let candidates: MediaItem[] = [];
 
-  const tmdbParams: Record<string, any> = {
+  const baseParams: Record<string, string | number | boolean> = {
     sort_by: "popularity.desc",
     page: 1,
   };
 
-  if (sortedGenres.length > 0) {
-
-    tmdbParams.with_genres = sortedGenres.slice(0, 2).join(",");
-  }
-
   if (languages.size > 0) {
-    tmdbParams.with_original_language = Array.from(languages)[0];
+    baseParams.with_original_language = Array.from(languages)[0];
   }
 
   try {
     if (typeConsensus === "movie") {
-      tmdbParams["with_runtime.lte"] = maxRuntime;
-      candidates = await discoverMedia("movie", tmdbParams);
+      const movieParams = {
+        ...baseParams,
+        "with_runtime.lte": maxRuntime,
+        ...(sortedGenres.length > 0
+          ? { with_genres: sortedGenres.slice(0, 2).join("|") }
+          : {}),
+      };
+      candidates = await discoverMedia("movie", movieParams);
     } else if (typeConsensus === "tv") {
-      candidates = await discoverMedia("tv", tmdbParams);
+      const tvGenres = mapGenresForMediaType(sortedGenres.slice(0, 2), "tv");
+      const tvParams = {
+        ...baseParams,
+        ...(tvGenres.length > 0 ? { with_genres: tvGenres.join("|") } : {}),
+      };
+      candidates = await discoverMedia("tv", tvParams);
     } else {
-
+      const movieGenres = sortedGenres.slice(0, 2);
+      const tvGenres = mapGenresForMediaType(movieGenres, "tv");
       const [movies, tvs] = await Promise.all([
-        discoverMedia("movie", { ...tmdbParams, "with_runtime.lte": maxRuntime }),
-        discoverMedia("tv", tmdbParams),
+        discoverMedia("movie", {
+          ...baseParams,
+          "with_runtime.lte": maxRuntime,
+          ...(movieGenres.length > 0
+            ? { with_genres: movieGenres.join("|") }
+            : {}),
+        }),
+        discoverMedia("tv", {
+          ...baseParams,
+          ...(tvGenres.length > 0 ? { with_genres: tvGenres.join("|") } : {}),
+        }),
       ]);
-      candidates = [...movies, ...tvs].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+      candidates = [...movies, ...tvs].sort(
+        (a, b) => (b.popularity || 0) - (a.popularity || 0)
+      );
     }
   } catch (err) {
     console.error("[rooms] TMDB fetch error in recommendations:", err);
@@ -447,11 +536,6 @@ export async function getRoomRecommendations(roomId: string) {
   if (candidates.length === 0) {
     candidates = await getPopularMovies();
   }
-
-  const { data: swipes } = await supabaseAdmin
-    .from("room_swipes")
-    .select("*")
-    .eq("room_id", roomId);
 
   const enrichedRecommendations = candidates.map((item) => {
     let score = 50;
@@ -465,7 +549,8 @@ export async function getRoomRecommendations(roomId: string) {
     });
 
     if (genreOverlapCount > 0) {
-      const avgGenreMatchPercent = (genreOverlapCount / (totalUsers * 2)) * 30;
+      const avgGenreMatchPercent =
+        (genreOverlapCount / (totalUsers * 2)) * 30;
       score += avgGenreMatchPercent;
 
       const matchedGenreNames = item.genreIds
@@ -484,18 +569,25 @@ export async function getRoomRecommendations(roomId: string) {
     let moodMatches = 0;
     Object.entries(moodCounts).forEach(([mood, count]) => {
       const moodGenres = MOOD_TO_GENRES[mood];
-      if (moodGenres && item.genreIds?.some((gid) => moodGenres.includes(gid))) {
-        moodMatches += count;
+      if (moodGenres) {
+        const mappedMoodGenres = mapGenresForMediaType(
+          moodGenres,
+          item.mediaType
+        );
+        if (item.genreIds?.some((gid) => mappedMoodGenres.includes(gid))) {
+          moodMatches += count;
+        }
       }
     });
 
     if (moodMatches > 0) {
       score += (moodMatches / totalUsers) * 15;
-      const topMoodMatched = Object.entries(moodCounts)
-        .filter(([mood]) => {
-          const mg = MOOD_TO_GENRES[mood];
-          return mg && item.genreIds?.some((gid) => mg.includes(gid));
-        })[0]?.[0];
+      const topMoodMatched = Object.entries(moodCounts).filter(([mood]) => {
+        const mg = MOOD_TO_GENRES[mood];
+        if (!mg) return false;
+        const mapped = mapGenresForMediaType(mg, item.mediaType);
+        return item.genreIds?.some((gid) => mapped.includes(gid));
+      })[0]?.[0];
 
       if (topMoodMatched) {
         matchReasons.push(`Fits the group's mood: "${topMoodMatched}"`);
@@ -503,9 +595,15 @@ export async function getRoomRecommendations(roomId: string) {
     }
 
     if (swipes) {
-      const itemSwipes = swipes.filter((s) => s.media_id === item.id);
+      const itemSwipes = swipes.filter(
+        (s) =>
+          s.media_id === item.id &&
+          (s.media_type || item.mediaType) === item.mediaType
+      );
       const likes = itemSwipes.filter((s) => s.direction === "like").length;
-      const dislikes = itemSwipes.filter((s) => s.direction === "dislike").length;
+      const dislikes = itemSwipes.filter(
+        (s) => s.direction === "dislike"
+      ).length;
 
       if (likes > 0) {
         score += likes * 20;
@@ -523,7 +621,9 @@ export async function getRoomRecommendations(roomId: string) {
     const finalScore = Math.min(100, Math.max(10, Math.round(score)));
 
     if (matchReasons.length === 0) {
-      matchReasons.push("Matches the group's general trending film listings.");
+      matchReasons.push(
+        "Matches the group's general trending film listings."
+      );
     }
 
     return {
@@ -538,14 +638,20 @@ export async function getRoomRecommendations(roomId: string) {
     .slice(0, 12);
 }
 
-export async function getWatchProviders(mediaId: number, mediaType: "movie" | "tv") {
+export async function getWatchProviders(
+  mediaId: number,
+  mediaType: "movie" | "tv"
+) {
   if (mediaType === "tv") {
     return await getSeriesWatchProviders(mediaId);
   }
   return await getMovieWatchProviders(mediaId);
 }
 
-export async function getMediaVideos(mediaId: number, mediaType: "movie" | "tv") {
+export async function getMediaVideos(
+  mediaId: number,
+  mediaType: "movie" | "tv"
+) {
   if (mediaType === "tv") {
     return await getSeriesVideos(mediaId);
   }

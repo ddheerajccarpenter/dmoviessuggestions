@@ -2,22 +2,30 @@
 
 import { useState, useTransition, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Loader2, Sparkles, X, Clock } from "lucide-react";
+import { Search, Sparkles, X, Clock } from "lucide-react";
 import { useRecentSearches } from "@/hooks/use-recent-searches";
-import { cn } from "@/lib/utils";
+import { GlassActionButton, GlassCard } from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
 
 export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
   const router = useRouter();
   const [value, setValue] = useState(initialValue);
   const [isPending, startTransition] = useTransition();
   const [isFocused, setIsFocused] = useState(false);
-  
+
   const { searches, push, remove } = useRecentSearches();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setValue(initialValue);
+  }, [initialValue]);
+
+  useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsFocused(false);
       }
     }
@@ -49,68 +57,56 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
 
   return (
     <div className="relative w-full max-w-2xl" ref={dropdownRef}>
-      <form onSubmit={onSubmit} className="relative flex items-center">
-        <input
+      <form onSubmit={onSubmit} className="flex items-center gap-2.5">
+        <GlassInput
+          size="lg"
           type="text"
+          start={<Search className="h-4 w-4 opacity-60" />}
           placeholder="Search by title, actor, genre, or mood..."
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onValueChange={(next) => {
+            setValue(next);
+            if (next === "" && initialValue !== "") {
+              handleSearch("");
+            }
+          }}
           onFocus={() => setIsFocused(true)}
-          className={cn(
-            "w-full rounded-xl border border-default bg-surface py-3.5 pl-11 pr-28 text-sm text-default",
-            "placeholder:text-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent",
-            "transition-all duration-150 shadow-soft"
-          )}
+          clearLabel="Clear search"
+          className="flex-1 w-full"
         />
-        <div className="absolute left-3.5 text-muted pointer-events-none">
-          <Search className="h-4 w-4" />
-        </div>
-        <div className="absolute right-2 flex items-center gap-1.5">
-          {value && (
-            <button
-              type="button"
-              onClick={() => {
-                setValue("");
-                handleSearch("");
-              }}
-              className="text-muted hover:text-default p-1.5 rounded-lg hover:bg-surface-hover transition-colors"
-              aria-label="Clear search"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-          <button
-            type="submit"
-            disabled={isPending}
-            className={cn(
-              "flex items-center gap-1.5 h-8 px-3.5 text-xs font-semibold rounded-lg",
-              "bg-accent text-accent-contrast hover:opacity-90 active:scale-95",
-              "transition-all duration-150 shadow-soft"
-            )}
-          >
-            {isPending ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <>
-                <Sparkles className="h-3 w-3" />
-                Find
-              </>
-            )}
-          </button>
-        </div>
+
+        <GlassActionButton
+          type="submit"
+          size="lg"
+          material="tinted"
+          className="bg-accent text-accent-contrast shrink-0"
+          pendingLabel="Finding"
+          successLabel="Found"
+          resetAfter={900}
+          icon={<Sparkles className="h-3.5 w-3.5" />}
+          disabled={isPending}
+          onAction={() => handleSearch(value)}
+        >
+          Find
+        </GlassActionButton>
       </form>
 
       {/* Recent Searches Dropdown */}
       {showDropdown && (
-        <div className="absolute top-full left-0 right-0 mt-2 rounded-xl border border-default bg-elevated shadow-elevated z-50 overflow-hidden fade-in-up">
-          <div className="px-3.5 py-2 border-b border-default text-xs font-medium text-muted">
+        <GlassCard
+          material="clear"
+          tint={0.78}
+          blur={10}
+          className="absolute top-full left-0 right-0 mt-2 rounded-2xl shadow-elevated z-50 overflow-hidden fade-in-up"
+        >
+          <div className="px-4 py-2.5 border-b border-black/10 dark:border-white/10 text-xs font-medium text-muted">
             Recent Searches
           </div>
           <div className="max-h-56 overflow-y-auto divide-y divide-[var(--border)]">
             {searches.map((s) => (
               <div
                 key={s}
-                className="group flex items-center justify-between px-3.5 py-2.5 hover:bg-surface-hover transition-colors cursor-pointer"
+                className="group flex items-center justify-between px-4 py-2.5 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                 onClick={() => {
                   setValue(s);
                   handleSearch(s);
@@ -134,7 +130,7 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
               </div>
             ))}
           </div>
-        </div>
+        </GlassCard>
       )}
     </div>
   );

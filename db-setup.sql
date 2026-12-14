@@ -172,7 +172,7 @@ CREATE TABLE IF NOT EXISTS public.room_swipes (
   poster_path text,
   direction text NOT NULL CHECK (direction IN ('like', 'dislike', 'skip')),
   created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
-  UNIQUE(room_id, user_id, media_id)
+  UNIQUE(room_id, user_id, media_id, media_type)
 );
 
 ALTER TABLE public.room_swipes ENABLE ROW LEVEL SECURITY;
@@ -185,9 +185,10 @@ CREATE TABLE IF NOT EXISTS public.room_votes (
   room_id uuid REFERENCES public.rooms(id) ON DELETE CASCADE NOT NULL,
   user_id text REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
   media_id integer NOT NULL,
+  media_type text NOT NULL DEFAULT 'movie',
   vote text NOT NULL CHECK (vote IN ('watch', 'maybe', 'skip')),
   updated_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
-  UNIQUE(room_id, user_id, media_id)
+  UNIQUE(room_id, user_id, media_id, media_type)
 );
 
 ALTER TABLE public.room_votes ENABLE ROW LEVEL SECURITY;
@@ -200,6 +201,7 @@ CREATE INDEX IF NOT EXISTS idx_watchlist_items_watchlist_id ON public.watchlist_
 CREATE INDEX IF NOT EXISTS idx_watchlist_items_media ON public.watchlist_items(media_id, media_type);
 CREATE INDEX IF NOT EXISTS idx_swipe_history_user_id ON public.swipe_history(user_id);
 CREATE INDEX IF NOT EXISTS idx_swipe_history_user_direction ON public.swipe_history(user_id, direction);
+CREATE INDEX IF NOT EXISTS idx_swipe_history_user_media ON public.swipe_history(user_id, media_type, media_id);
 CREATE INDEX IF NOT EXISTS idx_collections_slug ON public.collections(slug);
 CREATE INDEX IF NOT EXISTS idx_collection_items_collection_id ON public.collection_items(collection_id);
 CREATE INDEX IF NOT EXISTS idx_rooms_code ON public.rooms(code);

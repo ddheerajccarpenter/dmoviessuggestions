@@ -12,18 +12,30 @@ import {
   Calendar,
   RotateCcw,
   Check,
-  Film,
 } from "lucide-react";
 import { getWatchTonightRecommendations } from "@/lib/actions";
 import { posterUrl } from "@/lib/image";
 import { WatchlistButton } from "@/components/movie/watchlist-button";
+import {
+  GlassBadge,
+  GlassButton,
+  GlassCard,
+} from "@/components/liquid-glass";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
   {
     id: "mood",
     title: "What is the vibe tonight?",
-    options: ["Mind Blowing", "Feel Good", "Emotional", "Suspenseful", "Dark", "Intense"],
+    options: [
+      "Mind Blowing",
+      "Feel Good",
+      "Emotional",
+      "Suspenseful",
+      "Dark",
+      "Intense",
+    ],
   },
   {
     id: "type",
@@ -34,7 +46,7 @@ const STEPS = [
     id: "language",
     title: "Preferred Language?",
     options: ["English", "Hindi", "Korean", "Japanese", "intl"],
-    labels: { intl: "International" },
+    labels: { intl: "International" } as Record<string, string>,
   },
   {
     id: "runtime",
@@ -84,14 +96,19 @@ export default function WatchTonightPage() {
 
   const handleSubmit = (finalAnswers: Record<string, string>) => {
     startTransition(async () => {
-      const recs = await getWatchTonightRecommendations({
-        mood: finalAnswers.mood || "Feel Good",
-        type: finalAnswers.type || "Movie",
-        language: finalAnswers.language || "English",
-        runtime: finalAnswers.runtime || "Any length",
-        group: finalAnswers.group || "Solo",
-      });
-      setResults(recs);
+      try {
+        const recs = await getWatchTonightRecommendations({
+          mood: finalAnswers.mood || "Feel Good",
+          type: finalAnswers.type || "Movie",
+          language: finalAnswers.language || "English",
+          runtime: finalAnswers.runtime || "Any length",
+          group: finalAnswers.group || "Solo",
+        });
+        setResults(recs);
+      } catch (err) {
+        console.error(err);
+        toast.error("Could not generate recommendations. Please try again.");
+      }
     });
   };
 
@@ -105,20 +122,27 @@ export default function WatchTonightPage() {
 
   if (isPending) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center space-y-6">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-          className="text-accent"
+      <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
+        <GlassCard
+          material="clear"
+          className="p-8 rounded-3xl max-w-sm w-full space-y-5 flex flex-col items-center"
         >
-          <Sparkles className="h-10 w-10 fill-current" />
-        </motion.div>
-        <div className="space-y-2 max-w-sm">
-          <h2 className="text-xl font-bold text-default">Finding your match...</h2>
-          <p className="text-sm text-muted animate-pulse">
-            Analyzing moods, genres, and matching compatibility with Gemini AI.
-          </p>
-        </div>
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+            className="text-accent"
+          >
+            <Sparkles className="h-10 w-10 fill-current" />
+          </motion.div>
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold text-default">
+              Finding your match...
+            </h2>
+            <p className="text-sm text-muted animate-pulse">
+              Analyzing moods, genres, and matching compatibility with Gemini AI.
+            </p>
+          </div>
+        </GlassCard>
       </div>
     );
   }
@@ -129,7 +153,7 @@ export default function WatchTonightPage() {
 
     return (
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-10">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-default sm:text-3xl">
               Tonight&apos;s Match
@@ -138,28 +162,36 @@ export default function WatchTonightPage() {
               AI-curated recommendations tailored to your vibe.
             </p>
           </div>
-          <button
+          <GlassButton
             onClick={resetForm}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg border border-default bg-surface hover:bg-surface-hover transition-colors"
+            size="sm"
+            material="clear"
+            icon={<RotateCcw className="h-3.5 w-3.5" />}
+            iconPosition="start"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
             Try Again
-          </button>
+          </GlassButton>
         </div>
 
         {topMatch ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+          <GlassCard
+            material="clear"
+            className="p-6 sm:p-8 rounded-3xl grid grid-cols-1 md:grid-cols-3 gap-8 items-start"
+          >
             {/* Poster Card */}
             <div className="relative aspect-[2/3] w-full rounded-2xl overflow-hidden shadow-elevated border border-default">
               <Image
-                src={posterUrl(topMatch.posterPath, "lg") || "/icons/icon-512.png"}
+                src={
+                  posterUrl(topMatch.posterPath, "lg") || "/icons/icon-512.png"
+                }
                 alt={topMatch.title}
                 fill
                 className="object-cover"
               />
-              <div className="absolute top-3 right-3 bg-accent text-accent-contrast px-3 py-1.5 rounded-lg text-xs font-bold shadow-soft flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 fill-current" />
-                {topMatch.matchScore}% Match
+              <div className="absolute top-3 right-3">
+                <GlassBadge className="bg-amber-500 text-black text-xs font-bold px-3 py-1 rounded-full">
+                  {`${topMatch.matchScore}% Match`}
+                </GlassBadge>
               </div>
             </div>
 
@@ -173,7 +205,9 @@ export default function WatchTonightPage() {
                   {topMatch.voteAverage != null && (
                     <span className="flex items-center gap-1">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                      <span className="text-default font-semibold">{topMatch.voteAverage.toFixed(1)}</span>
+                      <span className="text-default font-semibold">
+                        {topMatch.voteAverage.toFixed(1)}
+                      </span>
                     </span>
                   )}
                   {topMatch.year && (
@@ -186,9 +220,10 @@ export default function WatchTonightPage() {
               </div>
 
               {/* AI reasoning */}
-              <div className="p-4 rounded-xl bg-accent-soft border border-accent/20 space-y-1.5">
+              <div className="p-4 rounded-2xl bg-accent-soft border border-accent/20 space-y-1.5">
                 <h4 className="text-xs font-semibold text-accent flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 fill-current" /> Why we picked this for you
+                  <Sparkles className="h-3.5 w-3.5 fill-current" /> Why we
+                  picked this for you
                 </h4>
                 <p className="text-sm leading-relaxed text-soft italic">
                   &ldquo;{topMatch.reasoning}&rdquo;
@@ -203,7 +238,7 @@ export default function WatchTonightPage() {
               </div>
 
               {/* Actions */}
-              <div className="pt-2 flex items-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <WatchlistButton
                   mediaId={topMatch.id}
                   mediaType={topMatch.mediaType}
@@ -212,32 +247,48 @@ export default function WatchTonightPage() {
                   releaseDate={topMatch.releaseDate}
                   voteAverage={topMatch.voteAverage}
                 />
-                <Link
-                  href={topMatch.mediaType === "tv" ? `/series/${topMatch.id}` : `/movies/${topMatch.id}`}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface hover:bg-surface-hover border border-default text-sm font-medium text-default active:scale-95 transition-all"
-                >
-                  View Details
-                </Link>
+                <GlassButton asChild material="clear">
+                  <Link
+                    href={
+                      topMatch.mediaType === "tv"
+                        ? `/series/${topMatch.id}`
+                        : `/movies/${topMatch.id}`
+                    }
+                  >
+                    View Details
+                  </Link>
+                </GlassButton>
               </div>
             </div>
-          </div>
+          </GlassCard>
         ) : (
-          <div className="text-center py-10 text-muted">No recommendations found. Try changing your filters.</div>
+          <GlassCard
+            material="clear"
+            className="text-center py-12 px-6 rounded-3xl text-muted"
+          >
+            No recommendations found. Try changing your filters.
+          </GlassCard>
         )}
 
         {/* Runner-Ups */}
         {runnerUps.length > 0 && (
           <section className="space-y-4 pt-6 border-t border-default">
-            <h3 className="text-base font-semibold text-default">Alternative Matches</h3>
+            <h3 className="text-base font-semibold text-default">
+              Alternative Matches
+            </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {runnerUps.map((movie) => (
-                <div
-                  key={movie.id}
-                  className="flex gap-4 p-3.5 rounded-xl bg-surface border border-default shadow-soft hover:shadow-card transition-all"
+                <GlassCard
+                  key={`${movie.mediaType}-${movie.id}`}
+                  material="clear"
+                  className="flex gap-4 p-4 rounded-2xl"
                 >
                   <div className="relative w-16 aspect-[2/3] rounded-lg overflow-hidden flex-shrink-0 bg-subtle">
                     <Image
-                      src={posterUrl(movie.posterPath, "sm") || "/icons/icon-512.png"}
+                      src={
+                        posterUrl(movie.posterPath, "sm") ||
+                        "/icons/icon-512.png"
+                      }
                       alt={movie.title}
                       fill
                       className="object-cover"
@@ -246,8 +297,10 @@ export default function WatchTonightPage() {
                   <div className="flex-1 flex flex-col justify-between py-0.5 min-w-0">
                     <div className="space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="text-sm font-semibold text-default truncate">{movie.title}</h4>
-                        <span className="text-[11px] font-bold text-accent shrink-0 bg-accent-soft px-1.5 py-0.5 rounded">
+                        <h4 className="text-sm font-semibold text-default truncate">
+                          {movie.title}
+                        </h4>
+                        <span className="text-[11px] font-bold text-accent shrink-0 bg-accent-soft px-2 py-0.5 rounded-full">
                           {movie.matchScore}%
                         </span>
                       </div>
@@ -256,13 +309,17 @@ export default function WatchTonightPage() {
                       </p>
                     </div>
                     <Link
-                      href={movie.mediaType === "tv" ? `/series/${movie.id}` : `/movies/${movie.id}`}
+                      href={
+                        movie.mediaType === "tv"
+                          ? `/series/${movie.id}`
+                          : `/movies/${movie.id}`
+                      }
                       className="text-xs font-medium text-accent hover:underline mt-1.5 self-start"
                     >
                       View details
                     </Link>
                   </div>
-                </div>
+                </GlassCard>
               ))}
             </div>
           </section>
@@ -281,7 +338,7 @@ export default function WatchTonightPage() {
             Step {stepIndex + 1} of {STEPS.length}
           </span>
         </div>
-        <div className="h-1 w-full bg-subtle rounded-full overflow-hidden">
+        <div className="h-1.5 w-full bg-subtle rounded-full overflow-hidden">
           <motion.div
             className="h-full bg-accent rounded-full"
             initial={{ width: 0 }}
@@ -300,57 +357,62 @@ export default function WatchTonightPage() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -15 }}
             transition={{ duration: 0.2 }}
-            className="space-y-6"
           >
-            <h2 className="text-2xl sm:text-3xl font-bold text-default leading-tight">
-              {currentStep.title}
-            </h2>
+            <GlassCard material="clear" className="p-6 sm:p-8 rounded-3xl space-y-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-default leading-tight">
+                {currentStep.title}
+              </h2>
 
-            <div className="grid grid-cols-1 gap-2.5">
-              {currentStep.options.map((opt) => {
-                const isSelected = answers[currentStep.id] === opt;
-                const label = currentStep.labels ? (currentStep.labels as any)[opt] || opt : opt;
+              <div className="grid grid-cols-1 gap-3">
+                {currentStep.options.map((opt) => {
+                  const isSelected = answers[currentStep.id] === opt;
+                  const label = currentStep.labels
+                    ? currentStep.labels[opt] || opt
+                    : opt;
 
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => handleNext(opt)}
-                    className={cn(
-                      "flex items-center justify-between w-full p-4 rounded-xl border text-left text-sm font-medium transition-all",
-                      "active:scale-[0.99] cursor-pointer shadow-soft",
-                      isSelected
-                        ? "border-accent bg-accent-soft text-accent"
-                        : "border-default bg-surface hover:bg-surface-hover text-default"
-                    )}
-                  >
-                    <span>{label}</span>
-                    {isSelected ? (
-                      <Check className="h-4 w-4 text-accent" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4 text-muted" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                  return (
+                    <GlassButton
+                      key={opt}
+                      type="button"
+                      size="lg"
+                      material={isSelected ? "tinted" : "clear"}
+                      onClick={() => handleNext(opt)}
+                      icon={
+                        isSelected ? (
+                          <Check className="h-4 w-4" />
+                        ) : (
+                          <ChevronRight className="h-4 w-4 opacity-60" />
+                        )
+                      }
+                      iconPosition="end"
+                      className={cn(
+                        "w-full justify-between rounded-2xl px-5",
+                        isSelected && "bg-accent text-accent-contrast"
+                      )}
+                    >
+                      {label}
+                    </GlassButton>
+                  );
+                })}
+              </div>
+            </GlassCard>
           </motion.div>
         </AnimatePresence>
       </div>
 
       {/* Footer controls */}
       <div className="flex items-center justify-between pt-4 border-t border-default">
-        <button
+        <GlassButton
           onClick={handlePrev}
           disabled={stepIndex === 0}
-          className={cn(
-            "flex items-center gap-1 px-4 py-2 text-xs font-medium rounded-lg border border-default bg-surface text-muted hover:text-default hover:bg-surface-hover transition-colors",
-            stepIndex === 0 && "opacity-0 pointer-events-none"
-          )}
+          size="sm"
+          material="clear"
+          icon={<ChevronLeft className="h-3.5 w-3.5" />}
+          iconPosition="start"
+          className={cn(stepIndex === 0 && "opacity-0 pointer-events-none")}
         >
-          <ChevronLeft className="h-3.5 w-3.5" />
           Back
-        </button>
+        </GlassButton>
       </div>
     </div>
   );

@@ -1,39 +1,44 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, Compass, Users2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { GlassTabs } from "@/components/liquid-glass";
+
+type AdminRoute = "/admin" | "/admin/collections" | "/admin/users";
 
 export function AdminNavLinks() {
   const pathname = usePathname();
+  const router = useRouter();
 
-  const links = [
-    { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-    { href: "/admin/collections", label: "Collections", icon: Compass },
-    { href: "/admin/users", label: "Users", icon: Users2 },
-  ];
+  const active: AdminRoute = pathname.startsWith("/admin/collections")
+    ? "/admin/collections"
+    : pathname.startsWith("/admin/users")
+    ? "/admin/users"
+    : "/admin";
 
   return (
-    <div className="flex gap-1 bg-surface p-1 rounded-xl border border-default">
-      {links.map(({ href, label, icon: Icon, exact }) => {
-        const active = exact ? pathname === href : pathname.startsWith(href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            className={cn(
-              "flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all",
-              active
-                ? "bg-accent text-accent-contrast shadow-soft"
-                : "text-muted hover:text-default hover:bg-surface-hover"
-            )}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            <span>{label}</span>
-          </Link>
-        );
-      })}
-    </div>
+    <GlassTabs<AdminRoute>
+      aria-label="Admin sections"
+      value={active}
+      onValueChange={(href) => router.push(href)}
+      size="sm"
+      options={[
+        {
+          value: "/admin",
+          label: "Dashboard",
+          icon: <LayoutDashboard className="h-3.5 w-3.5" />,
+        },
+        {
+          value: "/admin/collections",
+          label: "Collections",
+          icon: <Compass className="h-3.5 w-3.5" />,
+        },
+        {
+          value: "/admin/users",
+          label: "Users",
+          icon: <Users2 className="h-3.5 w-3.5" />,
+        },
+      ]}
+    />
   );
 }

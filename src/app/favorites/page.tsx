@@ -4,9 +4,10 @@ import { getSwipeHistory } from "@/lib/actions";
 import Link from "next/link";
 import Image from "next/image";
 import { posterUrl } from "@/lib/image";
-import { Star, Heart, Compass } from "lucide-react";
+import { Heart, Compass } from "lucide-react";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 
 export default function FavoritesPage() {
   return (
@@ -34,40 +35,60 @@ async function FavoritesLoader() {
   }
 
   const history = await getSwipeHistory();
-  const favorites = history.filter((s: any) => s.direction === "like");
+  const seen = new Set<string>();
+  const favorites = history.filter((s: any) => {
+    const key = `${s.media_type}:${s.media_id}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return s.direction === "like";
+  });
 
   if (favorites.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center space-y-5">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-surface">
+      <GlassCard
+        material="clear"
+        className="flex flex-col items-center justify-center py-16 px-6 rounded-3xl text-center space-y-5 max-w-md mx-auto"
+      >
+        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-subtle">
           <Heart className="h-6 w-6 text-muted" />
         </div>
-        <div className="space-y-2 max-w-sm">
-          <h3 className="text-lg font-semibold text-default">No favorites yet</h3>
+        <div className="space-y-2">
+          <h3 className="text-lg font-semibold text-default">
+            No favorites yet
+          </h3>
           <p className="text-sm text-muted">
-            Start swiping on movies to build your favorites collection. 
-            Every movie you like will appear here.
+            Start swiping on movies to build your favorites collection. Every
+            movie you like will appear here.
           </p>
         </div>
-        <Link
-          href="/swipe"
-          className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-accent-contrast text-sm font-semibold hover:opacity-90 transition-opacity active:scale-95"
+        <GlassButton
+          asChild
+          material="tinted"
+          className="bg-accent text-accent-contrast"
+          icon={<Compass className="h-4 w-4" />}
+          iconPosition="start"
         >
-          <Compass className="h-4 w-4" />
-          Start Swiping
-        </Link>
-      </div>
+          <Link href="/swipe">Start Swiping</Link>
+        </GlassButton>
+      </GlassCard>
     );
   }
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
       {favorites.map((fav: any) => {
-        const href = fav.media_type === "tv" ? `/series/${fav.media_id}` : `/movies/${fav.media_id}`;
+        const href =
+          fav.media_type === "tv"
+            ? `/series/${fav.media_id}`
+            : `/movies/${fav.media_id}`;
         const img = posterUrl(fav.poster_path, "md");
 
         return (
-          <Link key={fav.id} href={href} className="group block focus-ring">
+          <Link
+            key={`${fav.media_type}-${fav.media_id}`}
+            href={href}
+            className="group block focus-ring"
+          >
             <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl ring-1 ring-black/[0.06] dark:ring-white/[0.06] group-hover:ring-accent/40 transition-all duration-300">
               {img ? (
                 <Image
@@ -83,7 +104,6 @@ async function FavoritesLoader() {
                 </div>
               )}
 
-              {/* Liked badge */}
               <div className="absolute top-2 left-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-red-500/90 text-white backdrop-blur-sm">
                 <Heart className="h-3.5 w-3.5 fill-current" />
               </div>

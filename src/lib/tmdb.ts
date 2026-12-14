@@ -1,5 +1,6 @@
 import "server-only";
-import { tmdbToken, hasTmdb } from "./env";
+import { cache } from "react";
+import { env, getTmdbToken, hasTmdbConfigured } from "./env";
 import type {
   Genre,
   MediaItem,
@@ -8,7 +9,7 @@ import type {
 } from "@/types/movie";
 
 const REVALIDATE_SECONDS = 60 * 60 * 6; // 6 hours
-const FETCH_TIMEOUT_MS = 6000; // 6 second network timeout
+const FETCH_TIMEOUT_MS = 5000;
 
 export const TMDB_GENRES: Record<number, string> = {
   28: "Action",
@@ -39,6 +40,29 @@ export const TMDB_GENRES: Record<number, string> = {
   10767: "Talk",
   10768: "War & Politics",
 };
+
+const MOVIE_TO_TV_GENRE: Record<number, number> = {
+  28: 10759,
+  12: 10759,
+  878: 10765,
+  14: 10765,
+  10752: 10768,
+  53: 9648,
+  27: 9648,
+  10749: 18,
+  36: 99,
+  10402: 18,
+};
+
+export function mapGenresForMediaType(
+  genreIds: number[],
+  type: "movie" | "tv"
+): number[] {
+  if (type === "movie") return Array.from(new Set(genreIds));
+  return Array.from(
+    new Set(genreIds.map((id) => MOVIE_TO_TV_GENRE[id] ?? id))
+  );
+}
 
 interface TmdbRawItem {
   id: number;
@@ -81,28 +105,27 @@ function normalize(raw: TmdbRawItem, fallbackType?: MediaType): MediaItem {
   };
 }
 
-const TMDB_BASE =
-  process.env.TMDB_BASE_URL ?? "https://api.themoviedb.org/3";
-
 async function tmdbFetch<T>(
   path: string,
   params: Record<string, string | number | boolean> = {}
 ): Promise<T | null> {
-  if (!hasTmdb) return null;
+  if (!hasTmdbConfigured()) return null;
 
-  const url = new URL(`${TMDB_BASE}${path}`);
+  const token = getTmdbToken();
+  const baseUrl = env.tmdb.baseUrl;
+  const url = new URL(`${baseUrl}${path}`);
   for (const [k, v] of Object.entries(params)) {
     url.searchParams.set(k, String(v));
   }
 
-  const useBearer = tmdbToken.includes(".");
+  const useBearer = token.includes(".");
   const headers: Record<string, string> = {
     Accept: "application/json",
   };
   if (useBearer) {
-    headers.Authorization = `Bearer ${tmdbToken}`;
+    headers.Authorization = `Bearer ${token}`;
   } else {
-    url.searchParams.set("api_key", tmdbToken);
+    url.searchParams.set("api_key", token);
   }
 
   try {
@@ -121,9 +144,13 @@ async function tmdbFetch<T>(
       return null;
     }
     return (await res.json()) as T;
-  } catch (err: any) {
-    if (err.name !== "AbortError") {
-      console.warn(`[tmdb] fetch failed for ${path}:`, err?.message || err);
+  } catch (err: unknown) {
+    const errName = err instanceof Error ? err.name : "";
+    if (errName !== "AbortError") {
+      console.warn(
+        `[tmdb] fetch failed for ${path}:`,
+        err instanceof Error ? err.message : err
+      );
     }
     return null;
   }
@@ -131,73 +158,72 @@ async function tmdbFetch<T>(
 
 export { posterUrl, backdropUrl, type ImageSize } from "./image";
 
-export async function getTrending(
-  window: "day" | "week" = "week"
-): Promise<MediaItem[]> {
-  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
-    `/trending/all/${window}`,
-    { language: "en-US" }
-  );
-  return data?.results?.map((r) => normalize(r)) ?? [];
-}
+export const getTrending = cache(
+  async (window: "day" | "week" = "week"): Promise<MediaItem[]> => {
+    const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
+      `/trending/all/${window}`,
+      { language: "en-US" }
+    );
+    return data?.results?.map((r) => normalize(r)) ?? [];
+  }
+);
 
-export async function getPopularMovies(page = 1): Promise<MediaItem[]> {
-  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
-    `/movie/popular`,
-    { language: "en-US", page }
-  );
+export const getPopularMovies = cache(async (page = 1): Promise<MediaItem[]> => {
+  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(`/movie/popular`, {
+    language: "en-US",
+    page,
+  });
   return data?.results?.map((r) => normalize(r, "movie")) ?? [];
-}
+});
 
-export async function getTopRatedMovies(page = 1): Promise<MediaItem[]> {
-  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
-    `/movie/top_rated`,
-    { language: "en-US", page }
-  );
+export const getTopRatedMovies = cache(async (page = 1): Promise<MediaItem[]> => {
+  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(`/movie/top_rated`, {
+    language: "en-US",
+    page,
+  });
   return data?.results?.map((r) => normalize(r, "movie")) ?? [];
-}
+});
 
-export async function getNowPlaying(page = 1): Promise<MediaItem[]> {
+export const getNowPlaying = cache(async (page = 1): Promise<MediaItem[]> => {
   const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
     `/movie/now_playing`,
     { language: "en-US", page }
   );
   return data?.results?.map((r) => normalize(r, "movie")) ?? [];
-}
+});
 
-export async function getHiddenGems(): Promise<MediaItem[]> {
-  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
-    `/discover/movie`,
-    {
-      language: "en-US",
-      sort_by: "vote_average.desc",
-      "vote_count.gte": 200,
-      "vote_average.gte": 7.5,
-      "with_watch_providers": 8,
-      page: 1,
-    }
-  );
-  const items = data?.results?.map((r) => normalize(r, "movie")) ?? [];
-  return items.sort((a, b) => (a.popularity ?? 0) - (b.popularity ?? 0));
-}
-
-export async function getCollectionByQuery(query: string): Promise<MediaItem[]> {
-  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(`/search/movie`, {
-    query,
+export const getHiddenGems = cache(async (): Promise<MediaItem[]> => {
+  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(`/discover/movie`, {
     language: "en-US",
+    sort_by: "vote_average.desc",
+    "vote_count.gte": 200,
+    "vote_average.gte": 7.5,
+    with_watch_providers: 8,
     page: 1,
   });
-  return data?.results?.map((r) => normalize(r, "movie")) ?? [];
-}
+  const items = data?.results?.map((r) => normalize(r, "movie")) ?? [];
+  return items.sort((a, b) => (a.popularity ?? 0) - (b.popularity ?? 0));
+});
 
-export async function getMovieGenres(): Promise<Genre[]> {
+export const getCollectionByQuery = cache(
+  async (query: string): Promise<MediaItem[]> => {
+    const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(`/search/movie`, {
+      query,
+      language: "en-US",
+      page: 1,
+    });
+    return data?.results?.map((r) => normalize(r, "movie")) ?? [];
+  }
+);
+
+export const getMovieGenres = cache(async (): Promise<Genre[]> => {
   const data = await tmdbFetch<{ genres: Genre[] }>(`/genre/movie/list`, {
     language: "en",
   });
   return data?.genres ?? [];
-}
+});
 
-export async function getMovieDetail(id: number) {
+export const getMovieDetail = cache(async (id: number) => {
   const raw = await tmdbFetch<
     TmdbRawItem & { genres: Genre[]; tagline?: string }
   >(`/movie/${id}`, { language: "en-US" });
@@ -207,40 +233,46 @@ export async function getMovieDetail(id: number) {
     tagline: raw.tagline,
     genres: raw.genres?.map((g) => g.name) ?? [],
   };
-}
+});
 
-export async function getMovieCredits(id: number) {
-  const data = await tmdbFetch<{ cast: { id: number; name: string; character: string; profile_path: string | null }[] }>(
-    `/movie/${id}/credits`,
-    { language: "en-US" }
-  );
+export const getMovieCredits = cache(async (id: number) => {
+  const data = await tmdbFetch<{
+    cast: {
+      id: number;
+      name: string;
+      character: string;
+      profile_path: string | null;
+    }[];
+  }>(`/movie/${id}/credits`, { language: "en-US" });
   return data?.cast?.slice(0, 10) ?? [];
-}
+});
 
-export async function getMovieVideos(id: number) {
-  const data = await tmdbFetch<{ results: { key: string; site: string; type: string }[] }>(
-    `/movie/${id}/videos`,
-    { language: "en-US" }
-  );
+export const getMovieVideos = cache(async (id: number) => {
+  const data = await tmdbFetch<{
+    results: { key: string; site: string; type: string }[];
+  }>(`/movie/${id}/videos`, { language: "en-US" });
   return data?.results ?? [];
-}
+});
 
-export async function getMovieWatchProviders(id: number) {
-  const data = await tmdbFetch<{ results: Record<string, { flatrate?: { provider_name: string; logo_path: string }[] }> }>(
-    `/movie/${id}/watch/providers`
-  );
+export const getMovieWatchProviders = cache(async (id: number) => {
+  const data = await tmdbFetch<{
+    results: Record<
+      string,
+      { flatrate?: { provider_name: string; logo_path: string }[] }
+    >;
+  }>(`/movie/${id}/watch/providers`);
   return data?.results?.US?.flatrate ?? [];
-}
+});
 
-export async function getSimilarMovies(id: number): Promise<MediaItem[]> {
+export const getSimilarMovies = cache(async (id: number): Promise<MediaItem[]> => {
   const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
     `/movie/${id}/similar`,
     { language: "en-US", page: 1 }
   );
   return data?.results?.map((r) => normalize(r, "movie")) ?? [];
-}
+});
 
-export async function getSeriesDetail(id: number) {
+export const getSeriesDetail = cache(async (id: number) => {
   const raw = await tmdbFetch<
     TmdbRawItem & {
       genres: Genre[];
@@ -257,55 +289,80 @@ export async function getSeriesDetail(id: number) {
     seasons: raw.number_of_seasons ?? 1,
     episodes: raw.number_of_episodes ?? 0,
   };
-}
+});
 
-export async function getSeriesCredits(id: number) {
-  const data = await tmdbFetch<{ cast: { id: number; name: string; character: string; profile_path: string | null }[] }>(
-    `/tv/${id}/credits`,
-    { language: "en-US" }
-  );
+export const getSeriesCredits = cache(async (id: number) => {
+  const data = await tmdbFetch<{
+    cast: {
+      id: number;
+      name: string;
+      character: string;
+      profile_path: string | null;
+    }[];
+  }>(`/tv/${id}/credits`, { language: "en-US" });
   return data?.cast?.slice(0, 10) ?? [];
-}
+});
 
-export async function getSeriesVideos(id: number) {
-  const data = await tmdbFetch<{ results: { key: string; site: string; type: string }[] }>(
-    `/tv/${id}/videos`,
-    { language: "en-US" }
-  );
+export const getSeriesVideos = cache(async (id: number) => {
+  const data = await tmdbFetch<{
+    results: { key: string; site: string; type: string }[];
+  }>(`/tv/${id}/videos`, { language: "en-US" });
   return data?.results ?? [];
-}
+});
 
-export async function getSeriesWatchProviders(id: number) {
-  const data = await tmdbFetch<{ results: Record<string, { flatrate?: { provider_name: string; logo_path: string }[] }> }>(
-    `/tv/${id}/watch/providers`
-  );
+export const getSeriesWatchProviders = cache(async (id: number) => {
+  const data = await tmdbFetch<{
+    results: Record<
+      string,
+      { flatrate?: { provider_name: string; logo_path: string }[] }
+    >;
+  }>(`/tv/${id}/watch/providers`);
   return data?.results?.US?.flatrate ?? [];
-}
+});
 
-export async function getSimilarSeries(id: number): Promise<MediaItem[]> {
+export const getSimilarSeries = cache(async (id: number): Promise<MediaItem[]> => {
   const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
     `/tv/${id}/similar`,
     { language: "en-US", page: 1 }
   );
   return data?.results?.map((r) => normalize(r, "tv")) ?? [];
-}
+});
 
-export async function searchMulti(query: string, page = 1): Promise<MediaItem[]> {
-  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(`/search/multi`, {
-    query,
-    language: "en-US",
-    page,
-  });
-  return data?.results?.filter(r => r.media_type === "movie" || r.media_type === "tv").map((r) => normalize(r)) ?? [];
-}
+export const searchMulti = cache(
+  async (query: string, page = 1): Promise<MediaItem[]> => {
+    const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(`/search/multi`, {
+      query,
+      language: "en-US",
+      page,
+    });
+    return (
+      data?.results
+        ?.filter((r) => r.media_type === "movie" || r.media_type === "tv")
+        .map((r) => normalize(r)) ?? []
+    );
+  }
+);
+
+const discoverMediaCached = cache(
+  async (type: "movie" | "tv", serializedParams: string): Promise<MediaItem[]> => {
+    const params = JSON.parse(serializedParams) as Record<
+      string,
+      string | number | boolean
+    >;
+    const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(
+      `/discover/${type}`,
+      {
+        language: "en-US",
+        ...params,
+      }
+    );
+    return data?.results?.map((r) => normalize(r, type)) ?? [];
+  }
+);
 
 export async function discoverMedia(
   type: "movie" | "tv",
   params: Record<string, string | number | boolean>
 ): Promise<MediaItem[]> {
-  const data = await tmdbFetch<PagedResponse<TmdbRawItem>>(`/discover/${type}`, {
-    language: "en-US",
-    ...params,
-  });
-  return data?.results?.map((r) => normalize(r, type)) ?? [];
+  return discoverMediaCached(type, JSON.stringify(params));
 }

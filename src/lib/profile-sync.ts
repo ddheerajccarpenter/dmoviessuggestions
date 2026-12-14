@@ -1,3 +1,4 @@
+import "server-only";
 import { supabaseAdmin } from "./supabase";
 import { env } from "./env";
 
@@ -16,10 +17,9 @@ export interface Profile {
 
 export async function getOrCreateProfile(
   userId: string,
-  email?: string
+  emailOrLoader?: string | (() => Promise<string | undefined>)
 ): Promise<Profile | null> {
   try {
-
     const { data: profile, error } = await supabaseAdmin
       .from("profiles")
       .select("*")
@@ -34,6 +34,11 @@ export async function getOrCreateProfile(
       console.error("[profile-sync] Error fetching profile:", error);
       return null;
     }
+
+    const email =
+      typeof emailOrLoader === "function"
+        ? await emailOrLoader()
+        : emailOrLoader;
 
     const isAdmin = env.admin.clerkIds.includes(userId);
     const newProfile = {
@@ -64,7 +69,10 @@ export async function getOrCreateProfile(
       });
 
     if (watchlistError) {
-      console.error("[profile-sync] Error creating default watchlist:", watchlistError);
+      console.error(
+        "[profile-sync] Error creating default watchlist:",
+        watchlistError
+      );
     }
 
     return inserted as Profile;

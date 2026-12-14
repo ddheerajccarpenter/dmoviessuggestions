@@ -3,9 +3,26 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createRoom, joinRoom } from "@/lib/rooms-actions";
-import { Users2, ArrowRight, Sparkles, ShieldAlert, History, Plus } from "lucide-react";
+import {
+  Users2,
+  ArrowRight,
+  Sparkles,
+  ShieldAlert,
+  History,
+  Plus,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  GlassActionButton,
+  GlassBadge,
+  GlassButton,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassCard,
+} from "@/components/liquid-glass";
+import { GlassInput } from "@/components/liquid-glass/glass-input";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { cn } from "@/lib/utils";
 
 interface PastRoom {
@@ -21,48 +38,34 @@ interface PastRoom {
   room_members?: { user_id: string }[];
 }
 
-export function RoomsPortalClient({ pastRooms }: { pastRooms: PastRoom[] }) {
+export function RoomsPortalClient({
+  pastRooms,
+  initialCode = "",
+}: {
+  pastRooms: PastRoom[];
+  initialCode?: string;
+}) {
   const router = useRouter();
 
   const [roomName, setRoomName] = useState("");
   const [isPrivate, setIsPrivate] = useState(true);
-  const [loadingCreate, setLoadingCreate] = useState(false);
   const [errorCreate, setErrorCreate] = useState("");
 
-  const [joinCode, setJoinCode] = useState("");
-  const [loadingJoin, setLoadingJoin] = useState(false);
+  const [joinCode, setJoinCode] = useState(initialCode);
   const [errorJoin, setErrorJoin] = useState("");
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCreate = async () => {
     if (!roomName.trim()) return;
-
-    setLoadingCreate(true);
     setErrorCreate("");
-
-    try {
-      const room = await createRoom(roomName, isPrivate);
-      router.push(`/rooms/${room.id}`);
-    } catch (err: any) {
-      setErrorCreate(err.message || "Failed to create room.");
-      setLoadingCreate(false);
-    }
+    const room = await createRoom(roomName, isPrivate);
+    router.push(`/rooms/${room.id}`);
   };
 
-  const handleJoin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleJoin = async () => {
     if (!joinCode.trim()) return;
-
-    setLoadingJoin(true);
     setErrorJoin("");
-
-    try {
-      const room = await joinRoom(joinCode);
-      router.push(`/rooms/${room.id}`);
-    } catch (err: any) {
-      setErrorJoin(err.message || "Failed to join room.");
-      setLoadingJoin(false);
-    }
+    const room = await joinRoom(joinCode);
+    router.push(`/rooms/${room.id}`);
   };
 
   return (
@@ -70,118 +73,176 @@ export function RoomsPortalClient({ pastRooms }: { pastRooms: PastRoom[] }) {
       {/* Forms column */}
       <div className="lg:col-span-7 space-y-6">
         {/* Create Room Card */}
-        <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-default shadow-sm hover:border-strong transition-all duration-300 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 rounded-bl-full pointer-events-none group-hover:bg-accent/8 transition-colors duration-300" />
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-10 w-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
+        <GlassCard
+          material="clear"
+          className="p-6 sm:p-8 rounded-3xl space-y-5 relative overflow-hidden"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center text-accent">
               <Plus className="h-5 w-5" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-default">Create a Room</h2>
-              <p className="text-xs text-muted">Start a group session as the host</p>
+              <p className="text-xs text-muted">
+                Start a group session as the host
+              </p>
             </div>
           </div>
 
-          <form onSubmit={handleCreate} className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleCreate().catch((err: Error) => {
+                setErrorCreate(err.message || "Failed to create room.");
+                toast.error(err.message || "Failed to create room.");
+              });
+            }}
+            className="space-y-4"
+          >
             <div className="space-y-2">
-              <label htmlFor="room-name" className="text-xs font-semibold text-soft">
+              <label
+                htmlFor="room-name"
+                className="text-xs font-semibold text-soft block"
+              >
                 Room Name
               </label>
-              <input
+              <GlassInput
                 id="room-name"
-                type="text"
+                size="lg"
                 value={roomName}
-                onChange={(e) => setRoomName(e.target.value)}
-                placeholder="e.g. Saturday Movie Night 🎬"
-                className="w-full bg-subtle text-default border border-default rounded-xl px-4 py-3 text-sm focus-ring"
+                onValueChange={setRoomName}
+                placeholder="e.g. Saturday Movie Night"
+                className="w-full"
                 required
               />
             </div>
 
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
+            <GlassButtonGroup
+              size="md"
+              material="clear"
+              aria-label="Room visibility"
+              className="w-full"
+            >
+              <GlassButtonGroupItem
                 onClick={() => setIsPrivate(true)}
                 className={cn(
-                  "flex-1 py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all focus-ring",
-                  isPrivate
-                    ? "bg-accent/10 border-accent text-accent"
-                    : "bg-surface border-default text-soft hover:bg-surface-hover"
+                  "flex-1 gap-1.5",
+                  isPrivate && "text-accent font-bold"
                 )}
               >
                 <ShieldAlert className="h-3.5 w-3.5" />
-                Private Room (Default)
-              </button>
-              <button
-                type="button"
+                Private Room
+              </GlassButtonGroupItem>
+              <GlassButtonGroupItem
                 onClick={() => setIsPrivate(false)}
                 className={cn(
-                  "flex-1 py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all focus-ring",
-                  !isPrivate
-                    ? "bg-accent/10 border-accent text-accent"
-                    : "bg-surface border-default text-soft hover:bg-surface-hover"
+                  "flex-1 gap-1.5",
+                  !isPrivate && "text-accent font-bold"
                 )}
               >
                 <Users2 className="h-3.5 w-3.5" />
                 Public Room
-              </button>
-            </div>
+              </GlassButtonGroupItem>
+            </GlassButtonGroup>
 
-            {errorCreate && <p className="text-xs text-default font-semibold">{errorCreate}</p>}
+            {errorCreate && (
+              <p className="text-xs text-red-500 font-semibold">
+                {errorCreate}
+              </p>
+            )}
 
-            <button
+            <GlassActionButton
               type="submit"
-              disabled={loadingCreate}
-              className="w-full bg-accent hover:brightness-110 text-accent-contrast disabled:opacity-50 transition-all py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-sm"
+              size="lg"
+              material="tinted"
+              className="w-full bg-accent text-accent-contrast justify-center"
+              pendingLabel="Creating Room"
+              successLabel="Opening Room"
+              disabled={!roomName.trim()}
+              onAction={handleCreate}
+              onActionError={(err) => {
+                const msg =
+                  err instanceof Error ? err.message : "Failed to create room.";
+                setErrorCreate(msg);
+                toast.error(msg);
+              }}
             >
-              {loadingCreate ? "Creating Room..." : "Create Room"}
-              <ArrowRight className="h-4 w-4" />
-            </button>
+              Create Room
+            </GlassActionButton>
           </form>
-        </div>
+        </GlassCard>
 
         {/* Join Room Card */}
-        <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-default shadow-sm hover:border-strong transition-all duration-300 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 rounded-bl-full pointer-events-none group-hover:bg-accent/8 transition-colors duration-300" />
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-10 w-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
+        <GlassCard
+          material="clear"
+          className="p-6 sm:p-8 rounded-3xl space-y-5 relative overflow-hidden"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center text-accent">
               <Users2 className="h-5 w-5" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-default">Join with Code</h2>
-              <p className="text-xs text-muted">Enter a 6-character room invite code</p>
+              <p className="text-xs text-muted">
+                Enter a 6-character room invite code
+              </p>
             </div>
           </div>
 
-          <form onSubmit={handleJoin} className="space-y-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleJoin().catch((err: Error) => {
+                setErrorJoin(err.message || "Failed to join room.");
+                toast.error(err.message || "Failed to join room.");
+              });
+            }}
+            className="space-y-4"
+          >
             <div className="space-y-2">
-              <label htmlFor="join-code" className="text-xs font-semibold text-soft">
+              <label
+                htmlFor="join-code"
+                className="text-xs font-semibold text-soft block"
+              >
                 Room Code
               </label>
-              <input
+              <GlassInput
                 id="join-code"
-                type="text"
+                size="lg"
                 value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value)}
+                onValueChange={(v) => setJoinCode(v.toUpperCase())}
                 placeholder="e.g. ABC123"
-                className="w-full bg-subtle text-default border border-default rounded-xl px-4 py-3 text-sm focus-ring tracking-widest text-center uppercase font-bold"
                 maxLength={6}
+                className="w-full"
+                inputClassName="tracking-widest text-center uppercase font-bold"
                 required
               />
             </div>
 
-            {errorJoin && <p className="text-xs text-default font-semibold">{errorJoin}</p>}
+            {errorJoin && (
+              <p className="text-xs text-red-500 font-semibold">{errorJoin}</p>
+            )}
 
-            <button
+            <GlassActionButton
               type="submit"
-              disabled={loadingJoin}
-              className="w-full bg-accent hover:brightness-110 text-accent-contrast disabled:opacity-50 transition-all py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-sm"
+              size="lg"
+              material="tinted"
+              className="w-full bg-accent text-accent-contrast justify-center"
+              pendingLabel="Joining"
+              successLabel="Joined"
+              disabled={!joinCode.trim()}
+              onAction={handleJoin}
+              onActionError={(err) => {
+                const msg =
+                  err instanceof Error ? err.message : "Failed to join room.";
+                setErrorJoin(msg);
+                toast.error(msg);
+              }}
             >
-              {loadingJoin ? "Joining..." : "Join Room"}
-              <ArrowRight className="h-4 w-4" />
-            </button>
+              Join Room
+            </GlassActionButton>
           </form>
-        </div>
+        </GlassCard>
       </div>
 
       {/* History Sidebar column */}
@@ -194,32 +255,48 @@ export function RoomsPortalClient({ pastRooms }: { pastRooms: PastRoom[] }) {
         </div>
 
         {pastRooms.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-surface border border-default text-center space-y-3">
+          <GlassCard
+            material="clear"
+            className="p-8 rounded-3xl text-center space-y-3"
+          >
             <Sparkles className="h-8 w-8 text-faint mx-auto animate-pulse" />
             <div>
-              <p className="text-sm font-semibold text-soft">No movie nights yet</p>
-              <p className="text-xs text-muted">Rooms you create or join will appear here.</p>
+              <p className="text-sm font-semibold text-soft">
+                No movie nights yet
+              </p>
+              <p className="text-xs text-muted">
+                Rooms you create or join will appear here.
+              </p>
             </div>
-          </div>
+          </GlassCard>
         ) : (
           <div className="space-y-3 max-h-[600px] overflow-y-auto scrollbar-none pr-1">
             {pastRooms.map((room) => {
-              const date = new Date(room.created_at).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              });
+              const date = new Date(room.created_at).toLocaleDateString(
+                "en-US",
+                {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                }
+              );
 
-              const isWinner = room.status === "finished" && room.winner_media_id;
+              const isWinner =
+                room.status === "finished" && room.winner_media_id;
 
               return (
-                <div
+                <GlassCard
                   key={room.id}
-                  className="p-4 rounded-xl bg-surface border border-default flex items-center gap-4 hover:border-strong transition-all duration-300"
+                  material="clear"
+                  className="p-4 rounded-2xl flex items-center gap-4"
                 >
                   {isWinner && room.winner_poster_path ? (
                     <Link
-                      href={room.winner_media_type === "tv" ? `/series/${room.winner_media_id}` : `/movies/${room.winner_media_id}`}
+                      href={
+                        room.winner_media_type === "tv"
+                          ? `/series/${room.winner_media_id}`
+                          : `/movies/${room.winner_media_id}`
+                      }
                       className="relative w-12 h-18 rounded-lg overflow-hidden flex-shrink-0 shadow-sm"
                     >
                       <Image
@@ -236,7 +313,9 @@ export function RoomsPortalClient({ pastRooms }: { pastRooms: PastRoom[] }) {
                   )}
 
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-bold text-default truncate">{room.name}</h3>
+                    <h3 className="text-sm font-bold text-default truncate">
+                      {room.name}
+                    </h3>
                     <p className="text-[10px] text-muted flex items-center gap-1.5 mt-0.5">
                       <span>{date}</span>
                       <span>•</span>
@@ -247,22 +326,29 @@ export function RoomsPortalClient({ pastRooms }: { pastRooms: PastRoom[] }) {
 
                     {room.status === "finished" && room.winner_title ? (
                       <p className="text-xs font-semibold text-accent mt-1.5 truncate">
-                        🎬 Winner: {room.winner_title}
+                        Winner: {room.winner_title}
                       </p>
                     ) : (
-                      <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full bg-subtle border border-default text-[10px] font-semibold text-muted capitalize">
-                        {room.status}
-                      </span>
+                      <div className="mt-1.5 w-fit">
+                        <GlassBadge className="bg-neutral-700 text-white text-[10px] px-2.5 py-0.5 rounded-full capitalize">
+                          {room.status}
+                        </GlassBadge>
+                      </div>
                     )}
                   </div>
 
-                  <Link
-                    href={`/rooms/${room.id}`}
-                    className="h-8 w-8 rounded-full bg-subtle hover:bg-accent hover:text-accent-contrast transition-all flex items-center justify-center text-soft"
+                  <GlassButton
+                    asChild
+                    size="sm"
+                    material="clear"
+                    className="h-9 w-9 px-0 rounded-full shrink-0"
+                    aria-label={`Open ${room.name}`}
                   >
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
+                    <Link href={`/rooms/${room.id}`}>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </GlassButton>
+                </GlassCard>
               );
             })}
           </div>

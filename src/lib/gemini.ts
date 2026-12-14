@@ -1,9 +1,19 @@
+import "server-only";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { env } from "./env";
 
-const genAI = env.gemini.apiKey
-  ? new GoogleGenerativeAI(env.gemini.apiKey)
-  : null;
+let cachedApiKey = "";
+let cachedClient: GoogleGenerativeAI | null = null;
+
+function getGenAI(): GoogleGenerativeAI | null {
+  const apiKey = env.gemini.apiKey;
+  if (!apiKey) return null;
+  if (!cachedClient || cachedApiKey !== apiKey) {
+    cachedClient = new GoogleGenerativeAI(apiKey);
+    cachedApiKey = apiKey;
+  }
+  return cachedClient;
+}
 
 export interface ParsedSearch {
   query_type: "similar_movies" | "genre_mood_search" | "natural_language";
@@ -27,6 +37,7 @@ export async function parseSearchQuery(query: string): Promise<ParsedSearch> {
     explanation: `Searching for "${query}"`,
   };
 
+  const genAI = getGenAI();
   if (!genAI) {
     return fallbackResponse;
   }
@@ -50,13 +61,13 @@ Format your response exactly as this JSON structure:
   "filters": {
     "genres": ["GenreName"],
     "moods": ["MoodName"],
-    "max_runtime": 120, // in minutes (integer)
-    "min_release_year": 2010, // integer
-    "max_release_year": 2026, // integer
-    "languages": ["en", "hi", "ko", "ja", "es", "fr"], // standard iso codes
+    "max_runtime": 120,
+    "min_release_year": 2010,
+    "max_release_year": 2026,
+    "languages": ["en", "hi", "ko", "ja", "es", "fr"],
     "keywords": ["keyword1"]
   },
-  "similar_to_titles": ["Movie Title"], // filled only if user asks for movies like/similar to another movie
+  "similar_to_titles": ["Movie Title"],
   "explanation": "A short, friendly sentence explaining what you understood (e.g. 'Finding suspenseful Korean thrillers under 2 hours.')"
 }`;
 
@@ -72,24 +83,30 @@ Format your response exactly as this JSON structure:
   }
 }
 
-export async function generateWatchTonightReasoning(
-  movieTitle: string,
-  movieOverview: string,
-  answers: {
-    mood: string;
-    type: string;
-    language: string;
-    runtime: string;
-    group: string;
-  }
-): Promise<{ matchScore: number; reasoning: string }> {
-  const fallback = {
-    matchScore: 90,
-    reasoning: `This ${answers.type} matches your mood for something ${answers.mood} in ${answers.language}.`,
-  };
+export interface WatchTonightAnswers {
+  mood: string;
+  type: string;
+  language: string;
+  runtime: string;
+  group: string;
+}
 
-  if (!genAI) {
-    return fallback;
+export async function generateWatchTonightBatchReasoning(
+  candidates: { id: number; title: string; overview: string }[],
+  answers: WatchTonightAnswers
+): Promise<Map<number, { matchScore: number; reasoning: string }>> {
+  const resultMap = new Map<number, { matchScore: number; reasoning: string }>();
+
+  const makeFallback = (idx: number) => ({
+    matchScore: Math.max(78, 92 - idx * 4),
+    reasoning: `This ${answers.type.toLowerCase()} fits your ${answers.mood.toLowerCase()} mood for ${answers.group.toLowerCase()}.`,
+  });
+
+  candidates.forEach((c, idx) => resultMap.set(c.id, makeFallback(idx)));
+
+  const genAI = getGenAI();
+  if (!genAI || candidates.length === 0) {
+    return resultMap;
   }
 
   try {
@@ -100,29 +117,52 @@ export async function generateWatchTonightReasoning(
       },
     });
 
-    const prompt = `You are a helpful cinematic assistant recommending "${movieTitle}" (Overview: "${movieOverview}").
-The user filled a questionnaire with these preferences:
+    const listText = candidates
+      .map(
+        (c) =>
+          `- id: ${c.id}, title: "${c.title}", overview: "${c.overview.slice(0, 240)}"`
+      )
+      .join("\n");
+
+    const prompt = `You are a cinematic assistant evaluating ${candidates.length} titles for a viewer with these preferences:
 - Mood: ${answers.mood}
-- Content type: ${answers.type}
-- Preferred language: ${answers.language}
-- Runtime preference: ${answers.runtime}
+- Format: ${answers.type}
+- Language: ${answers.language === "intl" ? "International" : answers.language}
+- Runtime: ${answers.runtime}
 - Viewing situation: ${answers.group}
 
-Please calculate a compatibility score (percentage between 60 and 100) and generate a friendly, concise reasoning (2 sentences max) explaining why this matches their mood and situation. Keep it professional, helpful, and movie-focused.
+Titles:
+${listText}
 
-Output format:
-{
-  "matchScore": 95,
-  "reasoning": "This is a great match because..."
-}`;
+Return a JSON array with one entry per title:
+[
+  { "id": 123, "matchScore": 94, "reasoning": "Concise 1-2 sentence explanation." }
+]
+Scores must be integers between 65 and 99.`;
 
-    const result = await model.generateContent(prompt);
-    const text = result.response.text();
+    const res = await model.generateContent(prompt);
+    const text = res.response.text();
+    if (!text) return resultMap;
 
-    if (!text) return fallback;
-    return JSON.parse(text) as { matchScore: number; reasoning: string };
+    const parsed = JSON.parse(text) as Array<{
+      id: number;
+      matchScore: number;
+      reasoning: string;
+    }>;
+
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (typeof item?.id === "number" && typeof item?.reasoning === "string") {
+          const score = Number.isFinite(item.matchScore)
+            ? Math.min(99, Math.max(60, Math.round(item.matchScore)))
+            : 88;
+          resultMap.set(item.id, { matchScore: score, reasoning: item.reasoning });
+        }
+      }
+    }
   } catch (err) {
-    console.error("[gemini] Error generating recommendation reasoning:", err);
-    return fallback;
+    console.error("[gemini] Error generating batch reasoning:", err);
   }
+
+  return resultMap;
 }
