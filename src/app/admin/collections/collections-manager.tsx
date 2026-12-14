@@ -200,7 +200,7 @@ export function CollectionsManager({
                     setTmdbId("");
                   }}
                   className={cn(
-                    "w-full justify-between rounded-xl px-3",
+                    "min-h-10 w-full justify-between rounded-xl px-3",
                     col.id === activeId && "bg-accent text-accent-contrast"
                   )}
                 >
@@ -255,6 +255,7 @@ export function CollectionsManager({
                 />
                 <GlassCard material="clear" tint={0.6} className="rounded-2xl p-1">
                   <textarea
+                    aria-label="Collection description"
                     placeholder="Description / Theme note"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -324,15 +325,15 @@ export function CollectionsManager({
                     ]}
                   />
                   <GlassInput
-                    size="md"
+                    size="lg"
                     placeholder="TMDB ID (e.g. 27205)"
                     value={tmdbId}
                     onValueChange={setTmdbId}
-                    className="flex-1 max-w-[220px]"
+                    className="w-full sm:w-56"
                   />
                   <GlassActionButton
                     type="button"
-                    size="md"
+                    size="lg"
                     material="clear"
                     pendingLabel="Loading"
                     successLabel="Loaded"
@@ -441,7 +442,7 @@ export function CollectionsManager({
                             onClick={() => handleRemoveItem(item.id)}
                             icon={<FaIcon icon={faTrash} className="h-3 w-3" />}
                             iconPosition="start"
-                            className="w-full"
+                            className="min-h-10 w-full"
                           >
                             Remove
                           </GlassButton>

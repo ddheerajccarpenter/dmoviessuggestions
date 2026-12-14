@@ -100,7 +100,7 @@ async function UsersLoader() {
                       material={u.role === "admin" ? "tinted" : "clear"}
                       className={`gap-1 px-2.5 py-0.5 text-[10px] font-bold ${
                         u.role === "admin"
-                          ? "bg-amber-500/20 text-amber-500"
+                          ? "bg-amber-500/20 text-amber-700 dark:text-amber-400"
                           : "text-muted"
                       }`}
                     >

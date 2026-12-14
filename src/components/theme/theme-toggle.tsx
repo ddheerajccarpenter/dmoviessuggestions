@@ -73,7 +73,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-checked={isDark}
       aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
       onClick={toggleTheme}
-      className={cn("relative h-10 w-10 px-0 rounded-full", className)}
+      className={cn("relative h-11 w-11 px-0 rounded-full", className)}
     >
       <span className="relative grid h-4 w-4 place-items-center">
         <span

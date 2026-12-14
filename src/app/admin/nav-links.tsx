@@ -18,28 +18,30 @@ export function AdminNavLinks() {
     : "/admin";
 
   return (
-    <GlassTabs<AdminRoute>
-      aria-label="Admin sections"
-      value={active}
-      onValueChange={(href) => router.push(href)}
-      size="sm"
-      options={[
-        {
-          value: "/admin",
-          label: "Dashboard",
-          icon: <FaIcon icon={faTableCellsLarge} className="h-3.5 w-3.5" />,
-        },
-        {
-          value: "/admin/collections",
-          label: "Collections",
-          icon: <FaIcon icon={faCompass} className="h-3.5 w-3.5" />,
-        },
-        {
-          value: "/admin/users",
-          label: "Users",
-          icon: <FaIcon icon={faUsers} className="h-3.5 w-3.5" />,
-        },
-      ]}
-    />
+    <div className="max-w-full overflow-x-auto scrollbar-none">
+      <GlassTabs<AdminRoute>
+        aria-label="Admin sections"
+        value={active}
+        onValueChange={(href) => router.push(href)}
+        size="md"
+        options={[
+          {
+            value: "/admin",
+            label: "Dashboard",
+            icon: <FaIcon icon={faTableCellsLarge} className="h-3.5 w-3.5" />,
+          },
+          {
+            value: "/admin/collections",
+            label: "Collections",
+            icon: <FaIcon icon={faCompass} className="h-3.5 w-3.5" />,
+          },
+          {
+            value: "/admin/users",
+            label: "Users",
+            icon: <FaIcon icon={faUsers} className="h-3.5 w-3.5" />,
+          },
+        ]}
+      />
+    </div>
   );
 }

@@ -5,8 +5,8 @@
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0c0b0a",
-  "theme_color": "#0c0b0a",
+  "background_color": "#0d0b09",
+  "theme_color": "#0d0b09",
   "categories": ["entertainment", "lifestyle"],
   "icons": [
     {

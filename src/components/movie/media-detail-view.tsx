@@ -234,7 +234,7 @@ export function MediaDetailView({
                       size="sm"
                       material="tinted"
                       pull={false}
-                      className="h-7 px-2.5 text-[11px] font-medium bg-black/50 text-white border border-white/20"
+                      className="relative h-8 px-3 text-[11px] font-medium bg-black/50 text-white border border-white/20 after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']"
                     >
                       <Link href={`/search?q=${encodeURIComponent(g)}`} prefetch={false}>
                         {g}
@@ -333,7 +333,7 @@ export function MediaDetailView({
                     posterPath={media.posterPath}
                     releaseDate={media.releaseDate}
                     voteAverage={media.voteAverage}
-                    className="bg-black/45 text-white border-white/25 hover:bg-black/60"
+                    className="bg-black/55 text-white border border-white/25 hover:bg-black/70 data-[glass-tone=light]:text-neutral-900"
                   />
                 </div>
               </div>
@@ -363,7 +363,7 @@ export function MediaDetailView({
                     asChild
                     size="sm"
                     material="clear"
-                    className="h-8 px-3 text-xs font-medium"
+                    className="relative h-9 px-3.5 text-xs font-medium after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']"
                   >
                     <Link href={`/search?q=${encodeURIComponent(g)}`} prefetch={false}>
                       {g}
@@ -468,7 +468,7 @@ export function MediaDetailView({
                     className="flex items-baseline justify-between gap-4"
                   >
                     <dt className="text-muted shrink-0">{fact.label}</dt>
-                    <dd className="text-default font-medium text-right truncate">
+                    <dd className="text-default font-medium text-right [overflow-wrap:anywhere]">
                       {fact.value}
                     </dd>
                   </div>

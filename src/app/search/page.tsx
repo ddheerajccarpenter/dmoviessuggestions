@@ -309,7 +309,7 @@ async function SearchResultsLoader({
       {aiExplanation && (
         <GlassCard
           material="clear"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-accent w-fit max-w-full break-words"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl sm:rounded-full text-sm font-medium text-accent w-fit max-w-full break-words"
         >
           <FaIcon icon={faWandMagicSparkles} className="h-3.5 w-3.5 shrink-0" />
           <span>{aiExplanation}</span>

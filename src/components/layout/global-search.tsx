@@ -250,6 +250,17 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
     setIsOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (isOpen) {
+      document.body.dataset.searchOpen = "true";
+    } else {
+      delete document.body.dataset.searchOpen;
+    }
+    return () => {
+      delete document.body.dataset.searchOpen;
+    };
+  }, [isOpen]);
+
   const openSearch = useCallback((initialLayer: string | null = null) => {
     setDefaultLayer(initialLayer);
     setIsOpen(true);
@@ -303,7 +314,7 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
         <div
           aria-hidden
           onClick={closeSearch}
-          className="fixed inset-0 z-40 bg-black/25 dark:bg-black/45 backdrop-blur-[6px] transition-opacity duration-150"
+          className="fixed inset-0 z-[55] bg-black/25 dark:bg-black/45 backdrop-blur-[6px] transition-opacity duration-150"
         />
       )}
     </GlobalSearchContext.Provider>
@@ -356,7 +367,7 @@ export function TopNavSearchSlot() {
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={() => (isOpen ? handleClose() : openSearch())}
-        className="h-10 w-10 px-0 sm:w-auto sm:px-3.5 rounded-full gap-2"
+        className="h-11 w-11 px-0 sm:w-auto sm:px-3.5 rounded-full gap-2"
       >
         <FaIcon icon={faMagnifyingGlass} className="size-3.5" />
         <span className="hidden text-sm font-medium sm:inline">Search</span>
@@ -389,14 +400,22 @@ function SearchPopup({
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const { searches, push, remove } = useRecentSearches();
 
-  // Lock background scroll while popup is open (DM-05)
+  // Lock background scroll while popup is open without causing scrollbar width jump (DM-05)
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+      const currentPad = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = `${currentPad + scrollbarWidth}px`;
+    }
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
     };
   }, []);
 
@@ -496,10 +515,18 @@ function SearchPopup({
     setSelectedValue(null);
   }, [term, scope]);
 
-  // Keep active keyboard-selected result scrolled into view
+  // Keep active keyboard-selected result scrolled into view inside the listbox only
   useEffect(() => {
+    const list = listRef.current;
     const el = document.getElementById(`search-opt-${activeIndex}`);
-    el?.scrollIntoView({ block: "nearest" });
+    if (!list || !el) return;
+    const top = el.offsetTop;
+    const bottom = top + el.offsetHeight;
+    if (top < list.scrollTop) {
+      list.scrollTop = top;
+    } else if (bottom > list.scrollTop + list.clientHeight) {
+      list.scrollTop = bottom - list.clientHeight;
+    }
   }, [activeIndex]);
 
   const navigateAndClose = useCallback(
@@ -614,12 +641,46 @@ function SearchPopup({
           : "No direct matches — press Enter to ask AI."
         : "";
 
+  const onDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.nativeEvent.isComposing) return;
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (query && document.activeElement === inputRef.current) {
+        setQuery("");
+      } else {
+        onClose();
+      }
+      return;
+    }
+
+    if (e.key === "Tab" && popupRef.current) {
+      const focusable = Array.from(
+        popupRef.current.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  };
+
   return (
     <div
       ref={popupRef}
       role="dialog"
+      aria-modal="true"
       data-glass-skip=""
       aria-label="Instant search"
+      onKeyDown={onDialogKeyDown}
       className="search-popup fixed inset-x-3 top-[calc(0.5rem+env(safe-area-inset-top))] sm:top-[calc(0.75rem+env(safe-area-inset-top))] md:inset-x-auto md:top-[-4px] md:right-0 md:absolute z-[70] md:w-[min(33rem,calc(100vw-14rem))] origin-top-right liquid-drop-in"
     >
       <GlassCard
@@ -629,7 +690,7 @@ function SearchPopup({
         className="flex flex-col max-h-[min(34rem,calc(var(--visible-height,100dvh)-env(safe-area-inset-top)-1.25rem))] rounded-[26px] border border-black/10 dark:border-white/18 shadow-elevated overflow-hidden"
       >
         {/* Top Input Row — sits in TopNav's own height */}
-        <div className="flex shrink-0 items-center gap-2 border-b border-black/8 dark:border-white/10 px-3.5 sm:px-4 h-14">
+        <div className="flex shrink-0 items-center gap-2 border-b border-black/8 dark:border-white/10 px-3.5 sm:px-4 h-14 focus-within:bg-black/[0.02] dark:focus-within:bg-white/[0.03]">
           {loading ? (
             <FaIcon icon={faSpinner} spin className="size-4 text-accent shrink-0" />
           ) : (
@@ -671,7 +732,7 @@ function SearchPopup({
                 inputRef.current?.focus({ preventScroll: true });
               }}
               aria-label="Clear search query"
-              className="h-8 w-8 px-0 rounded-full shrink-0"
+              className="relative h-10 w-10 px-0 rounded-full shrink-0 after:absolute after:-inset-0.5 after:content-['']"
             >
               <FaIcon icon={faEraser} className="size-3.5" />
             </GlassButton>
@@ -683,7 +744,7 @@ function SearchPopup({
             material="clear"
             onClick={onClose}
             aria-label="Close search"
-            className="h-9 w-9 px-0 rounded-full shrink-0"
+            className="h-11 w-11 px-0 rounded-full shrink-0"
           >
             <FaIcon icon={faXmark} className="size-4" />
           </GlassButton>
@@ -691,7 +752,7 @@ function SearchPopup({
 
         {/* Filter Scopes Row */}
         <div
-          className="flex shrink-0 items-center gap-1.5 overflow-x-auto scrollbar-none border-b border-black/8 dark:border-white/10 px-3 py-2"
+          className="scroll-rail flex shrink-0 items-center gap-1.5 overflow-x-auto scrollbar-none border-b border-black/8 dark:border-white/10 px-3 py-2"
           role="group"
           aria-label="Search filters"
         >
@@ -723,10 +784,11 @@ function SearchPopup({
 
         {/* Scrollable Body (Results + Empty Suggestions) */}
         <div
+          ref={listRef}
           id="instant-search-listbox"
           role="listbox"
           aria-label="Search results"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 space-y-1"
+          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 space-y-1"
         >
           {showSuggestions && (
             <div className="space-y-4 p-2 sm:p-2.5">
@@ -743,7 +805,7 @@ function SearchPopup({
                         material="clear"
                         tint={0.62}
                         blur={8}
-                        className="pl-1 pr-1 h-8 max-w-full gap-0.5"
+                        className="pl-1 pr-1 h-9 max-w-full gap-0.5"
                       >
                         <GlassButton
                           type="button"
@@ -760,7 +822,7 @@ function SearchPopup({
                               );
                             }
                           }}
-                          className="h-6 px-2.5 text-xs font-medium max-w-[12rem] truncate"
+                          className="h-7 px-2.5 text-xs font-medium max-w-[12rem] truncate"
                         >
                           {entry}
                         </GlassButton>
@@ -770,7 +832,7 @@ function SearchPopup({
                           material="clear"
                           onClick={() => remove(entry)}
                           aria-label={`Remove ${entry}`}
-                          className="size-6 px-0 rounded-full shrink-0"
+                          className="relative size-7 px-0 rounded-full shrink-0 after:absolute after:-inset-1.5 after:content-['']"
                         >
                           <FaIcon icon={faXmark} className="size-2.5" />
                         </GlassButton>

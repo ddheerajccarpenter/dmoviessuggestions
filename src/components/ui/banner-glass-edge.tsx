@@ -1,8 +1,16 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { GlassCard } from "@/components/liquid-glass";
+import { GlassCard, type GlassOptics } from "@/components/liquid-glass";
 import { cn } from "@/lib/utils";
+
+const BANNER_OPTICS: GlassOptics = {
+  refraction: 1.2,
+  bendDepth: 1.0,
+  bendCurve: 9,
+  saturation: 1.45,
+  borderAlpha: 0.24,
+};
 
 /**
  * Wraps a movie/series hero banner in a beveled Liquid Glass perimeter frame:
@@ -25,13 +33,7 @@ export function BannerGlassEdge({
         material="clear"
         tint={0.28}
         blur={14}
-        optics={{
-          refraction: 1.2,
-          bendDepth: 1.0,
-          bendCurve: 9,
-          saturation: 1.45,
-          borderAlpha: 0.24,
-        }}
+        optics={BANNER_OPTICS}
         className={cn(
           "relative rounded-[28px] border border-black/10 dark:border-white/20 p-1.5 shadow-elevated sm:rounded-[36px] sm:p-2",
           className

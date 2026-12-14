@@ -125,7 +125,7 @@ export function RoomsPortalClient({
                 aria-pressed={isPrivate}
                 onClick={() => setIsPrivate(true)}
                 className={cn(
-                  "min-h-11 min-w-0 flex-1 gap-1.5 max-sm:px-2!",
+                  "min-h-11 min-w-0 flex-1 gap-1.5 max-sm:px-2",
                   isPrivate && "text-accent font-bold"
                 )}
               >
@@ -136,7 +136,7 @@ export function RoomsPortalClient({
                 aria-pressed={!isPrivate}
                 onClick={() => setIsPrivate(false)}
                 className={cn(
-                  "min-h-11 min-w-0 flex-1 gap-1.5 max-sm:px-2!",
+                  "min-h-11 min-w-0 flex-1 gap-1.5 max-sm:px-2",
                   !isPrivate && "text-accent font-bold"
                 )}
               >
@@ -146,7 +146,7 @@ export function RoomsPortalClient({
             </GlassButtonGroup>
 
             {errorCreate && (
-              <p className="text-xs text-red-500 font-semibold">
+              <p className="text-xs text-error font-semibold">
                 {errorCreate}
               </p>
             )}
@@ -215,7 +215,7 @@ export function RoomsPortalClient({
             </div>
 
             {errorJoin && (
-              <p className="text-xs text-red-500 font-semibold">{errorJoin}</p>
+              <p className="text-xs text-error font-semibold">{errorJoin}</p>
             )}
 
             <div className="flex justify-end pt-1">
@@ -263,7 +263,7 @@ export function RoomsPortalClient({
             </div>
           </GlassCard>
         ) : (
-          <div className="space-y-3 max-h-[600px] overflow-y-auto scrollbar-none pr-1">
+          <div className="space-y-3 max-h-[600px] overflow-y-auto overscroll-contain scrollbar-none pr-1">
             {pastRooms.map((room) => {
               const date = new Date(room.created_at).toLocaleDateString(
                 "en-US",
@@ -290,7 +290,8 @@ export function RoomsPortalClient({
                           ? `/series/${room.winner_media_id}`
                           : `/movies/${room.winner_media_id}`
                       }
-                      className="relative w-12 h-18 rounded-lg overflow-hidden flex-shrink-0 shadow-sm"
+                      className="relative w-12 h-18 rounded-lg overflow-hidden flex-shrink-0 shadow-sm focus-ring"
+                      aria-label={`Open ${room.winner_title || room.name}`}
                     >
                       <Image
                         src={`https://image.tmdb.org/t/p/w92${room.winner_poster_path}`}
@@ -332,7 +333,7 @@ export function RoomsPortalClient({
                     asChild
                     size="sm"
                     material="clear"
-                    className="h-9 w-9 px-0 rounded-full shrink-0"
+                    className="h-11 w-11 px-0 rounded-full shrink-0"
                     aria-label={`Open ${room.name}`}
                   >
                     <Link href={`/rooms/${room.id}`}>

@@ -7,23 +7,37 @@ import { posterUrl } from "@/lib/image";
 import { faStar, faTrash, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GlassButton } from "@/components/liquid-glass";
 import { LiquidReveal } from "@/components/ui/liquid-reveal";
 
 export function RecentlyViewedRow() {
   const { items, removeItem, clear } = useRecentlyViewed();
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
+    };
+  }, []);
 
   if (!items.length) return null;
 
   const handleClearAll = () => {
+    if (confirmTimerRef.current) {
+      clearTimeout(confirmTimerRef.current);
+      confirmTimerRef.current = null;
+    }
     if (showClearConfirm) {
       clear();
       setShowClearConfirm(false);
     } else {
       setShowClearConfirm(true);
-      setTimeout(() => setShowClearConfirm(false), 3000);
+      confirmTimerRef.current = setTimeout(() => {
+        setShowClearConfirm(false);
+        confirmTimerRef.current = null;
+      }, 3000);
     }
   };
 
@@ -55,7 +69,7 @@ export function RecentlyViewedRow() {
         </div>
 
         {/* Scrollable row */}
-        <div className="flex gap-3.5 sm:gap-4 overflow-x-auto scrollbar-none pb-4 pt-1">
+        <div className="scroll-rail snap-x snap-mandatory flex gap-3.5 sm:gap-4 overflow-x-auto scrollbar-none pb-4 pt-1">
           {items.map((item) => {
             const img = posterUrl(item.posterPath, "md");
             const href =
@@ -66,7 +80,7 @@ export function RecentlyViewedRow() {
             return (
               <div
                 key={`${item.mediaType}-${item.id}`}
-                className="relative flex-shrink-0 w-[130px] sm:w-[155px] md:w-[170px] group"
+                className="relative flex-shrink-0 snap-start w-[130px] sm:w-[155px] md:w-[170px] group"
               >
                 {/* Remove button */}
                 <GlassButton

@@ -28,6 +28,8 @@ export type SwitchProps = {
   lensScale?: number
   refraction?: number
   knobBounce?: number
+  'aria-label'?: string
+  'aria-labelledby'?: string
 }
 
 // Design units: a 60-unit-tall track with a 51-unit frosted knob (iOS proportions).
@@ -53,6 +55,8 @@ export function Switch({
   lensScale = 1.55,
   refraction = 26,
   knobBounce = 0.3,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
 }: SwitchProps) {
   const id = useId()
   const [on, setOn] = useSyncedState(checked, onChange)
@@ -161,6 +165,8 @@ export function Switch({
     <SwitchControl
       id={id}
       checked={on}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
       // Pointer presses toggle on pointerup; keyboard and label clicks only arrive here.
       onCheckedChange={(next, details) => {
         if (!pointerToggled.current) return setOn(next)
@@ -173,7 +179,7 @@ export function Switch({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      className={`relative shrink-0 cursor-pointer touch-none rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+      className={`relative shrink-0 cursor-pointer touch-none rounded-full after:absolute after:-inset-2 after:content-[''] disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
       style={{ width: w, height: h }}
     >
       <canvas

@@ -59,8 +59,8 @@
   --text-soft:      rgba(26, 24, 22, 0.80);
   --text-muted:     rgba(26, 24, 22, 0.62);
   --text-faint:     rgba(26, 24, 22, 0.36);
-  --accent:         #9a6e1c;
-  --accent-hover:   #825b14;
+  --accent:         #8c6215;
+  --accent-hover:   #755110;
   --accent-contrast:#ffffff;
   --accent-soft:    rgba(154, 110, 28, 0.12);
   --shadow-color:   0 0 0;
@@ -114,6 +114,9 @@
   }
   body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"]), textarea, [contenteditable="true"]):focus) .site-dock { display: none; }
 }
+@media (pointer: coarse), (max-width: 47.99rem) {
+  body:has([data-search-open="true"]) .site-dock { display: none; }
+}
 
 /* ─── BASE ───────────────────────────────────────── */
 @layer base {
@@ -162,6 +165,13 @@
     touch-action: manipulation;
   }
 
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   /* Typography defaults */
   h1, h2, h3, h4, h5, h6 {
     line-height: 1.15;
@@ -192,7 +202,9 @@
   .bg-subtle     { background-color: var(--bg-subtle); }
   .bg-elevated   { background-color: var(--bg-elevated); }
   .bg-surface    { background-color: var(--surface); }
-  .bg-surface-hover:hover { background-color: var(--surface-hover); }
+  @media (hover: hover) and (pointer: fine) {
+    .bg-surface-hover:hover { background-color: var(--surface-hover); }
+  }
   .text-default  { color: var(--text); }
   .text-soft     { color: var(--text-soft); }
   .text-muted    { color: var(--text-muted); }
@@ -457,8 +469,8 @@
 [data-glass-panel] [role="menuitem"] { min-height: 44px; }
 @media (prefers-reduced-motion: no-preference) {
   [data-glass-panel] { animation: panel-in 160ms var(--ease-liquid-out); }
-  :is(button, a)[data-glass-host], .site-dock a { transition: scale 180ms var(--ease-liquid-out), color 150ms, background-color 150ms; }
-  :is(button, a)[data-glass-host]:active:not(:disabled), .site-dock a:active { scale: .965; transition-duration: 65ms; }
+  :is(button, a)[data-glass-host]:not([data-glass-ready]), .site-dock a { transition: scale 180ms var(--ease-liquid-out), color 150ms, background-color 150ms; }
+  :is(button, a)[data-glass-host]:not([data-glass-ready]):active:not(:disabled), .site-dock a:active { scale: .965; transition-duration: 65ms; }
   .profile-tabs [aria-checked="true"] svg, .bookmark-confirm { animation: confirm-pop 260ms ease-out; }
 }
 @keyframes panel-in { from { opacity: .45; translate: 0 -4px; } }

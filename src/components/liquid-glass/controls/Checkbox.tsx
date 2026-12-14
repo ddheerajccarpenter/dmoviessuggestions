@@ -27,6 +27,7 @@ export type CheckboxProps = {
   name?: string
   /** Lens swell while pressed. */
   swell?: number
+  className?: string
 }
 
 const boxSizes = { sm: 18, md: 22, lg: 28 }
@@ -124,6 +125,7 @@ export function Checkbox({
   disabled = false,
   name,
   swell = 1.18,
+  className = '',
 }: CheckboxProps) {
   const id = useId()
   const [on, setOn] = useSyncedState(checked, onChange)
@@ -163,7 +165,7 @@ export function Checkbox({
   })
 
   return (
-    <div data-theme={theme} className="inline-flex items-start gap-3">
+    <div data-theme={theme} className={`inline-flex items-center gap-3 ${className}`}>
       <CheckboxControl
         id={id}
         checked={on}
@@ -174,13 +176,13 @@ export function Checkbox({
         onPointerUp={() => (pressedRef.current = false)}
         onPointerLeave={() => (pressedRef.current = false)}
         onPointerCancel={() => (pressedRef.current = false)}
-        className={`relative shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+        className={`relative shrink-0 cursor-pointer after:absolute after:-inset-2.5 after:content-[''] disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
         style={{ width: box, height: box, borderRadius: shape === 'circle' ? box / 2 : box * 0.3 }}
       >
         {canvas}
       </CheckboxControl>
       {label && (
-        <label htmlFor={id} className="relative flex cursor-pointer flex-col justify-center select-none" style={{ minHeight: box }}>
+        <label htmlFor={id} className="relative flex flex-1 cursor-pointer flex-col justify-center select-none" style={{ minHeight: Math.max(box, 36) }}>
           <span className="text-[13px] leading-5 font-medium text-neutral-900 dark:text-white">{label}</span>
           {description && <span className="text-[12px] text-neutral-500">{description}</span>}
         </label>

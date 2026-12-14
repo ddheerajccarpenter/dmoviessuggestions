@@ -238,6 +238,7 @@ export function ProfileClient({
                         onChange={() => toggleVal(opt)}
                         label={opt}
                         size="sm"
+                        className="w-full"
                       />
                     </GlassCard>
                   ))}

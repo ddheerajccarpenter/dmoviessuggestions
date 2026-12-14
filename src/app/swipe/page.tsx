@@ -36,6 +36,13 @@ function mediaKey(item: { id: number; mediaType?: string }) {
   return `${item.mediaType || "movie"}:${item.id}`;
 }
 
+function generateDecisionId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `dec-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 const queues = new Map<string, ReturnType<typeof swipeQueue>>();
 function queueFor(owner: string) {
   const existing = queues.get(owner);
@@ -141,7 +148,7 @@ function SwipeSession({ userId }: { userId: string | null }) {
       const key = mediaKey(item);
       if (changing.current || !userId || deck[0] !== item || sessionSwipedRef.current.has(key)) return;
       if (!queue.accept({
-        id: crypto.randomUUID(), mediaId: item.id, mediaType: item.mediaType || "movie",
+        id: generateDecisionId(), mediaId: item.id, mediaType: item.mediaType || "movie",
         title: item.title, posterPath: item.posterPath, genreIds: item.genreIds ?? [], direction,
       })) return;
       changing.current = true;
@@ -300,7 +307,7 @@ function SwipeSession({ userId }: { userId: string | null }) {
             disabled={exiting}
             onClick={() => handleSwipeAction(activeCard, "dislike")}
             className="h-14 w-14 px-0 rounded-full text-red-500"
-            aria-label="Dislike"
+            aria-label={`Dislike ${activeCard.title}`}
           >
             <FaIcon icon={faXmark} className="h-5 w-5" />
           </GlassButton>
@@ -355,14 +362,14 @@ function SwipeCard({
 
   return (
     <motion.div
-      style={{ x, rotate, opacity }}
+      style={{ x, rotate: reduced ? 0 : rotate, opacity }}
       drag="x"
       dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
       dragElastic={0.65}
       dragTransition={{ bounceStiffness: 380, bounceDamping: 34 }}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
-      whileDrag={{ scale: 1.03, cursor: "grabbing" }}
+      whileDrag={reduced ? { cursor: "grabbing" } : { scale: 1.03, cursor: "grabbing" }}
       className={cn(
         "absolute w-full max-w-[330px] sm:max-w-[360px] h-[var(--swipe-height)] overflow-hidden rounded-3xl cursor-grab touch-pan-y",
         "border border-default bg-surface shadow-elevated select-none"
@@ -428,9 +435,10 @@ function SwipeCard({
           asChild
           size="sm"
           material="tinted"
+          pull={false}
           icon={<FaIcon icon={faCircleInfo} className="h-3.5 w-3.5 text-amber-300" />}
           iconPosition="start"
-          className="mt-1 w-fit bg-black/60 text-amber-300 border border-white/15"
+          className="mt-1 min-h-10 w-fit bg-black/60 text-amber-300 border border-white/15"
         >
           <Link
             href={
@@ -438,6 +446,7 @@ function SwipeCard({
                 ? `/series/${item.id}`
                 : `/movies/${item.id}`
             }
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               if (dragMovedRef.current) e.preventDefault();
             }}

@@ -5,6 +5,7 @@ import { WatchlistManager } from "./watchlist-manager";
 
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 
 import WatchlistLoading from "./loading";
 
@@ -33,8 +34,19 @@ async function WatchlistLoader({ searchParams }: Props) {
 
   const [{ list }, initialWatchlists] = await Promise.all([searchParams, getWatchlists()]);
   if (!initialWatchlists) return (
-    <div role="alert" className="p-8 text-center">
-      Couldn’t load your lists. <a className="underline" href="">Try again</a>
+    <div className="mx-auto max-w-md px-4 py-12">
+      <GlassCard
+        role="alert"
+        material="clear"
+        className="flex flex-col items-center gap-4 rounded-3xl p-8 text-center"
+      >
+        <p className="text-sm font-medium text-default">
+          Couldn’t load your lists.
+        </p>
+        <GlassButton asChild size="sm" material="tinted" className="bg-accent text-accent-contrast">
+          <a href="/watchlist">Try again</a>
+        </GlassButton>
+      </GlassCard>
     </div>
   );
   return <WatchlistManager key={profile.id} owner={profile.id} initialListId={list} initialWatchlists={initialWatchlists} />;

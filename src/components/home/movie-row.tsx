@@ -1,7 +1,7 @@
 "use client";
 
 import { useCardReturn } from "@/lib/use-card-return";
-import { useRef, useCallback, type MouseEvent } from "react";
+import { useRef, useCallback, useEffect, useState, type MouseEvent } from "react";
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
 import { MovieCard, type MovieCardItem } from "./movie-card";
@@ -23,6 +23,28 @@ export function MovieRow({
 }) {
   const cardReturn = useCardReturn("row:" + title + ":" + !!items.length);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const syncScrollEdges = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    syncScrollEdges();
+    el.addEventListener("scroll", syncScrollEdges, { passive: true });
+    const ro = new ResizeObserver(syncScrollEdges);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", syncScrollEdges);
+      ro.disconnect();
+    };
+  }, [syncScrollEdges, items.length]);
 
   const scrollBy = useCallback((dir: "left" | "right") => {
     const el = scrollerRef.current;
@@ -62,6 +84,7 @@ export function MovieRow({
         <div {...cardReturn} className="relative mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
           <ScrollButton
             dir="left"
+            disabled={!canScrollLeft}
             onClick={() => scrollBy("left")}
           />
 
@@ -84,6 +107,7 @@ export function MovieRow({
 
           <ScrollButton
             dir="right"
+            disabled={!canScrollRight}
             onClick={() => scrollBy("right")}
           />
         </div>
@@ -94,11 +118,14 @@ export function MovieRow({
 
 function ScrollButton({
   dir,
+  disabled,
   onClick,
 }: {
   dir: "left" | "right";
+  disabled?: boolean;
   onClick: (e: MouseEvent<HTMLElement>) => void;
 }) {
+  if (disabled) return null;
   const icon = dir === "left" ? faChevronLeft : faChevronRight;
   return (
     <div

@@ -22,6 +22,7 @@
 import { Button } from '@ui-sdk/react/button'
 import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
+import { cn } from '@/lib/utils'
 import type { GlassTempo } from './engine'
 import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
 
@@ -94,12 +95,12 @@ export function GlassButton({
     const child = Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }>
     return cloneElement(
       child,
-      { ...rest, 'data-glass-host': '', 'data-glass-tempo': tempo, className: `${classes} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>,
+      { ...rest, 'data-glass-host': '', 'data-glass-tempo': tempo, className: cn(classes, child.props.className, className) } as Record<string, unknown>,
       content(child.props.children),
     )
   }
   return (
-    <Button data-glass-host="" data-glass-tempo={tempo} type={type} className={`${classes} ${className}`} {...rest}>
+    <Button data-glass-host="" data-glass-tempo={tempo} type={type} className={cn(classes, className)} {...rest}>
       {content(children)}
     </Button>
   )

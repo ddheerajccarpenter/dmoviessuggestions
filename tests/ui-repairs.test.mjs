@@ -113,3 +113,36 @@ test("Regression guards: hydration hook, fixed shell glass skip, and static chip
   const hero = fs.readFileSync(path.join(ROOT, "src/components/home/hero.tsx"), "utf8");
   assert.doesNotMatch(hero, /GlassBadge/);
 });
+
+test("UI audit regressions: primitive class merging, CSS scale gating, focus rings, theme-color, and a11y", () => {
+  const glassButton = fs.readFileSync(path.join(ROOT, "src/components/liquid-glass/glass-button.tsx"), "utf8");
+  const glassCard = fs.readFileSync(path.join(ROOT, "src/components/liquid-glass/glass-card.tsx"), "utf8");
+  const glassInput = fs.readFileSync(path.join(ROOT, "src/components/liquid-glass/glass-input.tsx"), "utf8");
+  assert.match(glassButton, /cn\(/);
+  assert.match(glassCard, /cn\(/);
+  assert.match(glassInput, /has-\[input:focus-visible\]:ring-2/);
+
+  const css = fs.readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
+  assert.match(css, /\[data-glass-host\]:not\(\[data-glass-ready\]\)/);
+  assert.match(css, /@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.bg-surface-hover:hover/);
+  assert.match(css, /data-search-open="true"/);
+
+  const themeScript = fs.readFileSync(path.join(ROOT, "src/components/theme/theme-script.ts"), "utf8");
+  const themeProvider = fs.readFileSync(path.join(ROOT, "src/components/theme/theme-provider.tsx"), "utf8");
+  assert.match(themeScript, /meta\[name="theme-color"\]/);
+  assert.match(themeProvider, /meta\[name="theme-color"\]/);
+
+  const settings = fs.readFileSync(path.join(ROOT, "src/app/settings/page.tsx"), "utf8");
+  assert.match(settings, /aria-label="Dark mode"/);
+  assert.match(settings, /AccountAvatar/);
+
+  const adminLayout = fs.readFileSync(path.join(ROOT, "src/app/admin/layout.tsx"), "utf8");
+  assert.doesNotMatch(adminLayout, /<main>/);
+
+  const swipe = fs.readFileSync(path.join(ROOT, "src/app/swipe/page.tsx"), "utf8");
+  assert.match(swipe, /generateDecisionId/);
+  assert.match(swipe, /pull=\{false\}/);
+
+  const bannerEdge = fs.readFileSync(path.join(ROOT, "src/components/ui/banner-glass-edge.tsx"), "utf8");
+  assert.match(bannerEdge, /BANNER_OPTICS/);
+});

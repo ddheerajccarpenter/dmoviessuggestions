@@ -41,7 +41,7 @@ export function MediaTrailer({ trailer, title }: MediaTrailerProps) {
               material="clear"
               icon={<FaIcon icon={faArrowUpRightFromSquare} className="h-3 w-3" />}
               iconPosition="end"
-              className="h-8 px-2.5 text-xs"
+              className="relative h-9 px-3 text-xs after:absolute after:-inset-1 after:content-['']"
             >
               <a href={watchUrl} target="_blank" rel="noopener noreferrer">
                 YouTube

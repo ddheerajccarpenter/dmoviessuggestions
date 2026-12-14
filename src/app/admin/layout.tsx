@@ -31,7 +31,7 @@ export default function AdminLayout({
             <AdminNavLinks />
           </div>
 
-          <main>{children}</main>
+          <div>{children}</div>
         </div>
       </AdminGuard>
     </Suspense>

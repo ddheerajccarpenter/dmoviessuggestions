@@ -346,12 +346,13 @@ export function RoomWorkspaceClient({
             Like, skip, or pass cards to sharpen the group&apos;s match score.
           </GlassDialogDescription>
 
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-2">
           {recommendations.length > 0 && swiperIndex < recommendations.length ? (
             (() => {
               const item = recommendations[swiperIndex];
               return (
-                <div className="w-full flex flex-col items-center space-y-5 pt-2">
-                  <div className="relative w-full aspect-[2/3] max-h-[360px] rounded-2xl overflow-hidden shadow-sm border border-default">
+                <div className="w-full flex flex-col items-center space-y-5">
+                  <div className="relative w-full aspect-[2/3] max-h-[340px] rounded-2xl overflow-hidden shadow-sm border border-default">
                     {item.posterPath ? (
                       <Image
                         src={`https://image.tmdb.org/t/p/w342${item.posterPath}`}
@@ -361,7 +362,7 @@ export function RoomWorkspaceClient({
                         className="object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full bg-subtle flex items-center justify-center text-faint">
+                      <div className="w-full h-full bg-subtle flex items-center justify-center text-muted">
                         No Image
                       </div>
                     )}
@@ -381,13 +382,14 @@ export function RoomWorkspaceClient({
                       material="clear"
                       onClick={() => handleSwipeVote(item, "dislike")}
                       className="h-12 w-12 px-0 rounded-full text-red-500"
-                      aria-label="Dislike"
+                      aria-label={`Dislike ${item.title}`}
                     >
                       <FaIcon icon={faXmark} className="h-4 w-4" />
                     </GlassButton>
                     <GlassButton
                       size="sm"
                       material="clear"
+                      className="min-h-11 px-4"
                       onClick={() => handleSwipeVote(item, "skip")}
                     >
                       Skip
@@ -396,7 +398,7 @@ export function RoomWorkspaceClient({
                       material="tinted"
                       onClick={() => handleSwipeVote(item, "like")}
                       className="h-12 w-12 px-0 rounded-full bg-accent text-accent-contrast"
-                      aria-label="Like"
+                      aria-label={`Like ${item.title}`}
                     >
                       <FaIcon icon={faHeart} className="h-4 w-4" />
                     </GlassButton>
@@ -422,6 +424,7 @@ export function RoomWorkspaceClient({
               </GlassDialogFooter>
             </div>
           )}
+          </div>
         </GlassDialogContent>
       </GlassDialog>
 
@@ -624,14 +627,15 @@ export function RoomWorkspaceClient({
                           size="md"
                           material="clear"
                           aria-label="Media type"
-                          className="w-full"
+                          className="w-full max-w-full overflow-x-auto scrollbar-none"
                         >
                           {(["movie", "tv", "both"] as const).map((type) => (
                             <GlassButtonGroupItem
                               key={type}
+                              aria-pressed={prefType === type}
                               onClick={() => setPrefType(type)}
                               className={cn(
-                                "flex-1",
+                                "min-h-10 min-w-0 flex-1 max-sm:px-2 max-sm:text-xs",
                                 prefType === type && "text-accent font-bold"
                               )}
                             >
@@ -653,14 +657,15 @@ export function RoomWorkspaceClient({
                           size="md"
                           material="clear"
                           aria-label="Max length"
-                          className="w-full"
+                          className="w-full max-w-full overflow-x-auto scrollbar-none"
                         >
                           {(["90", "120", "any"] as const).map((time) => (
                             <GlassButtonGroupItem
                               key={time}
+                              aria-pressed={prefRuntime === time}
                               onClick={() => setPrefRuntime(time)}
                               className={cn(
-                                "flex-1",
+                                "min-h-10 min-w-0 flex-1 max-sm:px-2 max-sm:text-xs",
                                 prefRuntime === time && "text-accent font-bold"
                               )}
                             >
@@ -682,7 +687,7 @@ export function RoomWorkspaceClient({
                           size="md"
                           material="clear"
                           aria-label="Language"
-                          className="w-full"
+                          className="w-full max-w-full overflow-x-auto scrollbar-none"
                         >
                           {[
                             { code: "any", name: "Any" },
@@ -692,9 +697,10 @@ export function RoomWorkspaceClient({
                           ].map((lang) => (
                             <GlassButtonGroupItem
                               key={lang.code}
+                              aria-pressed={prefLanguage === lang.code}
                               onClick={() => setPrefLanguage(lang.code)}
                               className={cn(
-                                "flex-1",
+                                "min-h-10 min-w-0 flex-1 max-sm:px-2 max-sm:text-xs",
                                 prefLanguage === lang.code &&
                                   "text-accent font-bold"
                               )}
@@ -718,12 +724,12 @@ export function RoomWorkspaceClient({
                                 type="button"
                                 size="sm"
                                 material={selected ? "tinted" : "clear"}
+                                aria-pressed={selected}
                                 onClick={() => toggleMood(mood)}
-                                className={
-                                  selected
-                                    ? "bg-accent text-accent-contrast"
-                                    : ""
-                                }
+                                className={cn(
+                                  "min-h-10",
+                                  selected && "bg-accent text-accent-contrast"
+                                )}
                               >
                                 {mood}
                               </GlassButton>
@@ -745,12 +751,12 @@ export function RoomWorkspaceClient({
                                 type="button"
                                 size="sm"
                                 material={selected ? "tinted" : "clear"}
+                                aria-pressed={selected}
                                 onClick={() => toggleGenre(genre.id)}
-                                className={
-                                  selected
-                                    ? "bg-accent text-accent-contrast"
-                                    : ""
-                                }
+                                className={cn(
+                                  "min-h-10",
+                                  selected && "bg-accent text-accent-contrast"
+                                )}
                               >
                                 {genre.name}
                               </GlassButton>
@@ -786,7 +792,7 @@ export function RoomWorkspaceClient({
               <div className="space-y-6">
                 <GlassCard
                   material="clear"
-                  className="flex items-center justify-between p-4 rounded-2xl gap-4"
+                  className="flex flex-wrap items-center justify-between p-4 rounded-2xl gap-4"
                 >
                   <div className="space-y-0.5">
                     <h3 className="text-sm font-semibold text-default">
@@ -852,7 +858,7 @@ export function RoomWorkspaceClient({
                           <GlassCard
                             key={`${item.mediaType}-${item.id}`}
                             material="clear"
-                            className="rounded-3xl p-4 sm:p-5 flex flex-row gap-4 sm:gap-5 relative overflow-hidden items-start"
+                            className="rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 relative overflow-hidden items-start"
                           >
                             <div className="hidden sm:block absolute top-4 right-4">
                               <GlassPill material="tinted" className="bg-amber-500 text-black text-xs font-bold px-3 py-1">
@@ -866,7 +872,8 @@ export function RoomWorkspaceClient({
                                   ? `/series/${item.id}`
                                   : `/movies/${item.id}`
                               }
-                              className="relative w-20 sm:w-28 md:w-32 aspect-[2/3] rounded-xl overflow-hidden shadow-soft flex-shrink-0"
+                              aria-label={item.title}
+                              className="relative w-20 sm:w-28 md:w-32 aspect-[2/3] rounded-xl overflow-hidden shadow-soft flex-shrink-0 focus-ring"
                             >
                               {item.posterPath ? (
                                 <Image
@@ -876,13 +883,13 @@ export function RoomWorkspaceClient({
                                   className="object-cover"
                                 />
                               ) : (
-                                <div className="w-full h-full bg-subtle flex items-center justify-center text-faint text-xs">
+                                <div className="w-full h-full bg-subtle flex items-center justify-center text-muted text-xs">
                                   No Poster
                                 </div>
                               )}
                             </Link>
 
-                            <div className="flex-1 space-y-3 min-w-0">
+                            <div className="w-full flex-1 space-y-3 min-w-0">
                               <div className="space-y-1">
                                 <div className="flex items-start justify-between gap-2">
                                   <h3 className="text-base font-bold text-default truncate sm:pr-28">
@@ -919,14 +926,15 @@ export function RoomWorkspaceClient({
                                     material={
                                       myVote === "watch" ? "tinted" : "clear"
                                     }
+                                    aria-pressed={myVote === "watch"}
                                     onClick={() =>
                                       handleListVote(item, "watch")
                                     }
-                                    className={
-                                      myVote === "watch"
-                                        ? "bg-accent text-accent-contrast"
-                                        : ""
-                                    }
+                                    className={cn(
+                                      "min-h-10",
+                                      myVote === "watch" &&
+                                        "bg-accent text-accent-contrast"
+                                    )}
                                   >
                                     Watch ({watchCount})
                                   </GlassButton>
@@ -935,14 +943,15 @@ export function RoomWorkspaceClient({
                                     material={
                                       myVote === "maybe" ? "tinted" : "clear"
                                     }
+                                    aria-pressed={myVote === "maybe"}
                                     onClick={() =>
                                       handleListVote(item, "maybe")
                                     }
-                                    className={
-                                      myVote === "maybe"
-                                        ? "bg-amber-500 text-black"
-                                        : ""
-                                    }
+                                    className={cn(
+                                      "min-h-10",
+                                      myVote === "maybe" &&
+                                        "bg-amber-500 text-black"
+                                    )}
                                   >
                                     Maybe ({maybeCount})
                                   </GlassButton>
@@ -951,12 +960,13 @@ export function RoomWorkspaceClient({
                                     material={
                                       myVote === "skip" ? "tinted" : "clear"
                                     }
+                                    aria-pressed={myVote === "skip"}
                                     onClick={() => handleListVote(item, "skip")}
-                                    className={
-                                      myVote === "skip"
-                                        ? "bg-red-500 text-white"
-                                        : ""
-                                    }
+                                    className={cn(
+                                      "min-h-10",
+                                      myVote === "skip" &&
+                                        "bg-red-600 text-white"
+                                    )}
                                   >
                                     Pass ({skipCount})
                                   </GlassButton>
@@ -1146,7 +1156,7 @@ export function RoomWorkspaceClient({
                         className={cn(
                           "h-2 w-2 rounded-full",
                           hasSubmitted
-                            ? "bg-accent animate-pulse"
+                            ? "bg-accent animate-pulse motion-reduce:animate-none"
                             : "bg-muted"
                         )}
                         title={

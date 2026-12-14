@@ -32,6 +32,7 @@ import {
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { FaIcon } from "@/components/ui/fa-icon";
 import { GlassPill } from "@/components/ui/glass-pill";
+import { AccountAvatar } from "@/components/ui/account-avatar";
 
 export default function SettingsPage() {
   const { user, isSignedIn, isLoaded } = useSafeUser();
@@ -113,18 +114,11 @@ export default function SettingsPage() {
             className="rounded-2xl overflow-hidden divide-y divide-[var(--border)]"
           >
             <div className="flex items-center gap-4 p-4">
-              {user?.imageUrl ? (
-                <img
-                  src={user.imageUrl}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-12 w-12 rounded-full object-cover"
-                />
-              ) : (
-                <GlassPill material="clear" tint={0.65} className="h-12 w-12">
-                  <FaIcon icon={faUser} className="h-5 w-5 text-muted" />
-                </GlassPill>
-              )}
+              <AccountAvatar
+                src={user?.imageUrl}
+                name={user?.fullName || user?.email}
+                className="h-12 w-12 text-base"
+              />
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-default truncate">
                   {user?.fullName || "User"}
@@ -135,7 +129,7 @@ export default function SettingsPage() {
 
             <Link
               href="/profile"
-              className="flex items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              className="flex items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
             >
               <div className="flex items-center gap-3">
                 <FaIcon icon={faUser} className="h-4 w-4 text-muted" />
@@ -150,9 +144,9 @@ export default function SettingsPage() {
                 size="sm"
                 material="clear"
                 onClick={handleSignOut}
-                icon={<FaIcon icon={faRightFromBracket} className="h-3.5 w-3.5 text-red-500" />}
+                icon={<FaIcon icon={faRightFromBracket} className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />}
                 iconPosition="start"
-                className="text-red-500"
+                className="min-h-10 text-red-600 dark:text-red-400"
               >
                 Sign Out
               </GlassButton>
@@ -183,13 +177,14 @@ export default function SettingsPage() {
                 checked={theme === "dark"}
                 onChange={(checked) => setTheme(checked ? "dark" : "light")}
                 label=""
+                aria-label="Dark mode"
                 size="sm"
               />
             </div>
 
             <Link
               href="/profile?tab=pref"
-              className="flex items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              className="flex items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
             >
               <div className="flex items-center gap-3">
                 <FaIcon icon={faGlobe} className="h-4 w-4 text-muted" />

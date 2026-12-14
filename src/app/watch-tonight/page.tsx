@@ -137,7 +137,7 @@ export default function WatchTonightPage() {
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-            className="text-accent"
+            className="text-accent motion-reduce:animate-pulse"
           >
             <FaIcon icon={faWandMagicSparkles} className="h-9 w-9" />
           </motion.div>
@@ -275,9 +275,21 @@ export default function WatchTonightPage() {
         ) : (
           <GlassCard
             material="clear"
-            className="text-center py-12 px-6 rounded-3xl text-muted"
+            className="text-center py-12 px-6 rounded-3xl space-y-4 text-muted"
           >
-            No recommendations found. Try changing your filters.
+            <p className="text-sm">
+              No recommendations found. Try changing your filters.
+            </p>
+            <GlassButton
+              onClick={resetForm}
+              size="sm"
+              material="tinted"
+              className="bg-accent text-accent-contrast"
+              icon={<FaIcon icon={faRotateLeft} className="h-3.5 w-3.5" />}
+              iconPosition="start"
+            >
+              Try Again
+            </GlassButton>
           </GlassCard>
         )}
 

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getProfile, getSwipeHistory } from "@/lib/actions";
 import Link from "next/link";
-import Image from "next/image";
+import { MediaImage } from "@/components/ui/media-image";
 import { posterUrl } from "@/lib/image";
 import { faCompass, faHeart } from "@fortawesome/free-solid-svg-icons";
 import { Suspense } from "react";
@@ -88,11 +88,11 @@ async function FavoritesLoader() {
           <Link
             key={`${fav.media_type}-${fav.media_id}`}
             href={href}
-            className="group block focus-ring"
+            className="group block rounded-2xl focus-ring"
           >
             <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl ring-1 ring-black/10 dark:ring-white/15 group-hover:ring-accent/45 transition-[box-shadow,border-color] duration-200 shadow-card">
               {img ? (
-                <Image
+                <MediaImage
                   src={img}
                   alt={fav.title}
                   fill

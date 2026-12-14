@@ -118,7 +118,7 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
           material="clear"
           tint={0.78}
           blur={10}
-          className="absolute top-full left-0 right-0 mt-2 rounded-2xl shadow-elevated z-50 overflow-hidden fade-in-up"
+          className="absolute top-full left-0 right-0 mt-2 rounded-2xl shadow-elevated z-30 overflow-hidden fade-in-up"
         >
           <div className="px-4 py-2.5 border-b border-black/10 dark:border-white/10 text-xs font-medium text-muted">
             Recent Searches
@@ -142,7 +142,7 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
                   size="sm"
                   material="clear"
                   onClick={() => remove(s)}
-                  className="h-8 w-8 px-0 rounded-full shrink-0"
+                  className="relative h-10 w-10 px-0 rounded-full shrink-0 after:absolute after:-inset-0.5 after:content-['']"
                   aria-label={`Remove ${s}`}
                 >
                   <FaIcon icon={faXmark} className="size-3.5" />

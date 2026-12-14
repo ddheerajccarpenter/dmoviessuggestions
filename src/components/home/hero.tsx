@@ -34,6 +34,10 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
   const active = index < count ? index : 0;
 
   useEffect(() => {
+    decoded.current.clear();
+  }, [slides]);
+
+  useEffect(() => {
     const el = section.current;
     if (!el || count < 2) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -169,7 +173,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                     aria-current={i === active ? "true" : undefined}
                     onClick={() => selectSlide(i)}
                     className={cn(
-                      "hidden sm:inline-flex min-h-10 min-w-10 px-2.5 text-xs tabular-nums",
+                      "hidden sm:inline-flex min-h-11 min-w-11 px-2.5 text-xs tabular-nums",
                       i === active ? "bg-white/25 text-white font-bold" : "text-white/70"
                     )}
                   >
@@ -205,7 +209,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                   material="tinted"
                   pull={false}
                   className={cn(
-                    "h-7 px-2.5 text-xs font-medium bg-black/55 text-white border border-white/20",
+                    "relative h-8 px-3 text-xs font-medium bg-black/55 text-white border border-white/20 after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']",
                     i === 2 && "hidden sm:inline-flex"
                   )}
                 >

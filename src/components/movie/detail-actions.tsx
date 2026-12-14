@@ -42,7 +42,8 @@ export function DetailActionButtons({
   const handleJumpTrailer = () => {
     const el = document.getElementById("trailer-section");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     }
   };
 
@@ -55,8 +56,11 @@ export function DetailActionButtons({
         await navigator.share({ title, url });
         return;
       }
-    } catch {
-      // User dismissed or share unavailable; fall back to clipboard copy
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return;
+      }
+      // Share unavailable or failed; fall back to clipboard copy
     }
 
     try {

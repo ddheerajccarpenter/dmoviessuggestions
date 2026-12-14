@@ -147,7 +147,7 @@ function ListPicker({
   const label = compact && !isInAnyList ? (
     <span>Save<span className="hidden sm:inline"> to Watchlist</span></span>
   ) : action;
-  const buttonClass = cn("min-h-11", compact && "max-sm:px-3!", className);
+  const buttonClass = cn("min-h-11", compact && "max-sm:px-3", className);
 
   if (!isSignedIn) {
     return (
@@ -238,6 +238,7 @@ function ListPicker({
                   onChange={checked => handleToggle(wl.id, checked)}
                   label={wl.name}
                   size="sm"
+                  className="w-full"
                 />
               </div>
             ))}

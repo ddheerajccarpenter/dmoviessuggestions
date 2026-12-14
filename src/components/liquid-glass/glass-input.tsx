@@ -44,6 +44,7 @@ import { FieldError } from '@ui-sdk/react/field'
 import { Input, InputGroup, createInputController } from '@ui-sdk/react/input'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
 
+import { cn } from '@/lib/utils'
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
 
 export type GlassInputSize = 'sm' | 'md' | 'lg'
@@ -251,7 +252,14 @@ export function GlassInput({
       ref={host}
       data-glass-host=""
       style={{ height: s.h, paddingLeft: s.pad, paddingRight: s.pad }}
-      className={`group/glass relative inline-flex shrink-0 cursor-text items-center gap-2 rounded-full has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-40 ${s.text} ${s.icon} ${width} ${fallback[material]} ${className}`}
+      className={cn(
+        'group/glass relative inline-flex shrink-0 cursor-text items-center gap-2 rounded-full has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-[#3291FF] has-[input:focus-visible]:ring-offset-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-40',
+        s.text,
+        s.icon,
+        width,
+        fallback[material],
+        className,
+      )}
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
       <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} />
@@ -266,7 +274,7 @@ export function GlassInput({
           onValueChange?.(next, details)
           queueMicrotask(() => setTyped(field.getValue() !== ''))
         }}
-        className={`h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${inputClassName}`}
+        className={cn('h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed', inputClassName)}
         {...rest}
       />
       {end && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{end}</span>}
@@ -287,7 +295,7 @@ export function GlassInput({
             style={{ width: s.h, height: s.h }}
             // The glass draws the droplet at the host's outer end; the button sits inside its border,
             // so it is moved out by the clear look's 1px border to keep the cross at the droplet's centre.
-            className={`absolute top-1/2 -translate-y-1/2 ${material === 'clear' ? '-right-px' : 'right-0'} grid cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] ${out ? '' : 'pointer-events-none'}`}
+            className={`absolute top-1/2 -translate-y-1/2 ${material === 'clear' ? '-right-px' : 'right-0'} grid cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] after:absolute after:-inset-1.5 after:content-[''] ${out ? '' : 'pointer-events-none'}`}
           >
             <span
               aria-hidden

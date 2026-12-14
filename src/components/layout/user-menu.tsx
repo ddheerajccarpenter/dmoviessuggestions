@@ -46,7 +46,7 @@ export function UserMenu() {
         material="clear"
         icon={<FaIcon icon={faUser} className="size-3.5" />}
         iconPosition="start"
-        className="h-10 w-10 px-0 sm:w-auto sm:px-4 rounded-full"
+        className="h-11 w-11 px-0 sm:w-auto sm:px-4 rounded-full"
       >
         <Link href={signInHref} aria-label="Sign In">
           <span className="hidden text-sm font-semibold sm:inline">Sign In</span>
@@ -95,7 +95,7 @@ export function UserMenu() {
             size="sm"
             material="clear"
             aria-label="Account menu"
-            className="h-11! w-11 px-0! gap-1.5 sm:w-auto sm:px-3!"
+            className="h-11 w-11 px-0 gap-1.5 sm:w-auto sm:px-3"
           >
             <AccountAvatar src={user?.imageUrl} name={user?.fullName || user?.email} className="size-6 text-sm" />
             <FaIcon icon={faChevronDown} className="hidden size-3 opacity-70 sm:block" />

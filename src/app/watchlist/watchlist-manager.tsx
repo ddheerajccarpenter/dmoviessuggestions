@@ -70,7 +70,10 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
     persistSelectedList(id);
   }
 
+  const watchlistIdsKey = watchlists.map((wl) => wl.id).join(",");
+
   useLayoutEffect(() => {
+    const validIds = new Set(watchlistIdsKey.split(",").filter(Boolean));
     const resolveStored = () => {
       const fromUrl = new URLSearchParams(location.search).get("list") ?? undefined;
       if (fromUrl) {
@@ -97,7 +100,7 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
         fromSession = undefined;
       }
       const recovered = fromHistory || fromSession;
-      if (recovered && watchlists.some((wl) => wl.id === recovered)) {
+      if (recovered && validIds.has(recovered)) {
         setRequested(recovered);
         setPageOption("list", recovered, { dmList: recovered, dmListOwner: owner });
       }
@@ -106,7 +109,7 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
     resolveStored();
     window.addEventListener("popstate", resolveStored);
     return () => window.removeEventListener("popstate", resolveStored);
-  }, [initialListId, owner, watchlists]);
+  }, [initialListId, owner, watchlistIdsKey]);
 
   const [newListName, setNewListName] = useState("");
   const [deleting, startTransition] = useTransition();
@@ -125,16 +128,19 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
     const trimmed = newListName.trim();
     if (!trimmed || error || isPending) return;
     setCreating(true);
-
-    const created = await createWatchlist(trimmed);
-    setWatchlists(prev => [...prev.filter(wl => wl.id !== created.id), { ...created, watchlist_items: [] }]);
-    selectList(created.id);
-    setNewListName("");
-    toast.success(`Created "${trimmed}"`);
+    try {
+      const created = await createWatchlist(trimmed);
+      setWatchlists(prev => [...prev.filter(wl => wl.id !== created.id), { ...created, watchlist_items: [] }]);
+      selectList(created.id);
+      setNewListName("");
+      toast.success(`Created "${trimmed}"`);
+    } finally {
+      setCreating(false);
+    }
   };
 
   const handleDeleteList = async (watchlistId: string) => {
-    if (isPending) return;
+    if (isPending || !activeWatchlist) return;
     setDeleteName(activeWatchlist.name);
     const ok = await confirmDelete();
     if (!ok) return;
@@ -249,7 +255,7 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
           <p role="status">That list is no longer available.</p>
         )}
         {/* Mobile Quick Playlist Switcher */}
-        <div className="flex lg:hidden items-center gap-2 overflow-x-auto scrollbar-none pb-1">
+        <div className="scroll-rail flex lg:hidden items-center gap-2 overflow-x-auto scrollbar-none pb-1">
           {watchlists.map((wl) => (
             <GlassButton
               key={wl.id}
@@ -290,7 +296,7 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
               disabled={isPending}
               onClick={() => selectList(wl.id)}
                   className={cn(
-                    "w-full justify-between rounded-xl px-3",
+                    "min-h-10 w-full justify-between rounded-xl px-3",
                     wl.id === activeTabId && "bg-accent text-accent-contrast"
                   )}
                 >
@@ -400,7 +406,7 @@ export function WatchlistManager({ initialWatchlists, initialListId, owner }: Wa
                       >
                         <Link
                           href={href}
-                          className="relative aspect-[2/3] w-full block overflow-hidden"
+                          className="relative aspect-[2/3] w-full block overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                         >
                           <Image
                             src={

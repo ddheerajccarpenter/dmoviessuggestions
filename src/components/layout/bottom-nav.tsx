@@ -84,7 +84,7 @@ export function BottomNav() {
                 aria-current={selected ? "page" : undefined}
                 aria-label={item.label}
                 className={cn(
-                  "focus-ring relative h-12 min-w-0 flex-1 select-none flex-col items-center justify-center gap-1 rounded-full font-semibold transition-colors duration-150 md:flex-none md:flex-row md:gap-1.5 md:px-2 lg:gap-2 lg:px-4",
+                  "focus-ring relative h-12 min-w-0 flex-1 select-none flex-col items-center justify-center gap-1 rounded-full px-0.5 font-semibold transition-colors duration-150 md:flex-none md:flex-row md:gap-1.5 md:px-2 lg:gap-2 lg:px-4",
                   item.href === "/collections" ? "hidden md:flex" : "flex",
                   selected
                     ? "text-default"
