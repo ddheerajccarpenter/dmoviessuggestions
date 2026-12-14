@@ -152,24 +152,26 @@ export function RoomsPortalClient({
               </p>
             )}
 
-            <GlassActionButton
-              type="button"
-              size="lg"
-              material="tinted"
-              className="w-full bg-accent text-accent-contrast justify-center"
-              pendingLabel="Creating Room"
-              successLabel="Opening Room"
-              disabled={!roomName.trim()}
-              onAction={handleCreate}
-              onActionError={(err) => {
-                const msg =
-                  err instanceof Error ? err.message : "Failed to create room.";
-                setErrorCreate(msg);
-                toast.error(msg);
-              }}
-            >
-              Create Room
-            </GlassActionButton>
+            <div className="flex justify-end pt-1">
+              <GlassActionButton
+                type="button"
+                size="lg"
+                material="tinted"
+                className="bg-accent text-accent-contrast"
+                pendingLabel="Creating Room"
+                successLabel="Opening Room"
+                disabled={!roomName.trim()}
+                onAction={handleCreate}
+                onActionError={(err) => {
+                  const msg =
+                    err instanceof Error ? err.message : "Failed to create room.";
+                  setErrorCreate(msg);
+                  toast.error(msg);
+                }}
+              >
+                Create Room
+              </GlassActionButton>
+            </div>
           </form>
         </GlassCard>
 
@@ -224,24 +226,26 @@ export function RoomsPortalClient({
               <p className="text-xs text-red-500 font-semibold">{errorJoin}</p>
             )}
 
-            <GlassActionButton
-              type="button"
-              size="lg"
-              material="tinted"
-              className="w-full bg-accent text-accent-contrast justify-center"
-              pendingLabel="Joining"
-              successLabel="Joined"
-              disabled={!joinCode.trim()}
-              onAction={handleJoin}
-              onActionError={(err) => {
-                const msg =
-                  err instanceof Error ? err.message : "Failed to join room.";
-                setErrorJoin(msg);
-                toast.error(msg);
-              }}
-            >
-              Join Room
-            </GlassActionButton>
+            <div className="flex justify-end pt-1">
+              <GlassActionButton
+                type="button"
+                size="lg"
+                material="tinted"
+                className="bg-accent text-accent-contrast"
+                pendingLabel="Joining"
+                successLabel="Joined"
+                disabled={!joinCode.trim()}
+                onAction={handleJoin}
+                onActionError={(err) => {
+                  const msg =
+                    err instanceof Error ? err.message : "Failed to join room.";
+                  setErrorJoin(msg);
+                  toast.error(msg);
+                }}
+              >
+                Join Room
+              </GlassActionButton>
+            </div>
           </form>
         </GlassCard>
       </div>

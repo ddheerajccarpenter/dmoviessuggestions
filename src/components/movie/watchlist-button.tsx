@@ -11,7 +11,7 @@ import {
   createWatchlist,
 } from "@/lib/actions";
 import { cn } from "@/lib/utils";
-import { GlassButton, GlassActionButton } from "@/components/liquid-glass";
+import { GlassButton } from "@/components/liquid-glass";
 import {
   GlassPopover,
   GlassPopoverContent,
@@ -46,6 +46,7 @@ export function WatchlistButton({
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [watchlists, setWatchlists] = useState<
     { id: string; name: string; contains: boolean }[]
   >([]);
@@ -103,15 +104,24 @@ export function WatchlistButton({
     }
   };
 
-  const handleCreateList = async () => {
+  const handleCreateList = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const trimmed = newListName.trim();
-    if (!trimmed) return;
+    if (!trimmed || creating) return;
 
-    const newList = await createWatchlist(trimmed);
-    setNewListName("");
-    const updatedLists = await getWatchlistsContainingItem(mediaId, mediaType);
-    setWatchlists(updatedLists);
-    await handleToggle(newList.id);
+    setCreating(true);
+    try {
+      const newList = await createWatchlist(trimmed);
+      setNewListName("");
+      const updatedLists = await getWatchlistsContainingItem(mediaId, mediaType);
+      setWatchlists(updatedLists);
+      await handleToggle(newList.id);
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not create list");
+    } finally {
+      setCreating(false);
+    }
   };
 
   const isInAnyList = watchlists.some((wl) => wl.contains);
@@ -153,7 +163,13 @@ export function WatchlistButton({
         <span>{isInAnyList ? "Saved" : "Save to Watchlist"}</span>
       </GlassPopoverTrigger>
 
-      <GlassPopoverContent over="edge" side="bottom" align="start" className="w-72">
+      <GlassPopoverContent
+        over="edge"
+        side="bottom"
+        align="start"
+        sideOffset={8}
+        className="w-80 overflow-hidden"
+      >
         <GlassPopoverTitle className="text-xs font-semibold uppercase tracking-wider opacity-70">
           Add to Playlist
         </GlassPopoverTitle>
@@ -163,11 +179,11 @@ export function WatchlistButton({
             <FaIcon icon={faSpinner} spin className="h-4 w-4 opacity-60" />
           </div>
         ) : (
-          <div className="space-y-2 max-h-48 overflow-y-auto scrollbar-none py-1">
+          <div className="space-y-1.5 max-h-48 overflow-y-auto scrollbar-none py-1">
             {watchlists.map((wl) => (
               <div
                 key={wl.id}
-                className="flex items-center justify-between rounded-xl px-2 py-1.5 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="flex items-center justify-between rounded-xl px-2.5 py-2 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
                 <Checkbox
                   checked={wl.contains}
@@ -185,30 +201,40 @@ export function WatchlistButton({
           </div>
         )}
 
-        <div className="border-t border-black/10 dark:border-white/10 pt-2.5 flex items-center gap-2">
-          <GlassInput
-            size="sm"
-            placeholder="New list name..."
-            value={newListName}
-            onValueChange={setNewListName}
-            className="flex-1 w-auto"
-          />
-          <GlassActionButton
+        <form
+          onSubmit={handleCreateList}
+          className="border-t border-black/10 dark:border-white/10 pt-3 flex items-center gap-2"
+        >
+          <div className="min-w-0 flex-1">
+            <GlassInput
+              size="sm"
+              clearable={false}
+              placeholder="New list name..."
+              value={newListName}
+              onValueChange={setNewListName}
+              disabled={creating}
+              className="!w-full min-w-0"
+            />
+          </div>
+          <GlassButton
+            type="submit"
             size="sm"
             material="tinted"
-            className="bg-accent text-accent-contrast"
-            icon={<FaIcon icon={faPlus} className="h-3.5 w-3.5" />}
-            pendingLabel=""
-            successLabel=""
-            resetAfter={1200}
-            disabled={!newListName.trim()}
-            onAction={handleCreateList}
-            onActionError={() => toast.error("Could not create list")}
+            className="bg-accent text-accent-contrast shrink-0 px-3"
+            icon={
+              creating ? (
+                <FaIcon icon={faSpinner} spin className="h-3 w-3" />
+              ) : (
+                <FaIcon icon={faPlus} className="h-3 w-3" />
+              )
+            }
+            iconPosition="start"
+            disabled={creating || !newListName.trim()}
             aria-label="Create list"
           >
             Add
-          </GlassActionButton>
-        </div>
+          </GlassButton>
+        </form>
       </GlassPopoverContent>
     </GlassPopover>
   );

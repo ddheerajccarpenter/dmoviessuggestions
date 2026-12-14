@@ -299,7 +299,7 @@ export function MediaDetailView({
                   posterPath={media.posterPath}
                   releaseDate={media.releaseDate}
                   voteAverage={media.voteAverage}
-                  className="bg-white/14 text-white border-white/25 hover:bg-white/22"
+                  className="bg-white/14 !text-white data-[glass-tone=light]:!text-white border-white/25 hover:bg-white/22"
                 />
               </div>
             </div>

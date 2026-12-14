@@ -399,6 +399,31 @@ type RawWatchRegion = {
   buy?: WatchProviderEntry[];
 };
 
+function normalizeProviderName(name: string): string {
+  return name
+    .replace(/\s*(Amazon|Apple TV|Roku Premium|Paramount\+?)\s*Channel$/i, "")
+    .replace(/\s+with\s+Showtime$/i, "")
+    .replace(/\s+Plus$/i, "+")
+    .trim()
+    .toLowerCase();
+}
+
+function dedupeProviders(list: WatchProviderEntry[]): WatchProviderEntry[] {
+  const seenNames = new Set<string>();
+  const seenLogos = new Set<string>();
+  const out: WatchProviderEntry[] = [];
+  for (const item of list) {
+    const key = normalizeProviderName(item.provider_name);
+    if (seenNames.has(key) || (item.logo_path && seenLogos.has(item.logo_path))) {
+      continue;
+    }
+    seenNames.add(key);
+    if (item.logo_path) seenLogos.add(item.logo_path);
+    out.push(item);
+  }
+  return out;
+}
+
 function pickWatchOffers(
   results: Record<string, RawWatchRegion> | undefined
 ): WatchOffers {
@@ -409,7 +434,7 @@ function pickWatchOffers(
     if (!entry) continue;
     if (entry.flatrate?.length) {
       return {
-        providers: entry.flatrate,
+        providers: dedupeProviders(entry.flatrate),
         mode: "stream",
         region,
         link: entry.link ?? null,
@@ -417,7 +442,7 @@ function pickWatchOffers(
     }
     if (entry.rent?.length) {
       return {
-        providers: entry.rent,
+        providers: dedupeProviders(entry.rent),
         mode: "rent",
         region,
         link: entry.link ?? null,
@@ -425,7 +450,7 @@ function pickWatchOffers(
     }
     if (entry.buy?.length) {
       return {
-        providers: entry.buy,
+        providers: dedupeProviders(entry.buy),
         mode: "buy",
         region,
         link: entry.link ?? null,

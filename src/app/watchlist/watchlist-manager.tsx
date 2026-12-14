@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { faFilm, faPlus, faStar, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faFilm, faPlus, faSpinner, faStar, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
 import {
   createWatchlist,
@@ -11,11 +11,7 @@ import {
   toggleWatchlistItem,
 } from "@/lib/actions";
 import { posterUrl } from "@/lib/image";
-import {
-  GlassActionButton,
-  GlassButton,
-  GlassCard,
-} from "@/components/liquid-glass";
+import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import {
   GlassDialog,
   GlassDialogClose,
@@ -210,30 +206,35 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                 New list
               </label>
               <div className="flex items-center gap-2">
-                <GlassInput
-                  size="sm"
-                  placeholder="List name..."
-                  value={newListName}
-                  onValueChange={setNewListName}
-                  disabled={isPending}
-                  className="flex-1 w-auto"
-                />
-                <GlassActionButton
-                  type="button"
+                <div className="min-w-0 flex-1">
+                  <GlassInput
+                    size="sm"
+                    clearable={false}
+                    placeholder="List name..."
+                    value={newListName}
+                    onValueChange={setNewListName}
+                    disabled={isPending}
+                    className="!w-full min-w-0"
+                  />
+                </div>
+                <GlassButton
+                  type="submit"
                   size="sm"
                   material="tinted"
-                  className="bg-accent text-accent-contrast shrink-0"
-                  icon={<FaIcon icon={faPlus} className="h-3.5 w-3.5" />}
-                  pendingLabel=""
-                  successLabel=""
-                  resetAfter={900}
+                  className="bg-accent text-accent-contrast shrink-0 px-3"
+                  icon={
+                    isPending ? (
+                      <FaIcon icon={faSpinner} spin className="h-3 w-3" />
+                    ) : (
+                      <FaIcon icon={faPlus} className="h-3 w-3" />
+                    )
+                  }
+                  iconPosition="start"
                   disabled={isPending || !newListName.trim()}
-                  onAction={handleCreateList}
-                  onActionError={() => toast.error("Failed to create list")}
                   aria-label="Create list"
                 >
                   Add
-                </GlassActionButton>
+                </GlassButton>
               </div>
             </form>
           </GlassCard>

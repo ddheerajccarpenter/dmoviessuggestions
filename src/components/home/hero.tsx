@@ -161,7 +161,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                     posterPath={current.posterPath}
                     releaseDate={current.releaseDate || null}
                     voteAverage={current.voteAverage || null}
-                    className="bg-white/14 text-white border-white/25 hover:bg-white/22"
+                    className="bg-white/14 !text-white data-[glass-tone=light]:!text-white border-white/25 hover:bg-white/22"
                   />
                 </div>
               </div>

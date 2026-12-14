@@ -9,7 +9,7 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { useRecentSearches } from "@/hooks/use-recent-searches";
-import { GlassActionButton, GlassCard } from "@/components/liquid-glass";
+import { GlassActionButton, GlassButton, GlassCard } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { FaIcon } from "@/components/ui/fa-icon";
 
@@ -64,22 +64,24 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
   return (
     <div className="relative w-full max-w-2xl" ref={dropdownRef}>
       <form onSubmit={onSubmit} className="flex items-center gap-2.5">
-        <GlassInput
-          size="lg"
-          type="text"
-          start={<FaIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5 opacity-60" />}
-          placeholder="Search by title, actor, genre, or mood..."
-          value={value}
-          onValueChange={(next) => {
-            setValue(next);
-            if (next === "" && initialValue !== "") {
-              handleSearch("");
-            }
-          }}
-          onFocus={() => setIsFocused(true)}
-          clearLabel="Clear search"
-          className="flex-1 w-full"
-        />
+        <div className="min-w-0 flex-1">
+          <GlassInput
+            size="lg"
+            type="text"
+            start={<FaIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5 opacity-60" />}
+            placeholder="Search by title, actor, genre, or mood..."
+            value={value}
+            onValueChange={(next) => {
+              setValue(next);
+              if (next === "" && initialValue !== "") {
+                handleSearch("");
+              }
+            }}
+            onFocus={() => setIsFocused(true)}
+            clearLabel="Clear search"
+            className="!w-full min-w-0"
+          />
+        </div>
 
         <GlassActionButton
           type="button"
@@ -122,17 +124,19 @@ export function SearchInput({ initialValue = "" }: { initialValue?: string }) {
                   <FaIcon icon={faClock} className="h-3.5 w-3.5 text-muted shrink-0" />
                   <span className="text-sm text-default truncate">{s}</span>
                 </div>
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="clear"
                   onClick={(e) => {
                     e.stopPropagation();
                     remove(s);
                   }}
-                  className="p-1 text-muted hover:text-default rounded-md hover:bg-surface transition-colors"
+                  className="h-7 w-7 px-0 rounded-full shrink-0"
                   aria-label={`Remove ${s}`}
                 >
                   <FaIcon icon={faXmark} className="h-3 w-3" />
-                </button>
+                </GlassButton>
               </div>
             ))}
           </div>

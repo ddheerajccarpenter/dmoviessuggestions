@@ -67,8 +67,10 @@ export function RecentlyViewedRow() {
                 className="relative flex-shrink-0 w-[130px] sm:w-[155px] md:w-[170px] group"
               >
                 {/* Remove button */}
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -77,14 +79,14 @@ export function RecentlyViewedRow() {
                   aria-label={`Remove ${item.title} from recently viewed`}
                   className={cn(
                     "absolute -top-1.5 -right-1.5 z-20",
-                    "grid h-6 w-6 place-items-center rounded-full shadow-md",
-                    "bg-black/80 text-white backdrop-blur-sm",
+                    "h-6 w-6 px-0 rounded-full shadow-md",
+                    "bg-neutral-900/85 text-white",
                     "opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-150",
-                    "hover:bg-red-500 focus:opacity-100"
+                    "hover:bg-red-600 focus:opacity-100"
                   )}
                 >
-                  <FaIcon icon={faXmark} className="h-3 w-3" />
-                </button>
+                  <FaIcon icon={faXmark} className="h-2.5 w-2.5" />
+                </GlassButton>
 
                 <Link href={href} className="block focus-ring">
                   <div

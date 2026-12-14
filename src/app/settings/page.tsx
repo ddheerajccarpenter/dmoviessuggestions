@@ -215,11 +215,7 @@ export default function SettingsPage() {
             material="clear"
             className="rounded-2xl overflow-hidden divide-y divide-[var(--border)]"
           >
-            <button
-              type="button"
-              onClick={handleClearHistory}
-              className="flex w-full items-center justify-between p-4 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left cursor-pointer"
-            >
+            <div className="flex items-center justify-between gap-4 p-4">
               <div className="flex items-center gap-3">
                 <FaIcon icon={faClock} className="h-4 w-4 text-muted" />
                 <div>
@@ -231,8 +227,18 @@ export default function SettingsPage() {
                   </span>
                 </div>
               </div>
-              <FaIcon icon={faTrash} className="h-3.5 w-3.5 text-faint" />
-            </button>
+              <GlassButton
+                type="button"
+                size="sm"
+                material="clear"
+                onClick={handleClearHistory}
+                icon={<FaIcon icon={faTrash} className="h-3 w-3 text-red-500" />}
+                iconPosition="start"
+                className="shrink-0"
+              >
+                Clear
+              </GlassButton>
+            </div>
 
             <div className="flex items-center gap-3 p-4">
               <FaIcon icon={faShieldHalved} className="h-4 w-4 text-muted shrink-0" />

@@ -5,11 +5,14 @@ import { faLayerGroup, faMagnifyingGlass } from "@fortawesome/free-solid-svg-ico
 import { Logo } from "./logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { UserMenu } from "./user-menu";
+import { useGlobalSearch } from "./global-search";
 import { GlassButton } from "@/components/liquid-glass";
 import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 
 export function TopNav() {
+  const { openSearch } = useGlobalSearch();
+
   return (
     <header
       className={cn(
@@ -41,20 +44,22 @@ export function TopNav() {
           </Link>
         </GlassButton>
 
-        {/* Search */}
+        {/* Instant click-to-open Liquid Glass Search */}
         <GlassButton
-          asChild
+          type="button"
           size="sm"
           material="clear"
+          onClick={() => openSearch()}
           className="h-9 sm:w-auto w-9 px-0 sm:px-3.5 rounded-full gap-2"
-          aria-label="Search"
+          aria-label="Open instant search"
         >
-          <Link href="/search" aria-label="Search">
-            <FaIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline text-xs font-medium text-muted">
-              Search
-            </span>
-          </Link>
+          <FaIcon icon={faMagnifyingGlass} className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline text-xs font-medium text-muted">
+            Search
+          </span>
+          <kbd className="hidden md:inline-flex items-center rounded-md border border-black/10 dark:border-white/15 px-1.5 py-0.5 text-[10px] font-mono text-muted">
+            ⌘K
+          </kbd>
         </GlassButton>
 
         <ThemeToggle />

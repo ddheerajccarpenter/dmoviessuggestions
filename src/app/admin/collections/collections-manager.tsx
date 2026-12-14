@@ -241,7 +241,7 @@ export function CollectionsManager({
                         .replace(/^-|-$/g, "")
                     );
                   }}
-                  className="w-full"
+                  className="!w-full min-w-0"
                   required
                 />
                 <GlassInput
@@ -249,7 +249,7 @@ export function CollectionsManager({
                   placeholder="slug-url"
                   value={slug}
                   onValueChange={setSlug}
-                  className="w-full"
+                  className="!w-full min-w-0"
                   inputClassName="font-mono"
                   required
                 />
@@ -257,27 +257,19 @@ export function CollectionsManager({
                   placeholder="Description / Theme note"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-2xl px-3.5 py-2.5 text-xs bg-subtle border border-default text-default focus:outline-none focus:border-accent h-16 resize-none"
+                  className="w-full rounded-2xl px-3.5 py-2.5 text-xs bg-white/65 dark:bg-white/10 backdrop-blur-md border border-black/10 dark:border-white/15 text-default placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[#3291FF] h-20 resize-none"
                 />
-                <GlassActionButton
-                  type="button"
+                <GlassButton
+                  type="submit"
                   size="sm"
                   material="tinted"
                   className="w-full bg-accent text-accent-contrast justify-center"
                   icon={<FaIcon icon={faPlus} className="h-3.5 w-3.5" />}
-                  pendingLabel="Creating"
-                  successLabel="Created"
-                  resetAfter={1200}
+                  iconPosition="start"
                   disabled={isPending || !name.trim() || !slug.trim()}
-                  onAction={handleCreateCollection}
-                  onActionError={(err) =>
-                    toast.error(
-                      err instanceof Error ? err.message : "Failed to create"
-                    )
-                  }
                 >
-                  Create
-                </GlassActionButton>
+                  Create Collection
+                </GlassButton>
               </div>
             </form>
           </GlassCard>

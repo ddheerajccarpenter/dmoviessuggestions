@@ -717,20 +717,22 @@ export function RoomWorkspaceClient({
                         </div>
                       </div>
 
-                      <GlassActionButton
-                        type="button"
-                        size="lg"
-                        material="tinted"
-                        className="w-full bg-accent text-accent-contrast justify-center"
-                        pendingLabel="Saving"
-                        successLabel="Submitted"
-                        onAction={handlePreferenceSubmit}
-                        onActionError={() =>
-                          toast.error("Failed to submit preferences")
-                        }
-                      >
-                        Submit Preferences
-                      </GlassActionButton>
+                      <div className="flex justify-end pt-1">
+                        <GlassActionButton
+                          type="button"
+                          size="lg"
+                          material="tinted"
+                          className="bg-accent text-accent-contrast"
+                          pendingLabel="Saving"
+                          successLabel="Submitted"
+                          onAction={handlePreferenceSubmit}
+                          onActionError={() =>
+                            toast.error("Failed to submit preferences")
+                          }
+                        >
+                          Submit Preferences
+                        </GlassActionButton>
+                      </div>
                     </form>
                   </GlassCard>
                 )}
