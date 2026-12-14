@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
+import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
+import { MediaImage } from "@/components/ui/media-image";
+import { swipeDirection, swipeQueue, type Decision } from "@/lib/swipe-queue";
+import { CacheStorage } from "@/lib/cache";
 import Link from "next/link";
 import { useSafeAuth } from "@/lib/auth-client";
 import {
   motion,
   useMotionValue,
+  useReducedMotion,
   useTransform,
   AnimatePresence,
 } from "framer-motion";
@@ -17,15 +20,14 @@ import {
   faWandMagicSparkles,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
-import { getSwipeCandidates, saveSwipe } from "@/lib/actions";
-import { posterUrl } from "@/lib/image";
+import { getSwipeCandidates, saveSwipeBatch } from "@/lib/actions";
+import { backdropUrl, posterUrl } from "@/lib/image";
 import { useSwipeCache } from "@/hooks/use-swipe-cache";
 import {
   GlassBadge,
   GlassButton,
   GlassCard,
 } from "@/components/liquid-glass";
-import { toast } from "@/components/liquid-glass/glass-toast";
 import { FaIcon } from "@/components/ui/fa-icon";
 import SwipeLoading from "./loading";
 import { cn } from "@/lib/utils";
@@ -34,103 +36,100 @@ function mediaKey(item: { id: number; mediaType?: string }) {
   return `${item.mediaType || "movie"}:${item.id}`;
 }
 
+const queues = new Map<string, ReturnType<typeof swipeQueue>>();
+function queueFor(owner: string) {
+  const existing = queues.get(owner);
+  if (existing) return existing;
+  const key = "dm:pending-swipes:" + owner;
+  const queue = swipeQueue(
+    CacheStorage.get<Decision[]>(key) ?? [],
+    items => items.length ? CacheStorage.set(key, items) : CacheStorage.remove(key),
+    items => saveSwipeBatch(owner, items),
+  );
+  queues.set(owner, queue);
+  return queue;
+}
+
 export default function SwipePage() {
-  const { isSignedIn, isLoaded, userId } = useSafeAuth();
+  const { isLoaded, userId } = useSafeAuth();
+  if (!isLoaded) return <SwipeLoading />;
+  return <SwipeSession key={userId ?? "guest"} userId={userId} />;
+}
+
+function SwipeSession({ userId }: { userId: string | null }) {
+  const isSignedIn = !!userId;
+  const [queue] = useState(() => queueFor(userId ?? "guest"));
+  const status = useSyncExternalStore(queue.subscribe, queue.status, () => "idle");
   const { getCachedDeck, saveDeck } = useSwipeCache();
+  const [loadError, setLoadError] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [exhausted, setExhausted] = useState(false);
+  const [exiting, setExiting] = useState(false);
+  const changing = useRef(false);
   const [deck, setDeck] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [swipeCount, setSwipeCount] = useState(0);
 
   const sessionSwipedRef = useRef<Set<string>>(new Set());
-  const fetchingMoreRef = useRef(false);
+  const generation = useRef(0);
+  useEffect(() => {
+    if (!userId) return;
+    for (const item of queue.pending()) sessionSwipedRef.current.add(`${item.mediaType}:${item.mediaId}`);
+    const cached = getCachedDeck(userId).filter(item => !sessionSwipedRef.current.has(mediaKey(item)));
+    setDeck(cached);
+    setLoading(false);
+    const retry = () => void queue.flush();
+    retry();
+    window.addEventListener("online", retry);
+    return () => {
+      generation.current++;
+      window.removeEventListener("online", retry);
+    };
+  }, [userId, getCachedDeck, queue]);
+
+  // Refill outside state updaters. One in-flight request survives rapid card changes.
+  useEffect(() => {
+    if (!userId || loading || fetching || loadError || exhausted || deck.length >= 5) return;
+    const current = ++generation.current;
+    setFetching(true);
+    const excluded = new Set([...deck.map(mediaKey), ...sessionSwipedRef.current]);
+    getSwipeCandidates([...excluded]).then(items => {
+      if (current !== generation.current) return;
+      const fresh = items.filter(item => !excluded.has(mediaKey(item)) && !sessionSwipedRef.current.has(mediaKey(item)));
+      if (fresh.length) setDeck(prev => [...prev, ...fresh]);
+      else setExhausted(true);
+    }).catch(() => {
+      if (current === generation.current) setLoadError(true);
+    }).finally(() => {
+      if (current === generation.current) setFetching(false);
+    });
+  }, [userId, deck, loading, fetching, exhausted, loadError]);
 
   useEffect(() => {
-    if (!isLoaded) return;
-    if (!isSignedIn || !userId) {
-      setLoading(false);
-      return;
-    }
-
-    const cached = getCachedDeck(userId);
-    if (cached && cached.length > 0) {
-      setDeck(cached);
-      setLoading(false);
-    } else {
-      getSwipeCandidates()
-        .then((items) => {
-          setDeck(items);
-          saveDeck(items, userId);
-        })
-        .catch(() => {
-          toast.error("Could not load swipe candidates");
-        })
-        .finally(() => setLoading(false));
-    }
-  }, [isSignedIn, isLoaded, userId, getCachedDeck, saveDeck]);
-
-  const loadMoreCandidates = useCallback(
-    async (currentDeck: any[]) => {
-      if (fetchingMoreRef.current || !userId) return;
-      fetchingMoreRef.current = true;
-
-      try {
-        const excludeKeys = [
-          ...currentDeck.map(mediaKey),
-          ...Array.from(sessionSwipedRef.current),
-        ];
-        const items = await getSwipeCandidates(excludeKeys);
-        if (items.length === 0) return;
-
-        setDeck((prev) => {
-          const existingKeys = new Set([
-            ...prev.map(mediaKey),
-            ...Array.from(sessionSwipedRef.current),
-          ]);
-          const fresh = items.filter((item) => !existingKeys.has(mediaKey(item)));
-          if (fresh.length === 0) return prev;
-          const newDeck = [...prev, ...fresh];
-          saveDeck(newDeck, userId);
-          return newDeck;
-        });
-      } catch (err) {
-        console.error(err);
-      } finally {
-        fetchingMoreRef.current = false;
-      }
-    },
-    [saveDeck, userId]
-  );
+    if (!userId || loading) return;
+    const persist = () => saveDeck(deck, userId);
+    const timer = setTimeout(persist, 220);
+    window.addEventListener("pagehide", persist);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", persist);
+    };
+  }, [deck, userId, loading, saveDeck]);
 
   const handleSwipeAction = useCallback(
     (item: any, direction: "like" | "dislike") => {
       const key = mediaKey(item);
-      if (sessionSwipedRef.current.has(key)) return;
+      if (changing.current || !userId || deck[0] !== item || sessionSwipedRef.current.has(key)) return;
+      if (!queue.accept({
+        id: crypto.randomUUID(), mediaId: item.id, mediaType: item.mediaType || "movie",
+        title: item.title, posterPath: item.posterPath, genreIds: item.genreIds ?? [], direction,
+      })) return;
+      changing.current = true;
+      setExiting(true);
       sessionSwipedRef.current.add(key);
-      setSwipeCount((prev) => prev + 1);
-
-      setDeck((prev) => {
-        const nextDeck = prev.filter((card) => mediaKey(card) !== key);
-        saveDeck(nextDeck, userId);
-
-        if (nextDeck.length < 5) {
-          void loadMoreCandidates(nextDeck);
-        }
-        return nextDeck;
-      });
-
-      void saveSwipe(
-        item.id,
-        item.mediaType || "movie",
-        item.title,
-        item.posterPath,
-        item.genreIds || [],
-        direction
-      ).catch((err) => {
-        console.error(err);
-        toast.error("Failed to save swipe");
-      });
-    },
-    [loadMoreCandidates, saveDeck, userId]
+      setSwipeCount(prev => prev + 1);
+      setDeck(prev => prev.slice(1));
+    }, [deck, userId, queue]
   );
 
   useEffect(() => {
@@ -151,7 +150,7 @@ export default function SwipePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [deck, isSignedIn, handleSwipeAction]);
 
-  if (!isLoaded || loading) {
+  if (isSignedIn && (loading || (!deck.length && !exhausted && !loadError && !swipeCount))) {
     return <SwipeLoading />;
   }
 
@@ -189,7 +188,7 @@ export default function SwipePage() {
 
   const activeCard = deck[0];
   const nextCard = deck[1];
-  const nextPoster = nextCard ? posterUrl(nextCard.posterPath, "md") : null;
+  const nextPoster = nextCard ? posterUrl(nextCard.posterPath, "lg") ?? backdropUrl(nextCard.backdropPath, "md") : null;
 
   return (
     <div className="relative mx-auto max-w-md px-4 py-4 sm:py-6 flex flex-col min-h-[calc(100dvh-11rem)] justify-between">
@@ -201,6 +200,12 @@ export default function SwipePage() {
         <span>{swipeCount} swiped<span className="hidden sm:inline"> · ← / → keys</span></span>
       </div>
 
+      {(loadError || status === "failed") && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          {status === "failed" ? "Some choices haven’t synced." : "Couldn’t load more titles."}
+          <button className="min-h-11 underline" onClick={() => { setLoadError(false); void queue.flush(); }}>Retry</button>
+        </div>
+      )}
       {/* Card Stack container */}
       <div className="relative flex-1 flex items-center justify-center min-h-[var(--swipe-height)]">
         {nextCard && (
@@ -209,18 +214,25 @@ export default function SwipePage() {
             className="absolute w-full max-w-[330px] sm:max-w-[360px] h-[var(--swipe-height)] overflow-hidden rounded-3xl border border-default bg-surface scale-[0.94] translate-y-3 opacity-60 pointer-events-none"
           >
             {nextPoster && (
-              <Image src={nextPoster} alt="" fill className="object-cover" />
+              <MediaImage src={nextPoster} fallbackSrc={backdropUrl(nextCard.backdropPath, "md")} sizes="(max-width: 390px) 90vw, 360px" loading="eager" alt="" fill className="object-cover" />
             )}
             <div className="absolute inset-0 bg-black/45" />
           </div>
         )}
-        <AnimatePresence>
+        <AnimatePresence initial={false} mode="wait" onExitComplete={() => {
+          changing.current = false;
+          setExiting(false);
+        }}>
           {activeCard ? (
             <SwipeCard
               key={mediaKey(activeCard)}
               item={activeCard}
               onSwipe={(dir) => handleSwipeAction(activeCard, dir)}
             />
+          ) : !exhausted || status !== "idle" ? (
+            <p key="progress" role="status" className="text-sm text-muted">
+              {status === "failed" || loadError ? "Waiting for retry" : status === "saving" ? "Saving your choices…" : "Finding more titles…"}
+            </p>
           ) : (
             <GlassCard
               material="clear"
@@ -258,6 +270,7 @@ export default function SwipePage() {
             type="button"
             material="clear"
             size="xl"
+            disabled={exiting}
             onClick={() => handleSwipeAction(activeCard, "dislike")}
             className="h-14 w-14 px-0 rounded-full text-red-500"
             aria-label="Dislike"
@@ -269,6 +282,7 @@ export default function SwipePage() {
             type="button"
             material="tinted"
             size="xl"
+            disabled={exiting}
             onClick={() => handleSwipeAction(activeCard, "like")}
             className="h-14 w-14 px-0 rounded-full bg-accent text-accent-contrast"
             aria-label="Like"
@@ -288,6 +302,7 @@ function SwipeCard({
   item: any;
   onSwipe: (dir: "like" | "dislike") => void;
 }) {
+  const reduced = useReducedMotion();
   const x = useMotionValue(0);
 
 
@@ -296,16 +311,13 @@ function SwipeCard({
   const likeOpacity = useTransform(x, [0, 80], [0, 1]);
   const dislikeOpacity = useTransform(x, [-80, 0], [1, 0]);
 
-  const handleDragEnd = (_: any, info: any) => {
-    const swipeThreshold = 90;
-    if (info.offset.x > swipeThreshold) {
-      onSwipe("like");
-    } else if (info.offset.x < -swipeThreshold) {
-      onSwipe("dislike");
-    }
+  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: { offset: { x: number; y: number } }) => {
+    const direction = swipeDirection(info.offset.x, info.offset.y, event.type.endsWith("cancel"));
+    if (direction) onSwipe(direction);
   };
 
-  const poster = posterUrl(item.posterPath, "lg");
+  const fallback = backdropUrl(item.backdropPath, "md");
+  const poster = posterUrl(item.posterPath, "lg") ?? fallback;
 
   return (
     <motion.div
@@ -320,12 +332,13 @@ function SwipeCard({
         "absolute w-full max-w-[330px] sm:max-w-[360px] h-[var(--swipe-height)] overflow-hidden rounded-3xl cursor-grab touch-pan-y",
         "border border-default bg-surface shadow-elevated select-none"
       )}
-      exit={{ scale: 0.88, opacity: 0, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
+      exit={{ scale: reduced ? 1 : 0.94, opacity: 0, transition: { duration: reduced ? 0 : 0.14, ease: [0.23, 1, 0.32, 1] } }}
     >
       {/* Background Poster */}
       <div className="absolute inset-0 z-0 bg-subtle">
         {poster ? (
-          <Image
+          <MediaImage
+            fallbackSrc={fallback}
             src={poster}
             alt={item.title}
             draggable={false}
@@ -381,7 +394,7 @@ function SwipeCard({
               ? `/series/${item.id}`
               : `/movies/${item.id}`
           }
-          className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline w-fit pt-1"
+          className="mt-1 flex items-center gap-1.5 text-xs font-semibold min-h-11 text-amber-300 hover:underline w-fit pt-1"
         >
           <FaIcon icon={faCircleInfo} className="h-3.5 w-3.5" />
           View Details

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCardReturn } from "@/lib/use-card-return";
 import { useRef, useCallback, type MouseEvent } from "react";
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/fa-icon";
@@ -20,6 +21,7 @@ export function MovieRow({
   items: MovieCardItem[];
   loading?: boolean;
 }) {
+  const cardReturn = useCardReturn("row:" + title + ":" + !!items.length);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const scrollBy = useCallback((dir: "left" | "right") => {
@@ -57,7 +59,7 @@ export function MovieRow({
         </div>
 
         {/* Scroller Container */}
-        <div className="relative mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
+        <div {...cardReturn} className="relative mx-auto max-w-page px-4 sm:px-6 lg:px-8 xl:px-12">
           <ScrollButton
             dir="left"
             onClick={() => scrollBy("left")}

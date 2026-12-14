@@ -115,7 +115,16 @@ export function RoomWorkspaceClient({
   const [winnerTrailer, setWinnerTrailer] = useState<string | null>(null);
   const [confirmLeave] = useState(() => createConfirm());
 
-  const isFetchingRef = useRef(false);
+  const requestId = useRef(0);
+  const fetching = useRef(false);
+  const [offline, setOffline] = useState(false);
+  const [manualCopy, setManualCopy] = useState("");
+  const copyTimers = useRef<{code?: number; link?: number}>({});
+  useEffect(() => () => {
+    requestId.current++;
+    fetching.current = false;
+    Object.values(copyTimers.current).forEach(timer => clearTimeout(timer));
+  }, [roomId]);
   const lastRecsRevisionRef = useRef<string>("");
 
   const { room, members, preferences, votes } = details;
@@ -124,44 +133,46 @@ export function RoomWorkspaceClient({
   const hasSubmittedPrefs = myPref?.submitted || false;
 
   const refreshRoom = useCallback(
-    async (forceRecs = false) => {
-      if (isFetchingRef.current) return;
-      isFetchingRef.current = true;
+    async (forceRecs = false, background = false) => {
+      // A mutation must supersede a slow poll, never disappear behind it.
+      if (background && fetching.current) return;
+      const token = ++requestId.current;
+      fetching.current = true;
       try {
-        const nextDetails = await getRoomDetails(roomId);
-        if (nextDetails) {
-          setDetails(nextDetails);
-          if (
-            nextDetails.room.status === "voting" &&
-            (forceRecs ||
-              nextDetails.revisionKey !== lastRecsRevisionRef.current)
-          ) {
-            const recs = await getRoomRecommendations(roomId);
-            setRecommendations(recs as EnrichedRecommendation[]);
-            lastRecsRevisionRef.current = nextDetails.revisionKey;
-          }
+        const next = await getRoomDetails(roomId);
+        if (token !== requestId.current) return;
+        if (!next) throw new Error("Room unavailable");
+        setDetails((old: typeof next) => JSON.stringify(old) === JSON.stringify(next) ? old : next);
+        if (next.room.status === "voting" && (forceRecs || next.revisionKey !== lastRecsRevisionRef.current)) {
+          const recs = await getRoomRecommendations(roomId);
+          if (token !== requestId.current) return;
+          setRecommendations(recs as EnrichedRecommendation[]);
+          lastRecsRevisionRef.current = next.revisionKey;
         }
-      } catch (err) {
-        console.error("Polling error:", err);
+        setOffline(false);
+      } catch {
+        if (token !== requestId.current) return;
+        setOffline(true);
+        if (!background) throw new Error("Could not refresh room");
       } finally {
-        isFetchingRef.current = false;
+        if (token === requestId.current) fetching.current = false;
       }
     },
     [roomId]
   );
 
   useEffect(() => {
-    void refreshRoom(room.status === "voting");
+    if (room.status === "voting") void refreshRoom(true, true);
 
     if (room.status === "finished") return;
 
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
-      void refreshRoom();
+      void refreshRoom(false, true);
     }, 5000);
 
     const onVisibility = () => {
-      if (!document.hidden) void refreshRoom();
+      if (!document.hidden) void refreshRoom(false, true);
     };
     document.addEventListener("visibilitychange", onVisibility);
 
@@ -172,6 +183,7 @@ export function RoomWorkspaceClient({
   }, [room.status, refreshRoom]);
 
   useEffect(() => {
+    let stale = false;
     if (room.status === "finished" && room.winner_media_id) {
       const fetchWinnerData = async () => {
         const id = room.winner_media_id;
@@ -181,6 +193,7 @@ export function RoomWorkspaceClient({
             getWatchProviders(id, type),
             getMediaVideos(id, type),
           ]);
+          if (stale) return;
           setWinnerProviders(providers || []);
           const tr = videos?.find(
             (v: any) =>
@@ -194,22 +207,27 @@ export function RoomWorkspaceClient({
       };
       void fetchWinnerData();
     }
+    return () => { stale = true; };
   }, [room.status, room.winner_media_id, room.winner_media_type]);
 
-  const copyCode = async () => {
-    await navigator.clipboard.writeText(room.code);
-    setCopiedCode(true);
-    toast.success("Room code copied");
-    setTimeout(() => setCopiedCode(false), 2000);
+  const copy = async (kind: "code" | "link") => {
+    const code = kind === "code";
+    const value = code ? room.code : `${location.origin}/rooms?code=${encodeURIComponent(room.code)}`;
+    const mark = code ? setCopiedCode : setCopiedLink;
+    clearTimeout(copyTimers.current[kind]);
+    try {
+      await navigator.clipboard.writeText(value);
+      setManualCopy("");
+      mark(true);
+      toast.success(code ? "Room code copied" : "Invite link copied");
+      copyTimers.current[kind] = window.setTimeout(() => mark(false), 2000);
+    } catch {
+      mark(false);
+      setManualCopy(value);
+    }
   };
-
-  const copyLink = async () => {
-    const link = `${window.location.origin}/rooms?code=${room.code}`;
-    await navigator.clipboard.writeText(link);
-    setCopiedLink(true);
-    toast.success("Invite link copied");
-    setTimeout(() => setCopiedLink(false), 2000);
-  };
+  const copyCode = () => copy("code");
+  const copyLink = () => copy("link");
 
   const handleLeave = async () => {
     const ok = await confirmLeave();
@@ -218,7 +236,7 @@ export function RoomWorkspaceClient({
       await leaveRoom(roomId);
       router.push("/rooms");
     } catch (err: any) {
-      toast.error(err?.message || "Could not leave room");
+      toast.error("Could not leave room. Try again.");
     }
   };
 
@@ -407,14 +425,23 @@ export function RoomWorkspaceClient({
       </GlassDialog>
 
       <div className="mx-auto max-w-page px-4 py-8 sm:px-6 lg:px-8 xl:px-12 space-y-8 fade-in-up">
+        {offline && (
+          <p role="alert" className="text-sm">Room updates paused. <button className="min-h-11 underline" onClick={() => void refreshRoom(true, true)}>Retry</button></p>
+        )}
+        {manualCopy && (
+          <label className="block text-sm">
+            Select and copy this invitation
+            <input readOnly value={manualCopy} autoFocus onFocus={e => e.target.select()} className="mt-2 block min-h-11 w-full rounded-xl bg-subtle px-3" />
+          </label>
+        )}
         {/* Header Info */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-default">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 max-w-full space-y-1.5 [overflow-wrap:anywhere]">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/rooms"
                 aria-label="Back to rooms"
-                className="text-soft hover:text-default transition-colors rounded-md p-1 focus-ring"
+                className="grid size-11 place-items-center text-soft hover:text-default transition-colors rounded-md p-1 focus-ring"
               >
                 <FaIcon icon={faArrowLeft} className="h-3.5 w-3.5" />
               </Link>
@@ -438,7 +465,7 @@ export function RoomWorkspaceClient({
               }
               iconPosition="start"
             >
-              Copy Code
+              {copiedCode ? "Copied" : "Copy Code"}
             </GlassButton>
             <GlassButton
               size="sm"
@@ -449,7 +476,7 @@ export function RoomWorkspaceClient({
               }
               iconPosition="start"
             >
-              Copy Link
+              {copiedLink ? "Copied" : "Copy Link"}
             </GlassButton>
             <GlassButton size="sm" material="clear" onClick={handleLeave}>
               Leave
@@ -487,10 +514,10 @@ export function RoomWorkspaceClient({
                     size="sm"
                     material="clear"
                     onClick={copyCode}
-                    className="px-2.5"
+                    className="size-11 px-0"
                     aria-label="Copy room code"
                   >
-                    <FaIcon icon={faCopy} className="h-3.5 w-3.5" />
+                    <FaIcon icon={copiedCode ? faCheck : faCopy} className="h-3.5 w-3.5" />
                   </GlassButton>
                 </div>
 
@@ -504,7 +531,7 @@ export function RoomWorkspaceClient({
                     onAction={() => handleStatusChange("preferences")}
                     onActionError={() => toast.error("Failed to start session")}
                   >
-                    Start Preference Collection
+                    Start preferences
                   </GlassActionButton>
                 ) : (
                   <p className="text-xs text-muted italic">
@@ -553,7 +580,7 @@ export function RoomWorkspaceClient({
                           toast.error("Failed to start voting")
                         }
                       >
-                        Calculate &amp; Start Match Voting
+                        Start match voting
                       </GlassActionButton>
                     )}
                   </GlassCard>

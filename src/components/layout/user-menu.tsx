@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountAvatar } from "@/components/ui/account-avatar";
 import { useAuthActions, useSafeUser } from "@/lib/auth-client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,7 +25,7 @@ import {
 import { FaIcon } from "@/components/ui/fa-icon";
 
 export function UserMenu() {
-  const { isSignedIn, user } = useSafeUser();
+  const { isSignedIn, isLoaded, user } = useSafeUser();
   const { signOut } = useAuthActions();
   const pathname = usePathname();
   const router = useRouter();
@@ -34,6 +35,8 @@ export function UserMenu() {
       ? `/sign-in?redirectTo=${encodeURIComponent(pathname)}`
       : "/sign-in";
 
+  if (!isLoaded) return <span className="size-11 shrink-0 rounded-full bg-subtle sm:w-24" aria-label="Loading account" role="status" />;
+  if (!isSignedIn && (pathname === "/sign-in" || pathname === "/sign-up")) return null;
   if (!isSignedIn) {
     return (
       <Link href={signInHref} aria-label="Sign In" className="nav-action sm:w-auto sm:gap-2 sm:px-4">
@@ -75,27 +78,16 @@ export function UserMenu() {
   ];
 
   return (
-    <GlassDropdownMenu tempo="quick">
+    <GlassDropdownMenu stable tempo="quick">
       <GlassDropdownMenuTrigger
         aria-label="Account menu"
         className="h-11! w-11 px-0! gap-1.5 sm:w-auto sm:px-3!"
       >
-        {user?.imageUrl ? (
-          <img
-            src={user.imageUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="h-6 w-6 rounded-full object-cover"
-          />
-        ) : (
-          <div className="grid h-6 w-6 place-items-center rounded-full bg-surface text-muted">
-            <FaIcon icon={faUser} className="h-3 w-3" />
-          </div>
-        )}
+        <AccountAvatar src={user?.imageUrl} name={user?.fullName || user?.email} className="size-6 text-sm" />
         <FaIcon icon={faChevronDown} className="hidden size-3 opacity-70 sm:block" />
       </GlassDropdownMenuTrigger>
 
-      <GlassDropdownMenuContent align="end" className="w-56">
+      <GlassDropdownMenuContent align="end" className="w-64">
         <div className="px-3 py-2 border-b border-black/10 dark:border-white/10 mb-1">
           <p className="text-sm font-semibold truncate">
             {user?.fullName || "User"}
@@ -106,6 +98,7 @@ export function UserMenu() {
         {menuItems.map(({ href, label, icon }) => (
           <GlassDropdownMenuItem
             key={href}
+            aria-current={pathname === href ? "page" : undefined}
             onSelect={() => router.push(href)}
             className="gap-2.5"
           >

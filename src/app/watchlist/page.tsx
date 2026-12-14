@@ -7,21 +7,30 @@ import { connection } from "next/server";
 
 import WatchlistLoading from "./loading";
 
-export default function WatchlistPage() {
+type Props = { searchParams: Promise<{ list?: string }> };
+
+export default function WatchlistPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<WatchlistLoading />}>
-      <WatchlistLoader />
+      <WatchlistLoader searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function WatchlistLoader() {
+async function WatchlistLoader({ searchParams }: Props) {
   await connection();
   const profile = await getProfile();
   if (!profile) {
-    redirect("/sign-in");
+    const { list } = await searchParams;
+    const target = list ? "/watchlist?list=" + encodeURIComponent(list) : "/watchlist";
+    redirect("/sign-in?redirectTo=" + encodeURIComponent(target));
   }
 
-  const initialWatchlists = await getWatchlists();
-  return <WatchlistManager initialWatchlists={initialWatchlists} />;
+  const [{ list }, initialWatchlists] = await Promise.all([searchParams, getWatchlists()]);
+  if (!initialWatchlists) return (
+    <div role="alert" className="p-8 text-center">
+      Couldn’t load your lists. <a className="underline" href="">Try again</a>
+    </div>
+  );
+  return <WatchlistManager key={profile.id} owner={profile.id} initialListId={list} initialWatchlists={initialWatchlists} />;
 }

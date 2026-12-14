@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { LIST_NAME_LIMIT, listNameError } from "@/lib/ui-state";
+import { useState, useEffect, useRef } from "react";
 import { useSafeAuth } from "@/lib/auth-client";
 import { usePathname, useRouter } from "next/navigation";
 import { faBookmark, faPlus, faSpinner } from "@fortawesome/free-solid-svg-icons";
@@ -31,9 +32,16 @@ interface WatchlistButtonProps {
   voteAverage: number | null;
   className?: string;
   compact?: boolean;
+  onPickerChange?: (open: boolean) => void;
 }
 
-export function WatchlistButton({
+export function WatchlistButton(props: WatchlistButtonProps) {
+  const { userId } = useSafeAuth();
+  return <ListPicker key={`${userId}:${props.mediaType}:${props.mediaId}`} {...props} />;
+}
+
+function ListPicker({
+  onPickerChange,
   mediaId,
   mediaType,
   title,
@@ -43,32 +51,36 @@ export function WatchlistButton({
   className,
   compact = false,
 }: WatchlistButtonProps) {
-  const { isSignedIn } = useSafeAuth();
+  const { isSignedIn, isLoaded } = useSafeAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState<string>();
+  const loaded = useRef(false);
   const [creating, setCreating] = useState(false);
   const [watchlists, setWatchlists] = useState<
     { id: string; name: string; contains: boolean }[]
   >([]);
   const [newListName, setNewListName] = useState("");
 
-  useEffect(() => {
-    setWatchlists([]);
-    setIsOpen(false);
-  }, [mediaId, mediaType]);
+  const nameError = newListName && listNameError(newListName, watchlists);
+  const shouldFetch = isSignedIn && (!compact || isOpen);
+  useEffect(() => () => onPickerChange?.(false), [onPickerChange]);
 
   useEffect(() => {
-    if (!isOpen || !isSignedIn) return;
+    if (!shouldFetch || loaded.current) return;
+    setFailed(false);
     let cancelled = false;
     setLoading(true);
     getWatchlistsContainingItem(mediaId, mediaType)
       .then((lists) => {
-        if (!cancelled) setWatchlists(lists);
+        if (!cancelled) { loaded.current = true; setWatchlists(lists); }
       })
       .catch(() => {
-        if (!cancelled) toast.error("Could not load watchlists");
+        if (!cancelled) setFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -76,12 +88,14 @@ export function WatchlistButton({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, isSignedIn, mediaId, mediaType]);
+  }, [shouldFetch, attempt, mediaId, mediaType]);
 
-  const handleToggle = async (watchlistId: string) => {
+  const handleToggle = async (watchlistId: string, desired: boolean) => {
+    if (busy) return;
+    setBusy(watchlistId);
     setWatchlists((prev) =>
       prev.map((wl) =>
-        wl.id === watchlistId ? { ...wl, contains: !wl.contains } : wl
+        wl.id === watchlistId ? { ...wl, contains: desired } : wl
       )
     );
 
@@ -93,31 +107,32 @@ export function WatchlistButton({
         posterPath,
         releaseDate,
         voteAverage,
-      });
+      }, desired);
       toast.success(res.added ? "Added to watchlist" : "Removed from watchlist");
     } catch (err) {
       console.error(err);
       toast.error("Failed to update watchlist");
       setWatchlists((prev) =>
         prev.map((wl) =>
-          wl.id === watchlistId ? { ...wl, contains: !wl.contains } : wl
+          wl.id === watchlistId ? { ...wl, contains: !desired } : wl
         )
       );
+    } finally {
+      setBusy(undefined);
     }
   };
 
   const handleCreateList = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const trimmed = newListName.trim();
-    if (!trimmed || creating) return;
+    if (!trimmed || creating || busy || nameError || loading || failed) return;
 
     setCreating(true);
     try {
       const newList = await createWatchlist(trimmed);
       setNewListName("");
-      const updatedLists = await getWatchlistsContainingItem(mediaId, mediaType);
-      setWatchlists(updatedLists);
-      await handleToggle(newList.id);
+      setWatchlists(prev => [...prev, { id: newList.id, name: newList.name, contains: false }]);
+      await handleToggle(newList.id, true);
     } catch (err) {
       console.error(err);
       toast.error("Could not create list");
@@ -128,7 +143,7 @@ export function WatchlistButton({
 
   const isInAnyList = watchlists.some((wl) => wl.contains);
 
-  const action = isInAnyList ? "Saved" : "Save to Watchlist";
+  const action = isInAnyList ? "Saved" : isSignedIn && !compact && (failed || loading) ? "Manage lists" : "Save to Watchlist";
   const label = compact && !isInAnyList ? (
     <span>Save<span className="hidden sm:inline"> to Watchlist</span></span>
   ) : action;
@@ -138,6 +153,7 @@ export function WatchlistButton({
     return (
       <GlassButton
         type="button"
+        disabled={!isLoaded}
         material="clear"
         onClick={() =>
           router.push(
@@ -157,19 +173,23 @@ export function WatchlistButton({
   return (
     <GlassPopover
       open={isOpen}
-      onOpenChange={setIsOpen}
+      stable
+      onOpenChange={open => {
+        setIsOpen(open);
+        onPickerChange?.(open);
+      }}
       from="bottom"
       tempo="quick"
     >
       <GlassPopoverTrigger
-        aria-label={action}
+        aria-label={`${action} · ${title}`}
         className={cn(
           "h-10 px-4 text-sm font-semibold",
           isInAnyList && "text-accent",
           buttonClass
         )}
       >
-        <FaIcon icon={faBookmark} className={cn("h-3.5 w-3.5", isInAnyList && "text-accent")} />
+        <FaIcon icon={faBookmark} className={cn("h-3.5 w-3.5", isInAnyList && "bookmark-confirm text-amber-500")} />
         <span>{label}</span>
       </GlassPopoverTrigger>
 
@@ -180,12 +200,17 @@ export function WatchlistButton({
         sideOffset={8}
         className="w-80 max-h-[min(26rem,70dvh)] overflow-y-auto overscroll-contain"
       >
-        <GlassPopoverTitle className="text-xs font-semibold uppercase tracking-wider opacity-70">
-          Add to Playlist
+        <GlassPopoverTitle className="text-sm font-semibold [overflow-wrap:anywhere]">
+          Save “{title}” to
         </GlassPopoverTitle>
 
-        {loading ? (
-          <div className="flex h-16 items-center justify-center">
+        {failed ? (
+          <div role="alert" className="text-sm">
+            Couldn’t load your lists.
+            <button type="button" className="min-h-11 px-2 underline" onClick={() => setAttempt(n => n + 1)}>Retry</button>
+          </div>
+        ) : loading ? (
+          <div role="status" aria-label="Loading lists" className="flex h-16 items-center justify-center">
             <FaIcon icon={faSpinner} spin className="h-4 w-4 opacity-60" />
           </div>
         ) : (
@@ -193,11 +218,12 @@ export function WatchlistButton({
             {watchlists.map((wl) => (
               <div
                 key={wl.id}
-                className="flex items-center justify-between rounded-xl px-2.5 py-2 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                className="flex min-h-11 [overflow-wrap:anywhere] items-center justify-between rounded-xl px-2.5 py-2 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
                 <Checkbox
                   checked={wl.contains}
-                  onChange={() => handleToggle(wl.id)}
+                  disabled={!!busy || creating}
+                  onChange={checked => handleToggle(wl.id, checked)}
                   label={wl.name}
                   size="sm"
                 />
@@ -217,7 +243,9 @@ export function WatchlistButton({
         >
           <div className="min-w-0 flex-1">
             <GlassInput
-              size="sm"
+              size="lg"
+              aria-label="New list name"
+              maxLength={LIST_NAME_LIMIT}
               clearable={false}
               placeholder="New list name…"
               value={newListName}
@@ -230,7 +258,7 @@ export function WatchlistButton({
             type="submit"
             size="sm"
             material="tinted"
-            className="bg-accent text-accent-contrast shrink-0 px-3"
+            className="min-h-11 bg-accent text-accent-contrast shrink-0 px-3"
             icon={
               creating ? (
                 <FaIcon icon={faSpinner} spin className="h-3 w-3" />
@@ -239,12 +267,13 @@ export function WatchlistButton({
               )
             }
             iconPosition="start"
-            disabled={creating || !newListName.trim()}
+            disabled={creating || !newListName.trim() || !!nameError || !!busy || loading || failed}
             aria-label="Create list"
           >
             Add
           </GlassButton>
         </form>
+        {nameError && <p role="status" className="text-sm text-muted">{nameError}</p>}
       </GlassPopoverContent>
     </GlassPopover>
   );

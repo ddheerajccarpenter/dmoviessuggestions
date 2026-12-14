@@ -66,11 +66,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     let active = true;
+    let sessionReceived = false;
 
     supabase.auth
       .getUser()
       .then(({ data, error }) => {
-        if (!active) return;
+        if (!active || sessionReceived) return;
         if (error) {
           setUser(null);
         } else {
@@ -79,7 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsLoaded(true);
       })
       .catch(() => {
-        if (!active) return;
+        if (!active || sessionReceived) return;
         setUser(null);
         setIsLoaded(true);
       });
@@ -88,6 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
+      sessionReceived = true;
       setUser(mapSupabaseUser(session?.user ?? null));
       setIsLoaded(true);
     });

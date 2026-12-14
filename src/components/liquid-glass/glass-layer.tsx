@@ -148,6 +148,8 @@ export type GlassOptics = {
 }
 
 export type GlassLayerProps = {
+  /** Keep the frosted base at rest. Only interactive controls need this option. */
+  interactive?: boolean
   /**
    * `clear`: transparent glass that bends the page behind it (default).
    * `tinted`: glass painted in the host's own CSS background colour, with light and shadow.
@@ -507,6 +509,7 @@ export function GlassStyles() {
 }
 
 export function GlassLayer({
+  interactive = false,
   material = 'clear',
   droplet = 'none',
   tint = 0.6,
@@ -525,6 +528,38 @@ export function GlassLayer({
   optics,
 }: GlassLayerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const marker = useRef<HTMLSpanElement>(null)
+  const [engaged, setEngaged] = useState(false)
+  const renderLens = !interactive || engaged
+  useEffect(() => {
+    if (!interactive) return
+    const host = marker.current?.parentElement
+    if (!host) return
+    const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+    let timer: number | undefined
+    const wake = () => {
+      clearTimeout(timer)
+      setEngaged(motion.matches)
+    }
+    const rest = () => {
+      clearTimeout(timer)
+      // Let the release spring finish, then unregister the view, snapshot and listeners.
+      timer = window.setTimeout(() => setEngaged(false), 420)
+    }
+    host.addEventListener('pointerenter', wake)
+    host.addEventListener('pointerleave', rest)
+    host.addEventListener('pointercancel', rest)
+    host.addEventListener('focusin', wake)
+    host.addEventListener('focusout', rest)
+    return () => {
+      clearTimeout(timer)
+      host.removeEventListener('pointerenter', wake)
+      host.removeEventListener('pointerleave', rest)
+      host.removeEventListener('pointercancel', rest)
+      host.removeEventListener('focusin', wake)
+      host.removeEventListener('focusout', rest)
+    }
+  }, [interactive])
   // The droplet mode changes without rebuilding the glass, so the change itself animates.
   const dropletRef = useRef(droplet)
   dropletRef.current = droplet
@@ -559,7 +594,7 @@ export function GlassLayer({
   useEffect(() => {
     // Use the built-in CSS glass on touch devices and for reduced motion.
     // These surfaces don't need a canvas snapshot or pointer tracking.
-    if (disabled || matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return
+    if (!renderLens || disabled || matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return
     const canvas = canvasRef.current
     const host = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
@@ -1324,16 +1359,17 @@ export function GlassLayer({
       nodRef.current = null
       unlit()
     }
-  }, [material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, pull])
+  }, [renderLens, material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, pull])
 
   return (
     <>
       <GlassStyles />
-      <canvas
+      {interactive && <span ref={marker} hidden aria-hidden />}
+      {renderLens && <canvas
         ref={canvasRef}
         aria-hidden
         style={{ position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
-      />
+      />}
     </>
   )
 }

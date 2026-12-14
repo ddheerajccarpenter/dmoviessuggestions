@@ -22,7 +22,7 @@ import {
   GlassCard,
 } from "@/components/liquid-glass";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
-import { toast } from "@/components/liquid-glass/glass-toast";
+import { countLabel } from "@/lib/ui-state";
 import { FaIcon } from "@/components/ui/fa-icon";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +63,7 @@ export function RoomsPortalClient({
   };
 
   const handleJoin = async () => {
-    if (!joinCode.trim()) return;
+    if (!/^[A-Z0-9]{6}$/.test(joinCode)) return;
     setErrorJoin("");
     const room = await joinRoom(joinCode);
     router.push(`/rooms/${room.id}`);
@@ -93,10 +93,7 @@ export function RoomsPortalClient({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void handleCreate().catch((err: Error) => {
-                setErrorCreate(err.message || "Failed to create room.");
-                toast.error(err.message || "Failed to create room.");
-              });
+              e.currentTarget.querySelector<HTMLButtonElement>("button[data-room-action]")?.click();
             }}
             className="space-y-4"
           >
@@ -156,6 +153,7 @@ export function RoomsPortalClient({
 
             <div className="flex justify-end pt-1">
               <GlassActionButton
+                data-room-action=""
                 type="button"
                 size="lg"
                 material="tinted"
@@ -164,12 +162,7 @@ export function RoomsPortalClient({
                 successLabel="Opening Room"
                 disabled={!roomName.trim()}
                 onAction={handleCreate}
-                onActionError={(err) => {
-                  const msg =
-                    err instanceof Error ? err.message : "Failed to create room.";
-                  setErrorCreate(msg);
-                  toast.error(msg);
-                }}
+                onActionError={() => setErrorCreate("Couldn’t create the room. Please try again.")}
               >
                 Create Room
               </GlassActionButton>
@@ -197,10 +190,7 @@ export function RoomsPortalClient({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void handleJoin().catch((err: Error) => {
-                setErrorJoin(err.message || "Failed to join room.");
-                toast.error(err.message || "Failed to join room.");
-              });
+              e.currentTarget.querySelector<HTMLButtonElement>("button[data-room-action]")?.click();
             }}
             className="space-y-4"
           >
@@ -215,7 +205,7 @@ export function RoomsPortalClient({
                 id="join-code"
                 size="lg"
                 value={joinCode}
-                onValueChange={(v) => setJoinCode(v.toUpperCase())}
+                onValueChange={(v) => setJoinCode(v.trim().toUpperCase())}
                 placeholder="e.g. ABC123"
                 maxLength={6}
                 className="w-full"
@@ -230,20 +220,16 @@ export function RoomsPortalClient({
 
             <div className="flex justify-end pt-1">
               <GlassActionButton
+                data-room-action=""
                 type="button"
                 size="lg"
                 material="tinted"
                 className="bg-accent text-accent-contrast"
                 pendingLabel="Joining"
                 successLabel="Joined"
-                disabled={!joinCode.trim()}
+                disabled={!/^[A-Z0-9]{6}$/.test(joinCode)}
                 onAction={handleJoin}
-                onActionError={(err) => {
-                  const msg =
-                    err instanceof Error ? err.message : "Failed to join room.";
-                  setErrorJoin(msg);
-                  toast.error(msg);
-                }}
+                onActionError={() => setErrorJoin("Couldn’t join. Check the code and try again.")}
               >
                 Join Room
               </GlassActionButton>
@@ -295,7 +281,7 @@ export function RoomsPortalClient({
                 <GlassCard
                   key={room.id}
                   material="clear"
-                  className="p-4 rounded-2xl flex items-center gap-4"
+                  className="p-3 sm:p-4 rounded-2xl flex items-center gap-2 sm:gap-4"
                 >
                   {isWinner && room.winner_poster_path ? (
                     <Link
@@ -323,12 +309,10 @@ export function RoomsPortalClient({
                     <h3 className="text-sm font-bold text-default truncate">
                       {room.name}
                     </h3>
-                    <p className="text-[10px] text-muted flex items-center gap-1.5 mt-0.5">
+                    <p className="text-xs text-muted flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 [&>span]:whitespace-nowrap">
                       <span>{date}</span>
-                      <span>•</span>
                       <span>Code: {room.code}</span>
-                      <span>•</span>
-                      <span>{room.room_members?.length || 1} members</span>
+                      <span>{countLabel(room.room_members?.length ?? 0, "member")}</span>
                     </p>
 
                     {room.status === "finished" && room.winner_title ? (

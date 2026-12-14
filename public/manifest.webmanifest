@@ -1,6 +1,6 @@
 {
-  "name": "DRecom — Find something worth watching",
-  "short_name": "DRecom",
+  "name": "DMovies — Find something worth watching",
+  "short_name": "DMovies",
   "description": "Movie and series discovery built to end decision fatigue. Find something worth watching in under 60 seconds.",
   "start_url": "/",
   "display": "standalone",

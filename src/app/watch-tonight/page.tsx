@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   faCalendar,
   faCheck,
@@ -69,8 +69,14 @@ export default function WatchTonightPage() {
 
   const currentStep = STEPS[stepIndex];
 
+  const lastAnswer = useRef(-Infinity);
   const handleNext = (val: string) => {
+    if (isPending || performance.now() - lastAnswer.current < 160) return;
+    lastAnswer.current = performance.now();
     const updatedAnswers = { ...answers, [currentStep.id]: val };
+    if (val !== answers[currentStep.id]) {
+      for (const later of STEPS.slice(stepIndex + 1)) delete updatedAnswers[later.id];
+    }
     setAnswers(updatedAnswers);
 
     let nextIndex = stepIndex + 1;
@@ -339,11 +345,11 @@ export default function WatchTonightPage() {
             Step {stepIndex + 1} of {STEPS.length}
           </span>
         </div>
-        <div className="h-1.5 w-full bg-subtle rounded-full overflow-hidden">
+        <div role="progressbar" aria-label="Questionnaire" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={stepIndex + 1} className="h-1.5 w-full bg-subtle rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-accent rounded-full"
-            initial={{ width: 0 }}
-            animate={{ width: `${progressPercent}%` }}
+            className="h-full origin-left bg-accent rounded-full"
+            initial={false}
+            animate={{ scaleX: progressPercent / 100 }}
             transition={{ duration: 0.3 }}
           />
         </div>
@@ -365,16 +371,14 @@ export default function WatchTonightPage() {
 
       {/* Main wizard prompt */}
       <div className="my-4 sm:my-8 flex-1 flex flex-col justify-center">
-        <AnimatePresence mode="wait">
           <motion.div
             key={currentStep.id}
-            initial={{ opacity: 0, x: 15 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -15 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0.65, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16 }}
           >
             <GlassCard material="clear" className="p-4 sm:p-8 rounded-3xl space-y-4 sm:space-y-6">
-              <h2 className="text-xl sm:text-3xl font-bold text-default leading-tight">
+              <h2 aria-live="polite" className="text-xl sm:text-3xl font-bold text-default leading-tight">
                 {currentStep.title}
               </h2>
 
@@ -412,7 +416,6 @@ export default function WatchTonightPage() {
               </div>
             </GlassCard>
           </motion.div>
-        </AnimatePresence>
       </div>
 
       {/* Footer controls */}
@@ -424,7 +427,7 @@ export default function WatchTonightPage() {
           material="clear"
           icon={<FaIcon icon={faChevronLeft} className="h-3.5 w-3.5" />}
           iconPosition="start"
-          className={cn("min-h-11", stepIndex === 0 && "opacity-0 pointer-events-none")}
+          className={cn("min-h-11", stepIndex === 0 && "invisible")}
         >
           Back
         </GlassButton>

@@ -1,5 +1,6 @@
 "use client";
 
+import { setPageOption } from "@/lib/ui-state";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -85,7 +86,11 @@ export function ProfileClient({
       <GlassTabs<ProfileTab>
         aria-label="Profile sections"
         value={activeTab}
-        onValueChange={setActiveTab}
+        className="profile-tabs"
+        onValueChange={tab => {
+          setPageOption("tab", tab);
+          setActiveTab(tab);
+        }}
         size="md"
         options={[
           {
@@ -114,7 +119,7 @@ export function ProfileClient({
               Your Taste Signature
             </h2>
             <p className="text-sm text-muted mt-1">
-              Built from movies you&apos;ve liked in Swipe Mode.
+              Each bar shows the share of your likes in that genre. A title can have more than one genre.
             </p>
           </div>
 

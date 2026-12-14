@@ -13,7 +13,7 @@ export function TopNav() {
   const pathname = usePathname();
   const inCollections = pathname === "/collections" || pathname.startsWith("/collections/");
   return (
-    <header className="site-header sticky top-0 z-50 pointer-events-none">
+    <header data-glass-skip="" className="site-header sticky top-0 z-50 pointer-events-none">
       <div className="mx-auto max-w-page px-2 sm:px-6 lg:px-8 xl:px-12">
         <div className="nav-glass pointer-events-auto flex h-14 items-center gap-1 rounded-full px-1.5 sm:h-[60px] sm:gap-2 sm:px-2">
           <Link

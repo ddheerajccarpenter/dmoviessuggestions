@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useCardReturn } from "@/lib/use-card-return";
+import { countLabel, LIST_NAME_LIMIT, listNameError, resolveListId, setPageOption } from "@/lib/ui-state";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { faFilm, faPlus, faSpinner, faStar, faTrash } from "@fortawesome/free-solid-svg-icons";
@@ -27,15 +29,34 @@ import { cn } from "@/lib/utils";
 
 interface WatchlistManagerProps {
   initialWatchlists: any[];
+  initialListId?: string;
+  owner: string;
 }
 
-export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
+export function WatchlistManager({ initialWatchlists, initialListId, owner }: WatchlistManagerProps) {
   const [watchlists, setWatchlists] = useState(initialWatchlists);
-  const [activeTabId, setActiveTabId] = useState(
-    initialWatchlists[0]?.id || ""
-  );
+  const [requested, setRequested] = useState(initialListId);
+  const activeTabId = resolveListId(watchlists, requested);
+  const cardReturn = useCardReturn(`saved:${owner}:${activeTabId}`);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [removing, setRemoving] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [deleteName, setDeleteName] = useState("");
+  function selectList(id: string) {
+    setRequested(id);
+    setPageOption("list", id);
+  }
+
+  useEffect(() => {
+    const restore = () => setRequested(new URLSearchParams(location.search).get("list") ?? undefined);
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [initialListId]);
   const [newListName, setNewListName] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [deleting, startTransition] = useTransition();
+  const isPending = deleting || creating || removing;
+  const error = newListName && listNameError(newListName, watchlists);
   const [confirmDelete] = useState(() => createConfirm());
 
   useEffect(() => {
@@ -46,16 +67,19 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
 
   const handleCreateList = async () => {
     const trimmed = newListName.trim();
-    if (!trimmed) return;
+    if (!trimmed || error || isPending) return;
+    setCreating(true);
 
     const created = await createWatchlist(trimmed);
-    setWatchlists((prev) => [...prev, { ...created, watchlist_items: [] }]);
-    setActiveTabId(created.id);
+    setWatchlists(prev => [...prev.filter(wl => wl.id !== created.id), { ...created, watchlist_items: [] }]);
+    selectList(created.id);
     setNewListName("");
     toast.success(`Created "${trimmed}"`);
   };
 
   const handleDeleteList = async (watchlistId: string) => {
+    if (isPending) return;
+    setDeleteName(activeWatchlist.name);
     const ok = await confirmDelete();
     if (!ok) return;
 
@@ -65,7 +89,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
         await deleteWatchlist(watchlistId);
         setWatchlists(remaining);
         if (activeTabId === watchlistId) {
-          setActiveTabId(remaining[0]?.id || "");
+          selectList(remaining[0]?.id || "");
         }
         toast.success("Watchlist deleted");
       } catch (err) {
@@ -76,6 +100,8 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
   };
 
   const handleRemoveItem = async (watchlistId: string, item: any) => {
+    if (isPending || !window.confirm(`Remove “${item.title}” from “${activeWatchlist.name}”?`)) return;
+    setRemoving(true);
     const snapshot = watchlists;
     setWatchlists((prev) =>
       prev.map((wl) => {
@@ -103,12 +129,15 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
         posterPath: item.poster_path,
         releaseDate: item.release_date,
         voteAverage: item.vote_average ? Number(item.vote_average) : null,
-      });
+      }, false);
+      heading.current?.focus();
       toast.success("Removed from watchlist");
     } catch (err) {
       console.error(err);
       setWatchlists(snapshot);
       toast.error("Could not remove item");
+    } finally {
+      setRemoving(false);
     }
   };
 
@@ -116,7 +145,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
     <>
       <GlassDialog alert controller={confirmDelete.controller}>
         <GlassDialogContent>
-          <GlassDialogTitle>Delete Watchlist?</GlassDialogTitle>
+          <GlassDialogTitle>Delete “{deleteName}”?</GlassDialogTitle>
           <GlassDialogDescription>
             This permanently deletes this playlist and removes all saved items
             inside it.
@@ -140,6 +169,9 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
           </p>
         </div>
 
+        {requested && activeTabId !== requested && (
+          <p role="status">That list is no longer available.</p>
+        )}
         {/* Mobile Quick Playlist Switcher */}
         <div className="flex lg:hidden items-center gap-2 overflow-x-auto scrollbar-none pb-1">
           {watchlists.map((wl) => (
@@ -148,7 +180,9 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
               type="button"
               size="sm"
               material={wl.id === activeTabId ? "tinted" : "clear"}
-              onClick={() => setActiveTabId(wl.id)}
+              aria-pressed={activeTabId === wl.id}
+              disabled={isPending}
+              onClick={() => selectList(wl.id)}
               className={cn(
                 "min-h-11 max-w-[80vw] shrink-0 rounded-full px-3.5",
                 wl.id === activeTabId && "bg-accent text-accent-contrast"
@@ -176,7 +210,9 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                   type="button"
                   size="sm"
                   material={wl.id === activeTabId ? "tinted" : "clear"}
-                  onClick={() => setActiveTabId(wl.id)}
+                  aria-pressed={activeTabId === wl.id}
+              disabled={isPending}
+              onClick={() => selectList(wl.id)}
                   className={cn(
                     "w-full justify-between rounded-xl px-3",
                     wl.id === activeTabId && "bg-accent text-accent-contrast"
@@ -198,17 +234,19 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                 void handleCreateList().catch((err) => {
                   console.error(err);
                   toast.error("Failed to create list");
-                });
+                }).finally(() => setCreating(false));
               }}
               className="space-y-2.5"
             >
-              <label className="text-xs font-medium text-muted block">
+              <label htmlFor="list-name" className="text-xs font-medium text-muted block">
                 New list
               </label>
               <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <GlassInput
-                    size="sm"
+                    id="list-name"
+                    maxLength={LIST_NAME_LIMIT}
+                    size="lg"
                     clearable={false}
                     placeholder="List name…"
                     value={newListName}
@@ -221,7 +259,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                   type="submit"
                   size="sm"
                   material="tinted"
-                  className="bg-accent text-accent-contrast shrink-0 px-3"
+                  className="min-h-11 bg-accent text-accent-contrast shrink-0 px-3"
                   icon={
                     isPending ? (
                       <FaIcon icon={faSpinner} spin className="h-3 w-3" />
@@ -230,12 +268,13 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                     )
                   }
                   iconPosition="start"
-                  disabled={isPending || !newListName.trim()}
+                  disabled={isPending || !newListName.trim() || !!error}
                   aria-label="Create list"
                 >
                   Add
                 </GlassButton>
               </div>
+              {error && <p role="status" className="text-sm text-muted">{error}</p>}
             </form>
           </GlassCard>
         </div>
@@ -246,11 +285,11 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold text-default">
+                  <h2 ref={heading} tabIndex={-1} className="[overflow-wrap:anywhere] text-xl font-bold text-default">
                     {activeWatchlist.name}
                   </h2>
                   <p className="text-sm text-muted mt-0.5">
-                    {activeWatchlist.watchlist_items?.length || 0} items
+                    {countLabel(activeWatchlist.watchlist_items?.length || 0, "item")}
                   </p>
                 </div>
 
@@ -258,6 +297,8 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                   <GlassButton
                     size="sm"
                     material="clear"
+                    disabled={isPending}
+                    aria-label={`Delete list ${activeWatchlist.name}`}
                     onClick={() => handleDeleteList(activeWatchlist.id)}
                     icon={<FaIcon icon={faTrash} className="h-3.5 w-3.5 text-red-500" />}
                     iconPosition="start"
@@ -269,7 +310,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
 
               {activeWatchlist.watchlist_items &&
               activeWatchlist.watchlist_items.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <div {...cardReturn} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                   {activeWatchlist.watchlist_items.map((item: any) => {
                     const href =
                       item.media_type === "tv"
@@ -299,7 +340,7 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                           <div className="space-y-1">
                             <Link
                               href={href}
-                              className="text-sm font-medium text-default line-clamp-1 hover:text-accent transition-colors"
+                              className="text-sm font-medium text-default line-clamp-2 hover:text-accent transition-colors"
                             >
                               {item.title}
                             </Link>
@@ -324,7 +365,9 @@ export function WatchlistManager({ initialWatchlists }: WatchlistManagerProps) {
                             }
                             icon={<FaIcon icon={faTrash} className="h-3 w-3" />}
                             iconPosition="start"
-                            className="w-full"
+                            className="w-full min-h-11 px-1"
+                            disabled={isPending}
+                            aria-label={`Remove ${item.title} from ${activeWatchlist.name}`}
                           >
                             Remove
                           </GlassButton>

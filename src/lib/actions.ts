@@ -1,5 +1,7 @@
 "use server";
 
+import { listNameError } from "./ui-state";
+import type { Decision } from "./swipe-queue";
 import { cache } from "react";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
@@ -118,7 +120,7 @@ export async function getWatchlists() {
 
   if (error) {
     console.error("[actions] getWatchlists error:", error);
-    return [];
+    return null;
   }
 
   return data || [];
@@ -129,7 +131,8 @@ export async function createWatchlist(name: string) {
   if (!userId) throw new Error("Unauthorized");
 
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Watchlist name cannot be empty");
+  const { data: names, error: nameError } = await supabaseAdmin.from("watchlists").select("name").eq("user_id", userId);
+  if (nameError || listNameError(trimmed, names ?? [])) throw new Error("Choose a different list name");
 
   await getProfileCached();
 
@@ -161,7 +164,8 @@ export async function toggleWatchlistItem(
     posterPath: string | null;
     releaseDate: string | null;
     voteAverage: number | null;
-  }
+  },
+  desired?: boolean
 ) {
   const userId = await safeAuthUserId();
   if (!userId) throw new Error("Unauthorized");
@@ -186,8 +190,9 @@ export async function toggleWatchlistItem(
     .maybeSingle();
 
   if (fetchErr) {
-    console.error("[actions] toggleWatchlistItem check error:", fetchErr);
+    throw new Error("Cannot check membership");
   }
+  if (desired === !!existing) return { success: true, added: desired };
 
   if (existing) {
     const { error: deleteErr } = await supabaseAdmin
@@ -239,12 +244,13 @@ export async function getWatchlistsContainingItem(
   const { data, error } = await supabaseAdmin
     .from("watchlists")
     .select("id, name, watchlist_items(media_id, media_type)")
+    .eq("watchlist_items.media_id", mediaId)
+    .eq("watchlist_items.media_type", mediaType)
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
 
   if (error) {
-    console.error("[actions] getWatchlistsContainingItem error:", error);
-    return [];
+    throw new Error("Cannot load lists");
   }
 
   return data.map((wl) => ({
@@ -265,24 +271,41 @@ export async function saveSwipe(
   genreIds: number[],
   direction: "like" | "dislike"
 ) {
+  const owner = await safeAuthUserId();
+  if (!owner) throw new Error("Unauthorized");
+  return saveSwipeBatch(owner, [{ id: crypto.randomUUID(), mediaId, mediaType, title, posterPath, genreIds, direction }]);
+}
+
+export async function saveSwipeBatch(owner: string, decisions: Decision[]) {
   const userId = await safeAuthUserId();
-  if (!userId) throw new Error("Unauthorized");
-
+  if (!userId || userId !== owner) throw new Error("Sign in again");
+  if (!Array.isArray(decisions) || !decisions.length || decisions.length > 12) throw new Error("Invalid batch");
   await getProfileCached();
-
-  const { error: swipeErr } = await supabaseAdmin.from("swipe_history").insert({
+  const rows = decisions.map(item => ({
+    id: item.id,
     user_id: userId,
-    media_id: mediaId,
-    media_type: mediaType,
-    title,
-    poster_path: posterPath,
-    genre_ids: genreIds,
-    direction,
-  });
+    media_id: item.mediaId,
+    media_type: item.mediaType,
+    title: item.title,
+    poster_path: item.posterPath,
+    genre_ids: item.genreIds,
+    direction: item.direction,
+  }));
+  const { data: inserted, error: swipeErr } = await supabaseAdmin.from("swipe_history")
+    .upsert(rows, { onConflict: "id", ignoreDuplicates: true }).select("id");
+  if (swipeErr) throw new Error("Could not save decisions");
+  for (const row of rows) {
+    if (inserted?.some(item => item.id === row.id)) {
+      scheduleAnalytics("swipe", userId, row.media_id, undefined, {
+        title: row.title, direction: row.direction, type: row.media_type,
+      });
+    }
+  }
 
-  if (swipeErr) {
-    console.error("[actions] saveSwipe error:", swipeErr);
-    throw new Error(swipeErr.message);
+  // Passes cannot change the distribution of liked genres.
+  if (!rows.some(row => row.direction === "like")) {
+    revalidatePath("/profile");
+    return { success: true };
   }
 
   const { data: likedSwipes, error: fetchLikesErr } = await supabaseAdmin
@@ -292,7 +315,7 @@ export async function saveSwipe(
     .eq("direction", "like");
 
   if (fetchLikesErr) {
-    console.error("[actions] Fetch likes error:", fetchLikesErr);
+    throw new Error("Could not refresh likes");
   }
 
   const tasteProfile: Record<string, number> = {};
@@ -326,15 +349,7 @@ export async function saveSwipe(
     .update({ taste_profile: tasteProfile })
     .eq("id", userId);
 
-  if (profileErr) {
-    console.error("[actions] Update taste profile error:", profileErr);
-  }
-
-  scheduleAnalytics("swipe", userId, mediaId, undefined, {
-    title,
-    direction,
-    type: mediaType,
-  });
+  if (profileErr) throw new Error("Could not update taste profile");
 
   revalidatePath("/profile");
   revalidatePath("/favorites");
@@ -508,7 +523,7 @@ export async function getSwipeCandidates(excludeKeys: string[] = []) {
     ]);
 
   if (error) {
-    console.error("[actions] getSwipeCandidates swiped query error:", error);
+    throw new Error("Could not load swipe history");
   }
 
   const excluded = new Set<string>(excludeKeys);

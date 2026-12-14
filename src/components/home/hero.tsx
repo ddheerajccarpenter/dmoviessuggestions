@@ -16,6 +16,8 @@ const AUTOPLAY_MS = 7000;
 
 export function Hero({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const decoded = useRef(new Set<number>());
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -48,15 +50,28 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
   }, [count]);
 
   useEffect(() => {
-    if (!visible || paused || hovered || isOpen || count < 2) return;
+    if (!visible || paused || hovered || pickerOpen || isOpen || count < 2) return;
     const next = (active + 1) % count;
-    const warmup = setTimeout(() => setPreload(next), AUTOPLAY_MS - 2000);
-    const advance = setTimeout(() => setIndex(next), AUTOPLAY_MS);
+    const warmup = setTimeout(() => setPreload(next), AUTOPLAY_MS - 3000);
+    // Never replace a loaded slide with an undecoded black frame.
+    let advance: ReturnType<typeof setTimeout>;
+    let nextIndex = next;
+    const advanceWhenReady = () => {
+      if (decoded.current.has(nextIndex)) {
+        setIndex(nextIndex);
+        return;
+      }
+      nextIndex = (nextIndex + 1) % count;
+      if (nextIndex === active) nextIndex = next;
+      setPreload(nextIndex);
+      advance = setTimeout(advanceWhenReady, 3000);
+    };
+    advance = setTimeout(advanceWhenReady, AUTOPLAY_MS);
     return () => {
       clearTimeout(warmup);
       clearTimeout(advance);
     };
-  }, [active, count, visible, paused, hovered, isOpen]);
+  }, [active, count, visible, paused, hovered, pickerOpen, isOpen]);
 
   if (!count) return null;
   const current = slides[active];
@@ -87,6 +102,13 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
               <MediaImage
                 key={`${slide.mediaType}-${slide.id}`}
                 src={img}
+                onLoad={event => {
+                  const image = event.currentTarget;
+                  void image.decode().then(() => decoded.current.add(i)).catch(() => {
+                    if (image.naturalWidth) decoded.current.add(i);
+                  });
+                }}
+                loading={i === 0 && i === active ? undefined : "eager"}
                 fallbackSrc={poster}
                 alt=""
                 fill
@@ -146,7 +168,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                 <span key={genre} className={cn("rounded-full bg-black/45 px-2.5 py-1 ring-1 ring-white/20", i === 2 && "hidden sm:inline")}>{genre}</span>
               ))}
             </div>
-            <h1 aria-live={paused ? "polite" : "off"} className="break-words text-3xl leading-[1.08] font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            <h1 aria-live={paused ? "polite" : "off"} className="[overflow-wrap:anywhere] text-3xl leading-[1.08] font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
               {current.title}
             </h1>
             <div className="flex items-center gap-3.5 text-sm font-medium text-white/90 tabular-nums">
@@ -169,6 +191,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
               </Link>
               <WatchlistButton
                 compact
+                onPickerChange={setPickerOpen}
                 mediaId={current.id}
                 mediaType={current.mediaType || "movie"}
                 title={current.title}

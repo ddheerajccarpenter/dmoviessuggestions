@@ -164,6 +164,7 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
   // Global keyboard shortcuts: Cmd+K / Ctrl+K or `/` outside form fields
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.repeat || e.defaultPrevented) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (isOpen) closeSearch();
@@ -221,6 +222,10 @@ export function GlobalSearchProvider({ children }: { children: ReactNode }) {
 
 export function TopNavSearchSlot() {
   const { isOpen, openSearch } = useGlobalSearch();
+  const [shortcut, setShortcut] = useState("Ctrl K");
+  useEffect(() => {
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘K");
+  }, []);
   return (
     <button
       type="button"
@@ -233,7 +238,7 @@ export function TopNavSearchSlot() {
       <FaIcon icon={faMagnifyingGlass} className="size-4" />
       <span className="hidden text-sm sm:inline">Search</span>
       <kbd className="hidden rounded-md border border-strong px-1.5 py-0.5 font-sans text-xs text-muted md:inline-flex">
-        ⌘K
+        {shortcut}
       </kbd>
     </button>
   );
@@ -417,6 +422,7 @@ function SearchPanel() {
       query={query}
       onQueryChange={setQuery}
       filter={false}
+      announcement={() => null}
       status={loading ? "loading" : "idle"}
       onAction={(value) => {
         const item = results.find((result) => result.value === value);
@@ -429,7 +435,7 @@ function SearchPanel() {
         <CommandInput
           ref={input}
           aria-label="Search movies, series, and moods"
-          placeholder={scope === "ai" ? "Describe a mood" : "Movies, series, moods"}
+          placeholder={scope === "ai" ? "Describe a mood" : "Search titles"}
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
@@ -469,6 +475,7 @@ function SearchPanel() {
         ))}
       </div>
 
+      <span role="status" className="sr-only">{message || (term ? `${results.length} options` : "Search suggestions")}</span>
       <div className="min-h-0 overflow-y-auto overscroll-contain">
         {suggestions && (
           <div className="space-y-4 p-4">

@@ -13,6 +13,7 @@
 // badge's positioned parent speeds the flow up. Reduced motion: still, centred text.
 // Without WebGL2 a CSS marquee runs instead. COPY VERBATIM. MIT.
 
+import { cn } from '@/lib/utils'
 import { useEffect, useRef } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
@@ -21,6 +22,7 @@ import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from
 
 export type GlassBadgeProps = {
   children: string
+  marquee?: boolean
   /** Separator colour (CSS). Default: the text colour. */
   dotColor?: string
   /** Loops per second at rest. */
@@ -35,7 +37,20 @@ const OPTICS = (OPTION_UNITS * 1.35) / 120
 const HOVER_SPEED = 3.5
 const HOVER_ACCEL = 1.6
 
-export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, className = '' }: GlassBadgeProps) {
+// Status and metadata must be readable on every frame, including first paint.
+export function GlassBadge(props: GlassBadgeProps) {
+  if (props.marquee ?? !!props.speed) return <FlowingBadge {...props} />
+  return (
+    <span className={cn(
+      'inline-flex w-fit max-w-full items-center justify-center rounded-full bg-amber-500/90 px-3 py-1 text-center text-xs font-semibold text-black shadow-[inset_0_1px_1px_#ffffff50,inset_0_-1px_1px_#00000020] [overflow-wrap:anywhere]',
+      props.className,
+    )}>
+      {props.children}
+    </span>
+  )
+}
+
+function FlowingBadge({ children, dotColor, speed = 0.4, tint = 0.82, className = '' }: GlassBadgeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {

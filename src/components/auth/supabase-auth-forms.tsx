@@ -51,7 +51,7 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
   const handleGoogleSignIn = async () => {
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      toast.error("Supabase is not configured in environment variables");
+      toast.error("Sign-in is temporarily unavailable.");
       return;
     }
 
@@ -71,7 +71,7 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
       });
 
       if (error) {
-        toast.error(error.message || "Google sign-in failed");
+        toast.error("Google sign-in failed. Try again.");
         setLoading(false);
       }
     } catch (err) {
@@ -85,12 +85,10 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
     return (
       <div className="py-8 text-center space-y-2 w-full">
         <h1 className="text-xl font-bold text-default">
-          Supabase Auth Not Configured
+          Sign-in is temporarily unavailable
         </h1>
         <p className="text-sm text-muted">
-          Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to <code>.env</code> and{" "}
-          <code>.dev.vars</code>.
+          Please try again later. <Link href="/" className="underline">Return home</Link>
         </p>
       </div>
     );
@@ -115,8 +113,7 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
 
       {errorParam && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-500">
-          Google sign-in could not be completed. Verify your Google provider &amp;
-          redirect URL settings in Supabase and try again.
+          Google sign-in didn’t finish. Try again or return home.
         </div>
       )}
 
@@ -141,7 +138,7 @@ function SupabaseGoogleAuthInner({ mode }: { mode: "sign-in" | "sign-up" }) {
 
       <div className="flex items-center justify-center gap-1.5 text-xs text-muted">
         <FaIcon icon={faShieldHalved} className="h-3.5 w-3.5 text-emerald-500" />
-        <span>Secured by Supabase Auth &amp; Google OAuth</span>
+        <span>Sign in securely with Google</span>
       </div>
 
       <p className="text-xs text-muted pt-1">

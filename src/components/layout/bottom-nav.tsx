@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -27,12 +28,19 @@ const ITEMS = [
 
 export function BottomNav() {
   const pathname = usePathname();
+  const [pending, setPending] = useState<string>();
+  useEffect(() => setPending(undefined), [pathname]);
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setPending(undefined), 8000);
+    return () => clearTimeout(timer);
+  }, [pending]);
   const active = ITEMS.find(({ href }) =>
     pathname === href || (href !== "/" && pathname.startsWith(href + "/"))
   )?.href ?? null;
 
   return (
-    <nav aria-label="Primary navigation" className="site-dock fixed inset-x-0 bottom-0 z-40 pointer-events-none">
+    <nav data-glass-skip="" aria-label="Primary navigation" className="site-dock fixed inset-x-0 bottom-0 z-40 pointer-events-none">
       <div className="nav-glass pointer-events-auto mx-auto w-full max-w-[460px] rounded-full p-1 md:w-fit md:max-w-full md:p-1.5">
         <div data-glass-host="" className="relative isolate flex items-center rounded-full bg-black/[0.04] p-0.5 md:gap-1 md:p-1 dark:bg-white/[0.06]">
           <GlassLens value={active} orientation="horizontal" />
@@ -44,6 +52,12 @@ export function BottomNav() {
                 href={item.href}
                 prefetch={false}
                 draggable={false}
+                aria-busy={pending === item.href || undefined}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  if (pending === item.href) event.preventDefault();
+                  else if (item.href !== pathname) setPending(item.href);
+                }}
                 data-glass-option=""
                 aria-current={selected ? "page" : undefined}
                 aria-label={item.label}

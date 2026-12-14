@@ -120,7 +120,7 @@ export function RecentlyViewedRow() {
 
                     {/* Rating */}
                     {item.voteAverage != null && item.voteAverage > 0 && (
-                      <div className="absolute top-2 right-2 z-10 flex items-center gap-1 tabular-nums px-2 py-0.5 rounded-full bg-black/65 border border-white/15 text-white text-[11px] font-semibold backdrop-blur-md">
+                      <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 tabular-nums px-2 py-0.5 rounded-full bg-black/65 border border-white/15 text-white text-[11px] font-semibold backdrop-blur-md">
                         <FaIcon icon={faStar} className="size-3.5 text-amber-400" />
                         {item.voteAverage.toFixed(1)}
                       </div>
@@ -128,7 +128,7 @@ export function RecentlyViewedRow() {
                   </div>
 
                   <div className="mt-2 space-y-0.5 px-0.5">
-                    <h3 className="truncate text-sm font-medium text-default leading-snug">
+                    <h3 className="line-clamp-2 text-sm font-medium text-default leading-snug">
                       {item.title}
                     </h3>
                     <p className="text-xs text-muted">{item.year ?? ""}</p>
